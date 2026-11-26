@@ -1,0 +1,172 @@
+# Local-dev configuration for the gateway. Run with:
+#   bash scripts/local/run-gateway.sh
+# The environment field below tells gateway this is dev — production
+# plaintext / mock gates auto-relax so local devs don't need GATEWAY_ENV env.
+# An unversioned source build additionally requires the explicit
+# GATEWAY_ALLOW_UNVERIFIED_BUILD=true opt-in used by the local wrappers.
+environment: "dev"
+
+# (legacy comment preserved below)
+
+#
+#   PowerShell:
+#     $env:GATEWAY_CONFIG = "config/gateway.local.yaml"
+#     $env:GATEWAY_ALLOW_UNVERIFIED_BUILD = "true"  # local/dev only
+#     $env:GATEWAY_HMAC_SECRET = "dev-hmac-secret-change-me"
+#     $env:GATEWAY_EVENT_BACKEND = "redis_streams"   # use Redis Streams instead of Kafka
+#     go run ./cmd/gateway
+#
+# Pairs with control-server's CONTROL_EVENT_BACKEND=redis_streams so events
+# flow gateway → Redis stream → worker → DB without Kafka. mockllm is used
+# as the upstream so no real API key is needed.
+
+server:
+  port: 8082          # avoids needing admin privilege to bind :80
+  read_timeout_ms: 60000
+  write_timeout_ms: 300000
+  idle_timeout_ms: 120000
+  max_header_bytes: 65536
+  admin_port: 8083    # internal metrics/pprof; keep distinct from control-server :8081
+
+redis:
+  addr: "127.0.0.1:6379"
+  password: ""
+  db: 0
+  cluster: false
+
+# events.backend = kafka (production) | redis_streams (local dev / no-Kafka)
+# Override with GATEWAY_EVENT_BACKEND env var without touching this file.
+events:
+  backend: redis_streams
+  streams_max_len: 10000
+  raw_body_capture_enabled: false
+  raw_body_external_dir: ""           # set for local >256KB RawBodyEvent file:// payload_uri
+  raw_body_external_s3:               # set bucket non-empty to use S3 instead of file
+    bucket: ""
+    region: ""
+    prefix: ""
+    sse_mode: ""
+    kms_key_id: ""
+  raw_body_drain:
+    workers: 0
+    put_timeout_ms: 0
+
+# Kafka block stays so topic names align with control-server. They also serve
+# as Redis stream keys when events.backend=redis_streams.
+kafka:
+  # mode: "plaintext" (default) | "secure" — 本地 dev 永远 plaintext.
+  mode: "plaintext"
+  brokers: ""        # empty => Kafka emitter disabled; falls back to LogEmitter
+  username: ""
+  password: ""
+  usage_topic: "gateway.usage_events"
+  error_topic: "gateway.error_events"
+  process_topic: "gateway.process_events"
+  request_topic: "gateway.request_events"
+  ops_topic: "gateway.ops_events"
+  raw_body_topic: "gw.raw_body"
+  # Local Redis-stream/dev mode remains unsigned unless explicitly enabled.
+  usage_hmac_required: false
+  usage_hmac_key_id: ""
+  usage_hmac_secret: ""
+  batch_size: 100
+  batch_ms: 10
+  async: false
+
+kms:
+  # 本地 dev: 都留空 ⇒ plaintext (run_gateway_dev.cmd 里设 GATEWAY_ALLOW_PLAINTEXT_KEYS=true).
+  # 想测 HMAC-SHA256 模式: 设 hmac_secret 即可；想测 AWS KMS: 设 key_id.
+  key_id: ""
+  region: "us-east-1"
+  hmac_secret: ""
+
+upstream:
+  # Default upstream — only used when testing.mock.enabled=false.
+  base_url: "http://127.0.0.1:18080/openai"
+  api_key: "mock-key"
+  timeout_ms: 60000
+  stream_timeout_ms: 1800000
+  first_token_timeout_ms: 60000
+
+limits:
+  max_body_size: 10485760
+  max_estimate_input_bytes: 65536
+  estimate_chunk_bytes: 4096
+  local_qps: 1000
+
+# Per-provider mock URL overrides (cmd/mockllm). When enabled, the gateway
+# rewrites every provider's upstream base_url to the matching mock endpoint.
+# Lets us hit any of the 3 main protocols without external API keys.
+testing:
+  mock:
+    enabled: true
+    mode: override_base_url
+    forbid_in_prod: true
+    providers:
+      openai:
+        enabled: true
+        base_url: http://127.0.0.1:18080/openai
+      anthropic:
+        enabled: true
+        base_url: http://127.0.0.1:18080/anthropic
+      gemini:
+        enabled: true
+        base_url: http://127.0.0.1:18080/gemini
+
+platform:
+  platform_rpm: 10000
+  platform_cc: 500
+  default_strategy: "priority"
+  default_markup: 0.0
+  default_timeout_ms: 60000
+  stream_timeout_ms: 1800000
+  first_token_timeout_ms: 60000
+  stream_idle_timeout_ms: 300000
+  attempt_timeout_ms: 0
+  max_body_size: 10485760
+
+  # max_tokens 兜底:跨协议(OpenAI/Gemini → Anthropic)请求且客户端未传
+  # max_tokens、且 ModelCatalog 也没有该 upstream 模型的 MaxOutput 时,
+  # 网关用这个值兜底。Anthropic API 要求必填,选值是平衡:
+  #   - 太小(4096):新 Claude 模型长输出被截断
+  #   - 太大(模型 max):quota 预扣过激,客户端可能被误拒(402)
+  # 8192 是过渡值,后续接入按 key P99 历史动态决策再撤掉。
+  # 客户端显式传值时永远生效,该字段只影响"客户端没传"路径。
+  anthropic_fallback_max_output_tokens: 8192
+
+# Circuit-breaker tuning for local iteration. Production defaults are 30s /
+# 60s / 120s / 300s open durations across the four scope layers, which makes
+# repeated fault-injection painful in dev. Shortened values here let a flapping
+# upstream recover within seconds. Any field omitted falls back to the
+# production default in internal/runtime/scoped_cb.go.
+#
+# Dev tip: when a layer is stuck Open you can also reset every layer in-memory
+# with `curl -X POST http://127.0.0.1:8082/control/cb/reset` (only registered when
+# testing.mock.enabled is true).
+circuit_breaker:
+  key_route:
+    open_duration_ms: 5000
+    quarantine_duration_ms: 5000
+    mirror_ttl_base_ms: 10000
+    mirror_ttl_max_multiplier: 8
+  provider_model:
+    open_duration_ms: 15000
+    quarantine_duration_ms: 15000
+    mirror_ttl_base_ms: 30000
+    mirror_ttl_max_multiplier: 8
+  provider_endpoint:
+    open_duration_ms: 30000
+    quarantine_duration_ms: 30000
+    mirror_ttl_base_ms: 60000
+    mirror_ttl_max_multiplier: 4
+
+# auth.hmac_secret must match control-server's server.yaml exactly. Local
+# dev uses a fixed placeholder so a fresh checkout works without env
+# overrides.
+auth:
+  # Local smoke issues dozens of requests, including intentional 401 cases.
+  # Keep the dev gateway from rate-limiting or auto-banning localhost while
+  # still exercising the same code paths as production.
+  pre_auth_ip_rpm: 1000
+  abuse_fail_threshold: 1000
+  hmac_secret: "your-hmac-secret-change-me"

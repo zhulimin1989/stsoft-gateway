@@ -1,0 +1,26 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "inbound_protocol": "anthropic",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "anthropic_to_openai_chat_orphan_tool_result_rejected",
+  "request": {
+    "client_body": {
+      "model": "claude-3-5-sonnet",
+      "max_tokens": 32,
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "toolu_1",
+              "content": "sunny"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

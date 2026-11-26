@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "name": "shared_rpm",
+      "passed": true,
+      "duration": "330.384371ms"
+    },
+    {
+      "name": "shared_quota",
+      "passed": false,
+      "duration": "1.11432007s",
+      "error": "expected one success and one 429 due to shared quota, got codes=[200 200]"
+    },
+    {
+      "name": "shared_tpm",
+      "passed": false,
+      "duration": "308.989526ms",
+      "error": "expected one success and one 429 due to shared TPM, got codes=[429 429]"
+    },
+    {
+      "name": "model_update_propagates_to_all_instances",
+      "passed": true,
+      "duration": "171.648992ms"
+    },
+    {
+      "name": "key_revoke_propagates_to_all_instances",
+      "passed": true,
+      "duration": "161.569532ms"
+    },
+    {
+      "name": "idempotency_across_instances",
+      "passed": true,
+      "duration": "159.019701ms"
+    },
+    {
+      "name": "cooling_across_instances",
+      "passed": false,
+      "duration": "162.29662ms",
+      "error": "expected cooled second request to avoid upstream, got 2 upstream calls"
+    }
+  ]
+}

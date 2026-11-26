@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "name": "shared_rpm",
+      "passed": true,
+      "duration": "334.375363ms"
+    },
+    {
+      "name": "shared_quota",
+      "passed": true,
+      "duration": "1.118386768s"
+    },
+    {
+      "name": "shared_tpm",
+      "passed": true,
+      "duration": "310.597713ms"
+    },
+    {
+      "name": "model_update_propagates_to_all_instances",
+      "passed": true,
+      "duration": "164.656883ms"
+    },
+    {
+      "name": "key_revoke_propagates_to_all_instances",
+      "passed": true,
+      "duration": "160.024847ms"
+    },
+    {
+      "name": "idempotency_across_instances",
+      "passed": false,
+      "duration": "260.446621ms",
+      "error": "expected second in-flight duplicate to return 409, got code=200 body={\"id\":\"mock-chat-1\",\"object\":\"chat.completion\",\"model\":\"gpt-4o-propagated\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"hello from mockllm\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":20,\"total_tokens\":30,\"_gateway\":{\"provider\":\"openai\",\"model_id\":\"gpt-4o-propagated\",\"latency_ms\":1}}}"
+    },
+    {
+      "name": "cooling_across_instances",
+      "passed": false,
+      "duration": "2.165958085s",
+      "error": "cooling key gw:key_cooling:openai-key-001 not visible with positive ttl, val=\"\" pttl=-2ns"
+    }
+  ]
+}

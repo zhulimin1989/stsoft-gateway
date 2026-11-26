@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "event_type": "raw_body",
+  "min_supported_version": "v1",
+  "properties": {
+    "aggregate_event_id": {
+      "type": "string"
+    },
+    "attempt_index": {
+      "type": "integer"
+    },
+    "capture_kind": {
+      "type": "string"
+    },
+    "capture_policy_id": {
+      "type": "string"
+    },
+    "captured_at": {
+      "type": "integer"
+    },
+    "client_request_id": {
+      "type": "string"
+    },
+    "content_encoding": {
+      "type": "string"
+    },
+    "content_type": {
+      "type": "string"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "frame_count": {
+      "type": "integer"
+    },
+    "frame_seq": {
+      "type": "integer"
+    },
+    "headers": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "is_final": {
+      "type": "boolean"
+    },
+    "key_id": {
+      "type": "string"
+    },
+    "labels": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "media_kind": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "payload_byte_length": {
+      "type": "integer"
+    },
+    "payload_byte_offset": {
+      "type": "integer"
+    },
+    "payload_inline": {
+      "type": "string"
+    },
+    "payload_sha256": {
+      "type": "string"
+    },
+    "payload_size_bytes": {
+      "type": "integer"
+    },
+    "payload_storage": {
+      "type": "string"
+    },
+    "payload_uri": {
+      "type": "string"
+    },
+    "provider_id": {
+      "type": "string"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "resolved_api_type": {
+      "type": "string"
+    },
+    "retention_class": {
+      "type": "string"
+    },
+    "scrub_summary": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "type": "object"
+    },
+    "status_code": {
+      "type": "integer"
+    },
+    "stream_end_reason": {
+      "type": "string"
+    },
+    "tenant_hash": {
+      "type": "string"
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "upstream_model": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "capture_kind",
+    "captured_at",
+    "event_id",
+    "event_type",
+    "payload_storage",
+    "request_id",
+    "scrub_summary",
+    "version"
+  ],
+  "title": "RawBodyEvent",
+  "type": "object",
+  "version": "v1"
+}

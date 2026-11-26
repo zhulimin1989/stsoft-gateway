@@ -1,0 +1,53 @@
+{
+  "provider": "moonshot",
+  "model": "kimi-k2.6",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "fixed_sampling_defaults",
+  "request": {
+    "client_body": {
+      "model": "kimi-k2.6",
+      "messages": [{"role": "user", "content": "hi"}],
+      "temperature": 0.7,
+      "top_p": 1,
+      "presence_penalty": 0.3,
+      "frequency_penalty": 0.2
+    },
+    "request_param_policy": {
+      "temperature": {
+        "category": "sampling",
+        "upstream_behavior": "fixed",
+        "fixed_value": "1",
+        "on_equal": "omit",
+        "on_mismatch": "omit_with_warning"
+      },
+      "top_p": {
+        "category": "sampling",
+        "upstream_behavior": "fixed",
+        "fixed_value": "0.95",
+        "on_equal": "omit",
+        "on_mismatch": "omit_with_warning"
+      },
+      "presence_penalty": {
+        "category": "sampling",
+        "upstream_behavior": "fixed",
+        "fixed_value": "0",
+        "on_equal": "omit",
+        "on_mismatch": "omit_with_warning"
+      },
+      "frequency_penalty": {
+        "category": "sampling",
+        "upstream_behavior": "fixed",
+        "fixed_value": "0",
+        "on_equal": "omit",
+        "on_mismatch": "omit_with_warning"
+      }
+    },
+    "expected_removed_fields": [
+      "temperature",
+      "top_p",
+      "presence_penalty",
+      "frequency_penalty"
+    ]
+  }
+}

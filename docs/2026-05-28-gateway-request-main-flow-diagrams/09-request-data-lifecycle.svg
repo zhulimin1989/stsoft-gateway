@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1100" font-family="Microsoft YaHei,PingFang SC,Hiragino Sans GB,sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#666"/>
+    </marker>
+  </defs>
+  <rect width="1500" height="1100" fill="#FAFAFA"/>
+
+  <text x="750" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">单请求数据生命周期 · 横坐标=时间 / 纵坐标=数据对象</text>
+  <text x="750" y="65" text-anchor="middle" font-size="14" fill="#666">谁创建 · 谁读 · 谁写 · 何时丢弃 · 一眼看出生命周期长度差</text>
+
+  <!-- Stage axis at top -->
+  <line x1="180" y1="100" x2="1450" y2="100" stroke="#333" stroke-width="1"/>
+  <g font-size="11" fill="#555">
+    <text x="200" y="92" text-anchor="middle">Middleware</text>
+    <text x="320" y="92" text-anchor="middle">Decoder</text>
+    <text x="450" y="92" text-anchor="middle">Auth</text>
+    <text x="600" y="92" text-anchor="middle">Planner</text>
+    <text x="780" y="92" text-anchor="middle">Executor</text>
+    <text x="940" y="92" text-anchor="middle">Adapter</text>
+    <text x="1080" y="92" text-anchor="middle">Transport</text>
+    <text x="1220" y="92" text-anchor="middle">Responder</text>
+    <text x="1370" y="92" text-anchor="middle">PostProcess</text>
+  </g>
+
+  <!-- vertical guides -->
+  <g stroke="#DDD" stroke-dasharray="3,3">
+    <line x1="260" y1="100" x2="260" y2="1050"/>
+    <line x1="380" y1="100" x2="380" y2="1050"/>
+    <line x1="520" y1="100" x2="520" y2="1050"/>
+    <line x1="680" y1="100" x2="680" y2="1050"/>
+    <line x1="870" y1="100" x2="870" y2="1050"/>
+    <line x1="1010" y1="100" x2="1010" y2="1050"/>
+    <line x1="1150" y1="100" x2="1150" y2="1050"/>
+    <line x1="1290" y1="100" x2="1290" y2="1050"/>
+  </g>
+
+  <!-- Helper to draw lifecycle bars.
+       Y rows roughly 60px tall each. -->
+
+  <!-- Row: RequestContext (whole life) -->
+  <text x="40" y="135" font-size="13" font-weight="bold" fill="#5347B5">RequestContext</text>
+  <text x="40" y="151" font-size="11" fill="#666">in-memory, 单请求</text>
+  <rect x="180" y="120" width="1270" height="42" rx="4" fill="#F3F0FB" stroke="#7B68EE"/>
+  <text x="185" y="146" font-size="10" font-family="monospace" fill="#5347B5">create</text>
+  <text x="262" y="146" font-size="10" font-family="monospace" fill="#444">+协议元数据/路径/Std</text>
+  <text x="384" y="146" font-size="10" font-family="monospace" fill="#444">+Meta/ScopeAttrs/Reservations</text>
+  <text x="600" y="146" font-size="10" font-family="monospace" fill="#444">+ResolvedModel/RoutingStrategy</text>
+  <text x="780" y="146" font-size="10" font-family="monospace" fill="#444">+Upstream*/ResolvedApiType</text>
+  <text x="1080" y="146" font-size="10" font-family="monospace" fill="#444">+TTFB/UpstreamRequestID</text>
+  <text x="1220" y="146" font-size="10" font-family="monospace" fill="#444">+FinishReason/Usage</text>
+  <text x="1400" y="146" font-size="10" font-family="monospace" fill="#E74C3C">drop</text>
+
+  <!-- Row: StandardRequest -->
+  <text x="40" y="195" font-size="13" font-weight="bold" fill="#5347B5">StandardRequest</text>
+  <text x="40" y="211" font-size="11" fill="#666">decoder 产, adapter 用</text>
+  <rect x="260" y="180" width="990" height="42" rx="4" fill="#F3F0FB" stroke="#7B68EE"/>
+  <text x="265" y="206" font-size="10" font-family="monospace" fill="#5347B5">create from body</text>
+  <text x="460" y="206" font-size="10" font-family="monospace" fill="#444">read only</text>
+  <text x="780" y="206" font-size="10" font-family="monospace" fill="#444">同 fast-path 旁路</text>
+  <text x="940" y="206" font-size="10" font-family="monospace" fill="#444">convert.StandardToX(std)</text>
+  <text x="1170" y="206" font-size="10" font-family="monospace" fill="#E74C3C">drop after attempt</text>
+
+  <!-- Row: RawBody -->
+  <text x="40" y="255" font-size="13" font-weight="bold" fill="#5347B5">RawBody (rc.RawBody)</text>
+  <text x="40" y="271" font-size="11" fill="#666">原始请求字节, fast-path 用</text>
+  <rect x="260" y="240" width="850" height="42" rx="4" fill="#F3F0FB" stroke="#7B68EE"/>
+  <text x="265" y="266" font-size="10" font-family="monospace" fill="#5347B5">capture</text>
+  <text x="780" y="266" font-size="10" font-family="monospace" fill="#444">same-proto fast-path BuildRequestRaw</text>
+  <text x="1030" y="266" font-size="10" font-family="monospace" fill="#E74C3C">drop</text>
+
+  <!-- Row: KeyMeta -->
+  <text x="40" y="315" font-size="13" font-weight="bold" fill="#C66E1F">KeyMeta (引用)</text>
+  <text x="40" y="331" font-size="11" fill="#666">LRU 命中 / Redis HGet</text>
+  <rect x="380" y="300" width="900" height="42" rx="4" fill="#FFF1E0" stroke="#F4A261"/>
+  <text x="385" y="326" font-size="10" font-family="monospace" fill="#C66E1F">resolve(hash) → rc.Meta</text>
+  <text x="600" y="326" font-size="10" font-family="monospace" fill="#444">rc.Meta.IsModelAllowed</text>
+  <text x="780" y="326" font-size="10" font-family="monospace" fill="#444">rc.Meta.IsModelAllowed (fallback)</text>
+  <text x="1180" y="326" font-size="10" font-family="monospace" fill="#444">scope_attrs → event</text>
+
+  <!-- Row: BalanceGate result -->
+  <text x="40" y="375" font-size="13" font-weight="bold" fill="#C66E1F">BalanceGate</text>
+  <text x="40" y="391" font-size="11" fill="#666">单次 HGet 1/0</text>
+  <rect x="380" y="360" width="50" height="42" rx="4" fill="#FFF1E0" stroke="#F4A261"/>
+  <text x="385" y="386" font-size="10" font-family="monospace" fill="#C66E1F">HGet</text>
+  <text x="440" y="386" font-size="11" fill="#888" font-style="italic">检查通过即丢; 不扣减</text>
+
+  <!-- Row: Concurrency Lease -->
+  <text x="40" y="435" font-size="13" font-weight="bold" fill="#2F8F58">ConcurrencyLease</text>
+  <text x="40" y="451" font-size="11" fill="#666">Redis lease + count</text>
+  <rect x="380" y="420" width="1020" height="42" rx="4" fill="#E8F8EE" stroke="#50C878"/>
+  <text x="385" y="446" font-size="10" font-family="monospace" fill="#2F8F58">acquire</text>
+  <text x="445" y="446" font-size="10" font-family="monospace" fill="#444">rc.ConcurrencyLeases ← append</text>
+  <text x="780" y="446" font-size="10" font-family="monospace" fill="#444">每 attempt acquire/release</text>
+  <text x="1280" y="446" font-size="10" font-family="monospace" fill="#E74C3C">release in finalizer/defer</text>
+
+  <!-- Row: RateLimit Reservation -->
+  <text x="40" y="495" font-size="13" font-weight="bold" fill="#2F8F58">RPM/TPM reservation</text>
+  <text x="40" y="511" font-size="11" fill="#666">Fixed-window 计数预扣</text>
+  <rect x="380" y="480" width="1020" height="42" rx="4" fill="#E8F8EE" stroke="#50C878"/>
+  <text x="385" y="506" font-size="10" font-family="monospace" fill="#2F8F58">user RPM/TPM 预占</text>
+  <text x="600" y="506" font-size="10" font-family="monospace" fill="#444">rc.RateLimitReservations</text>
+  <text x="780" y="506" font-size="10" font-family="monospace" fill="#444">+ upstream key RPM/TPM (combined gate)</text>
+  <text x="1280" y="506" font-size="10" font-family="monospace" fill="#444">TPM delta 修正(实际 vs 估计)</text>
+
+  <!-- Row: Idempotency -->
+  <text x="40" y="555" font-size="13" font-weight="bold" fill="#2F8F58">IdempotencyKey</text>
+  <text x="40" y="571" font-size="11" fill="#666">Redis SETNX → done:</text>
+  <rect x="380" y="540" width="1020" height="42" rx="4" fill="#E8F8EE" stroke="#50C878"/>
+  <text x="385" y="566" font-size="10" font-family="monospace" fill="#2F8F58">SETNX processing</text>
+  <text x="540" y="566" font-size="10" font-family="monospace" fill="#444">命中 done: → 直接 replay,绕过 planner</text>
+  <text x="1280" y="566" font-size="10" font-family="monospace" fill="#E74C3C">写 done:&lt;hash&gt;:&lt;body&gt; 或清理</text>
+
+  <!-- Row: AttemptPlan -->
+  <text x="40" y="615" font-size="13" font-weight="bold" fill="#7B68EE">AttemptPlan[]</text>
+  <text x="40" y="631" font-size="11" fill="#666">每 route×key 一条</text>
+  <rect x="520" y="600" width="780" height="42" rx="4" fill="#F3F0FB" stroke="#7B68EE"/>
+  <text x="525" y="626" font-size="10" font-family="monospace" fill="#5347B5">create</text>
+  <text x="600" y="626" font-size="10" font-family="monospace" fill="#444">filter → selector → resolveBinding</text>
+  <text x="780" y="626" font-size="10" font-family="monospace" fill="#444">遍历 + gate + transport</text>
+  <text x="1170" y="626" font-size="10" font-family="monospace" fill="#444">作为 event 字段</text>
+
+  <!-- Row: UpstreamResult -->
+  <text x="40" y="675" font-size="13" font-weight="bold" fill="#7B68EE">UpstreamResult</text>
+  <text x="40" y="691" font-size="11" fill="#666">transport 输出</text>
+  <rect x="1080" y="660" width="280" height="42" rx="4" fill="#F3F0FB" stroke="#7B68EE"/>
+  <text x="1085" y="686" font-size="10" font-family="monospace" fill="#5347B5">create from HTTP</text>
+  <text x="1235" y="686" font-size="10" font-family="monospace" fill="#444">→ Responder</text>
+
+  <!-- Row: StandardResponse -->
+  <text x="40" y="735" font-size="13" font-weight="bold" fill="#7B68EE">StandardResponse</text>
+  <text x="40" y="751" font-size="11" fill="#666">parse 中介体</text>
+  <rect x="1220" y="720" width="170" height="42" rx="4" fill="#F3F0FB" stroke="#7B68EE"/>
+  <text x="1225" y="746" font-size="10" font-family="monospace" fill="#5347B5">ParseResponse</text>
+  <text x="1320" y="746" font-size="10" font-family="monospace" fill="#E74C3C">→ formatter → drop</text>
+
+  <!-- Row: UsageEvent (start build → emit) -->
+  <text x="40" y="795" font-size="13" font-weight="bold" fill="#444">UsageEvent</text>
+  <text x="40" y="811" font-size="11" fill="#666">出网关计费事实</text>
+  <rect x="1280" y="780" width="170" height="42" rx="4" fill="#FFF" stroke="#888"/>
+  <text x="1285" y="806" font-size="10" font-family="monospace" fill="#444">build + emit (异步)</text>
+
+  <!-- Row: RequestEvent -->
+  <text x="40" y="855" font-size="13" font-weight="bold" fill="#444">RequestEvent</text>
+  <text x="40" y="871" font-size="11" fill="#666">决策链 + 终态</text>
+  <rect x="180" y="840" width="1270" height="42" rx="4" fill="#FFF" stroke="#888" stroke-dasharray="4,3"/>
+  <text x="195" y="866" font-size="10" font-family="monospace" fill="#444">每步 append 决策/attempt</text>
+  <text x="780" y="866" font-size="10" font-family="monospace" fill="#444">每 attempt 追加</text>
+  <text x="1280" y="866" font-size="10" font-family="monospace" fill="#444">emit at end</text>
+
+  <!-- Row: OpsEvent -->
+  <text x="40" y="915" font-size="13" font-weight="bold" fill="#444">OpsEvent (按需)</text>
+  <text x="40" y="931" font-size="11" fill="#666">仅状态转变时</text>
+  <rect x="780" y="900" width="180" height="42" rx="4" fill="#FFF" stroke="#888"/>
+  <text x="785" y="926" font-size="10" font-family="monospace" fill="#444">e.g. auth_degraded</text>
+  <rect x="1280" y="900" width="80" height="42" rx="4" fill="#FFF" stroke="#888"/>
+  <text x="1285" y="926" font-size="10" font-family="monospace" fill="#444">e.g. KMS</text>
+
+  <!-- Row: Affinity (Responses) -->
+  <text x="40" y="975" font-size="13" font-weight="bold" fill="#444">SessionAffinity (Responses)</text>
+  <text x="40" y="991" font-size="11" fill="#666">prev_response_id 路由记忆</text>
+  <rect x="600" y="960" width="100" height="42" rx="4" fill="#FFF" stroke="#888"/>
+  <text x="605" y="986" font-size="10" font-family="monospace" fill="#444">读 affinity</text>
+  <rect x="1320" y="960" width="130" height="42" rx="4" fill="#FFF" stroke="#888"/>
+  <text x="1325" y="986" font-size="10" font-family="monospace" fill="#444">写 affinity</text>
+
+  <!-- legend -->
+  <rect x="40" y="1020" width="1420" height="55" rx="6" fill="#FFF8E8" stroke="#E4B53A"/>
+  <text x="55" y="1041" font-size="12" font-weight="bold" fill="#7A5A0A">阅读提示</text>
+  <text x="55" y="1060" font-size="11" fill="#5A4500">· 紫色 = 进程内对象, 函数返回即丢; 橙色 = 身份/余额(读 Redis); 绿色 = 实时计数(写 Redis 原子); 灰色 = 出网关事件</text>
+  <text x="55" y="1075" font-size="11" fill="#5A4500">· 横向长度代表数据在请求内活跃区间; defer postProcess 释放并发 + 写幂等 + 发事件</text>
+</svg>

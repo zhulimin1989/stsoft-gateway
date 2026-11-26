@@ -1,0 +1,96 @@
+[
+  {
+    "slug": "one-api",
+    "name": "One API",
+    "kind": "open_source",
+    "repo_url": "https://github.com/songquanpeng/one-api.git",
+    "homepage": "https://github.com/songquanpeng/one-api",
+    "docs_url": "https://github.com/songquanpeng/one-api",
+    "notes": "统一 OpenAI 风格接入，多厂商分发与 key 管理。"
+  },
+  {
+    "slug": "new-api",
+    "name": "New API",
+    "kind": "open_source",
+    "repo_url": "https://github.com/QuantumNous/new-api.git",
+    "homepage": "https://www.newapi.ai/",
+    "docs_url": "https://github.com/QuantumNous/new-api",
+    "notes": "基于 One API 演进，偏商业化运营和更快模型适配。"
+  },
+  {
+    "slug": "litellm",
+    "name": "LiteLLM",
+    "kind": "open_source",
+    "repo_url": "https://github.com/BerriAI/litellm.git",
+    "mirror_repo_urls": [
+      "https://gitcode.com/gh_mirrors/li/litellm.git"
+    ],
+    "homepage": "https://docs.litellm.ai/",
+    "docs_url": "https://docs.litellm.ai/",
+    "notes": "Python SDK + Proxy/Gateway，强调统一协议、路由、预算与观测。"
+  },
+  {
+    "slug": "portkey-gateway",
+    "name": "Portkey Gateway",
+    "kind": "open_source",
+    "repo_url": "https://github.com/Portkey-AI/gateway.git",
+    "mirror_repo_urls": [
+      "https://gitcode.com/GitHub_Trending/ga/gateway.git"
+    ],
+    "homepage": "https://portkey.ai/features/ai-gateway",
+    "docs_url": "https://portkey.ai/docs/product/ai-gateway",
+    "notes": "轻量开源网关，强调 routing、guardrails、cache、fallback。"
+  },
+  {
+    "slug": "kong",
+    "name": "Kong Gateway / AI Gateway",
+    "kind": "open_source",
+    "repo_url": "https://github.com/Kong/kong.git",
+    "mirror_repo_urls": [
+      "https://gitcode.com/gh_mirrors/ko/kong.git"
+    ],
+    "homepage": "https://developer.konghq.com/ai-gateway/",
+    "docs_url": "https://developer.konghq.com/plugins/ai-proxy-advanced/",
+    "notes": "AI Gateway 能力主要体现在 Kong Gateway 本体和 AI 插件体系。"
+  },
+  {
+    "slug": "openrouter",
+    "name": "OpenRouter",
+    "kind": "commercial",
+    "homepage": "https://openrouter.ai/",
+    "docs_url": "https://openrouter.ai/docs/",
+    "notes": "统一 API 聚合平台，自动 provider routing。"
+  },
+  {
+    "slug": "siliconflow",
+    "name": "SiliconFlow",
+    "kind": "commercial",
+    "homepage": "https://siliconflow.cn/",
+    "docs_url": "https://docs.siliconflow.cn/en/api-reference/chat-completions/chat-completions",
+    "notes": "国内推理平台，OpenAI 兼容接口显著。"
+  },
+  {
+    "slug": "azure-openai",
+    "name": "Azure OpenAI",
+    "kind": "commercial",
+    "homepage": "https://learn.microsoft.com/en-us/azure/ai-services/openai/",
+    "docs_url": "https://learn.microsoft.com/en-us/azure/cognitive-services/openai/reference",
+    "notes": "企业级 OpenAI 托管服务，核心是 deployment、region、quota 模型。"
+  },
+  {
+    "slug": "eden-ai",
+    "name": "Eden AI",
+    "kind": "commercial",
+    "homepage": "https://docs.edenai.co/",
+    "docs_url": "https://docs.edenai.co/v3/get-started/introduction",
+    "notes": "聚合多类 AI 能力，V3 同时支持 OpenAI 兼容 LLM 路径与 Universal AI。"
+  },
+  {
+    "slug": "shiyunapi",
+    "name": "ShiyunApi / 诗云 API",
+    "kind": "commercial",
+    "homepage": "",
+    "docs_url": "",
+    "notes": "公开官方资料有限，需在调研文档中明确可信度边界。"
+  }
+]

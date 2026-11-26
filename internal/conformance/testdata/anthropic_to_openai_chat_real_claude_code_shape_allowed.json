@@ -1,0 +1,90 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "inbound_protocol": "anthropic",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "anthropic_to_openai_chat_real_claude_code_shape_allowed",
+  "request": {
+    "client_body": {
+      "model": "claude-3-5-sonnet",
+      "max_tokens": 128,
+      "metadata": {
+        "user_id": "claude-code-user"
+      },
+      "system": [
+        {
+          "type": "text",
+          "text": "You are Claude Code.",
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        }
+      ],
+      "tools": [
+        {
+          "name": "get_weather",
+          "description": "Get weather",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            }
+          },
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "weather in SF?"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_weather",
+              "name": "get_weather",
+              "input": {
+                "city": "SF"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "toolu_weather",
+              "content": "sunny"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "thanks",
+              "cache_control": {
+                "type": "ephemeral"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "expected_present_fields": ["messages"]
+  }
+}

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 880" font-family="Microsoft YaHei,PingFang SC,Hiragino Sans GB,sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5347B5"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#E74C3C"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="880" fill="#FAFAFA"/>
+
+  <text x="700" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">问题 1 · 接口进来怎么选 model</text>
+  <text x="700" y="65" text-anchor="middle" font-size="14" fill="#666">从客户端 body 的 model 字段 → 内部 logical model → 候选 ModelRoute[]</text>
+
+  <!-- Step 1: Client request -->
+  <rect x="40" y="100" width="320" height="120" rx="10" fill="#E8F1FB" stroke="#4A90E2" stroke-width="1.5"/>
+  <text x="60" y="125" font-size="15" font-weight="bold" fill="#2B6AA8">① 客户端请求体</text>
+  <text x="60" y="148" font-size="12" font-family="monospace" fill="#444">POST /v1/chat/completions</text>
+  <text x="60" y="167" font-size="12" font-family="monospace" fill="#444">{</text>
+  <text x="60" y="184" font-size="12" font-family="monospace" fill="#444">  "model": "glm-4.7",</text>
+  <text x="60" y="201" font-size="12" font-family="monospace" fill="#444">  "messages": [...]</text>
+  <text x="60" y="215" font-size="12" font-family="monospace" fill="#444">}</text>
+
+  <line x1="360" y1="160" x2="395" y2="160" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 2: Decoder -->
+  <rect x="400" y="100" width="320" height="120" rx="10" fill="#F3F0FB" stroke="#7B68EE" stroke-width="1.5"/>
+  <text x="420" y="125" font-size="15" font-weight="bold" fill="#5347B5">② Decoder 写 rc.Model</text>
+  <text x="420" y="146" font-size="11" font-family="monospace" fill="#888">decoder_openai.go</text>
+  <text x="420" y="168" font-size="12" fill="#444">从 body 解析 model 字段</text>
+  <text x="420" y="185" font-size="12" font-family="monospace" fill="#444">rc.Model = req.Model</text>
+  <text x="420" y="202" font-size="12" font-family="monospace" fill="#444">rc.RequestedModel = req.Model</text>
+  <text x="420" y="215" font-size="11" fill="#888" font-style="italic">不做 alias / 不查 catalog</text>
+
+  <line x1="720" y1="160" x2="755" y2="160" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 3: ValidateClientModelName -->
+  <rect x="760" y="100" width="320" height="120" rx="10" fill="#FFF1E0" stroke="#F4A261" stroke-width="1.5"/>
+  <text x="780" y="125" font-size="15" font-weight="bold" fill="#C66E1F">③ ValidateClientModelName</text>
+  <text x="780" y="146" font-size="11" font-family="monospace" fill="#888">authAndDispatch · 入口校验</text>
+  <text x="780" y="168" font-size="12" fill="#444">拒绝 provider-prefixed 写法:</text>
+  <text x="780" y="185" font-size="12" font-family="monospace" fill="#E74C3C">"openai/gpt-4o" → 400</text>
+  <text x="780" y="202" font-size="12" fill="#444">只接受 bare 名: gpt-4o / glm-4.7</text>
+  <text x="780" y="218" font-size="11" fill="#888" font-style="italic">PR-22Z 严格化</text>
+
+  <line x1="1080" y1="160" x2="1115" y2="160" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 4: auth + degrade target -->
+  <rect x="1120" y="100" width="240" height="120" rx="10" fill="#FFF1E0" stroke="#F4A261" stroke-width="1.5"/>
+  <text x="1140" y="125" font-size="15" font-weight="bold" fill="#C66E1F">④ Auth + Hints</text>
+  <text x="1140" y="146" font-size="11" font-family="monospace" fill="#888">internal/auth</text>
+  <text x="1140" y="168" font-size="12" fill="#444">校验权限/余额 (HGet 1/0)</text>
+  <text x="1140" y="185" font-size="12" fill="#444">policy 可能写入</text>
+  <text x="1140" y="202" font-size="12" font-family="monospace" fill="#444">rc.Hints.DegradeTarget</text>
+  <text x="1140" y="218" font-size="11" fill="#888" font-style="italic">不算钱不预扣</text>
+
+  <!-- Arrow down to step 5 -->
+  <line x1="700" y1="240" x2="700" y2="265" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 5: resolveRequestedModel -->
+  <rect x="220" y="275" width="960" height="160" rx="10" fill="#F3F0FB" stroke="#7B68EE" stroke-width="1.5"/>
+  <text x="240" y="300" font-size="16" font-weight="bold" fill="#5347B5">⑤ Planner · resolveRequestedModel · 模型解析</text>
+  <text x="240" y="320" font-size="11" font-family="monospace" fill="#888">internal/routing/planner.go &gt; resolveRequestedModel(catalog, rc.Model)</text>
+
+  <g font-size="13">
+    <rect x="250" y="335" width="290" height="85" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="265" y="356" font-weight="bold" fill="#5347B5">5a. Alias 解析</text>
+    <text x="265" y="376" fill="#444">catalog.ResolveAlias(rc.Model)</text>
+    <text x="265" y="394" fill="#444">"claude-haiku" → "claude-3-5-haiku"</text>
+    <text x="265" y="411" font-size="11" fill="#888" font-style="italic">检测环;失败保留原值</text>
+
+    <rect x="550" y="335" width="290" height="85" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="565" y="356" font-weight="bold" fill="#5347B5">5b. Degrade 覆盖</text>
+    <text x="565" y="376" fill="#444">if rc.Hints.DegradeTarget != "":</text>
+    <text x="565" y="394" fill="#444">  且 policy AllowFallback</text>
+    <text x="565" y="411" font-size="11" fill="#888" font-style="italic">primaryModel = degradeModel</text>
+
+    <rect x="850" y="335" width="320" height="85" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="865" y="356" font-weight="bold" fill="#5347B5">5c. 返回三元组</text>
+    <text x="865" y="376" font-family="monospace" fill="#444">providerHint = ""</text>
+    <text x="865" y="394" font-family="monospace" fill="#444">primaryModel = "glm-4.7"</text>
+    <text x="865" y="411" font-family="monospace" fill="#444">modelResolution = "direct"/"alias"/"quota_degrade"</text>
+  </g>
+
+  <!-- Arrow down -->
+  <line x1="700" y1="450" x2="700" y2="475" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 6: catalog.Resolve -->
+  <rect x="220" y="485" width="960" height="175" rx="10" fill="#F3F0FB" stroke="#7B68EE" stroke-width="2"/>
+  <text x="240" y="510" font-size="16" font-weight="bold" fill="#5347B5">⑥ catalog.Resolve(logicalModel) · 取候选 ModelRoute[]</text>
+  <text x="240" y="530" font-size="11" font-family="monospace" fill="#888">internal/model/model_catalog.go &gt; ModelCatalog.Resolve</text>
+
+  <rect x="250" y="545" width="540" height="100" rx="6" fill="#FFF" stroke="#7B68EE"/>
+  <text x="265" y="566" font-size="13" font-weight="bold" fill="#5347B5">查表:logical model → 候选 routes</text>
+  <text x="265" y="586" font-size="12" font-family="monospace" fill="#444">"glm-4.7" → [</text>
+  <text x="265" y="603" font-size="12" font-family="monospace" fill="#444">  {ProviderID: zhipu-prod, UpstreamName: glm-4.7, ...},</text>
+  <text x="265" y="620" font-size="12" font-family="monospace" fill="#444">  {ProviderID: zhipu-backup, UpstreamName: glm-4.7, ...},</text>
+  <text x="265" y="637" font-size="12" font-family="monospace" fill="#444">]</text>
+
+  <rect x="800" y="545" width="370" height="100" rx="6" fill="#FFF" stroke="#7B68EE"/>
+  <text x="815" y="566" font-size="13" font-weight="bold" fill="#5347B5">每个 ModelRoute 关键字段</text>
+  <text x="815" y="585" font-size="11" font-family="monospace" fill="#444">ProviderID · BaseURL · UpstreamName</text>
+  <text x="815" y="602" font-size="11" font-family="monospace" fill="#444">Priority · Weight · MaxOutput</text>
+  <text x="815" y="619" font-size="11" font-family="monospace" fill="#444">APIVersion · AnthropicBeta · Tags</text>
+  <text x="815" y="636" font-size="11" font-family="monospace" fill="#444">ComplianceTags · Capabilities</text>
+
+  <!-- arrow to next -->
+  <line x1="700" y1="670" x2="700" y2="695" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Output -->
+  <rect x="380" y="700" width="640" height="65" rx="10" fill="#E8F8EE" stroke="#50C878" stroke-width="2"/>
+  <text x="700" y="725" text-anchor="middle" font-size="15" font-weight="bold" fill="#2F8F58">输出:routes []ModelRoute · 交给问题 2 (provider 选择)</text>
+  <text x="700" y="745" text-anchor="middle" font-size="12" fill="#444">同时 rc.ResolvedModel / rc.ModelResolution 已写入,用于后续观测与 fallback</text>
+
+  <!-- error branch -->
+  <line x1="220" y1="572" x2="100" y2="572" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrR)"/>
+  <rect x="40" y="540" width="160" height="64" rx="6" fill="#FCE4E2" stroke="#E74C3C"/>
+  <text x="50" y="562" font-size="12" font-weight="bold" fill="#B83626">空 routes</text>
+  <text x="50" y="580" font-size="11" font-family="monospace" fill="#B83626">model_not_found</text>
+  <text x="50" y="596" font-size="11" fill="#666">404 立刻返回</text>
+
+  <!-- Bottom note -->
+  <rect x="40" y="790" width="1320" height="70" rx="8" fill="#FFF8E8" stroke="#E4B53A"/>
+  <text x="60" y="812" font-size="13" font-weight="bold" fill="#7A5A0A">关键纪律</text>
+  <text x="60" y="830" font-size="12" fill="#5A4500">· model 字段只接受 bare 名,不接受 "openai/gpt-4o" 这种 provider-prefixed 形式(catalog 加载时也拒收)</text>
+  <text x="60" y="847" font-size="12" fill="#5A4500">· ModelCatalog 是 Redis 镜像(Pub/Sub + 周期审计);TTL 已关,Resolve miss 兜底回查 Redis(#70 followup)</text>
+</svg>

@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1450" font-family="Microsoft YaHei,PingFang SC,Hiragino Sans GB,sans-serif">
+  <rect width="1500" height="1450" fill="#FAFAFA"/>
+
+  <text x="750" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">网关数据全景清单 · 五大类</text>
+  <text x="750" y="65" text-anchor="middle" font-size="14" fill="#666">每条数据:用途 · 使用环节 · 生命周期 · 持久层 · 是否安全敏感</text>
+
+  <!-- Legend / 维度划分依据 -->
+  <rect x="40" y="90" width="1420" height="62" rx="8" fill="#FFF8E8" stroke="#E4B53A"/>
+  <text x="55" y="111" font-size="13" font-weight="bold" fill="#7A5A0A">分类依据(不按 module,按数据语义)</text>
+  <text x="55" y="129" font-size="12" fill="#5A4500">· 真值在哪:控制面 PG / Redis / 进程内 / 每请求局部 / 出网关</text>
+  <text x="55" y="146" font-size="12" fill="#5A4500">· 一致性语义:慢变热读 · 身份权限 · 运行时健康 · 实时计数 · 请求局部 · 观测结算</text>
+
+  <!-- ====== 类 1: 慢变热读配置(Redis 镜像) ====== -->
+  <text x="40" y="190" font-size="18" font-weight="bold" fill="#5347B5">① 慢变热读配置 · Redis 镜像</text>
+  <text x="40" y="210" font-size="12" fill="#666">真值在 PG (控制面 publisher 维护); 镜像到 Redis; 网关启动 HGETALL + Pub/Sub 增量更新; 进程内 atomic-ish swap</text>
+
+  <g font-size="12">
+    <rect x="40" y="225" width="340" height="120" rx="8" fill="#F3F0FB" stroke="#7B68EE"/>
+    <text x="55" y="247" font-weight="bold" fill="#5347B5">ModelCatalog</text>
+    <text x="55" y="264" fill="#444">logical model → 元信息 + 路由</text>
+    <text x="55" y="282" fill="#666">用:Planner 第 1 步 catalog.Resolve</text>
+    <text x="55" y="299" fill="#666">键:gw:model_catalog (Hash)</text>
+    <text x="55" y="316" fill="#666">+ gw:routes (Hash)</text>
+    <text x="55" y="334" font-size="11" fill="#888" font-style="italic">生命周期:启动+Pub/Sub 增量, 永驻</text>
+
+    <rect x="395" y="225" width="340" height="120" rx="8" fill="#F3F0FB" stroke="#7B68EE"/>
+    <text x="410" y="247" font-weight="bold" fill="#5347B5">ProviderInfo (含 ApiTypes)</text>
+    <text x="410" y="264" fill="#444">provider 基础信息 + binding 声明</text>
+    <text x="410" y="282" fill="#666">用:Planner 选 binding / api_type</text>
+    <text x="410" y="299" fill="#666">键:gw:providers (Hash)</text>
+    <text x="410" y="316" fill="#666">配合:Auth header / BaseURL</text>
+    <text x="410" y="334" font-size="11" fill="#888" font-style="italic">生命周期:同上, Pub/Sub provider_update</text>
+
+    <rect x="750" y="225" width="340" height="120" rx="8" fill="#F3F0FB" stroke="#7B68EE"/>
+    <text x="765" y="247" font-weight="bold" fill="#5347B5">KeyPool (PoolKey 集合)</text>
+    <text x="765" y="264" fill="#444">每 provider 的上游 API key 池</text>
+    <text x="765" y="282" fill="#666">用:Planner 选 key + 鉴权拼装</text>
+    <text x="765" y="299" fill="#666">键:gw:keypool:{provider_id} (Hash)</text>
+    <text x="765" y="316" fill="#666">+ gw:keypool_meta (Hash, 策略)</text>
+    <text x="765" y="334" font-size="11" fill="#E74C3C" font-style="italic">敏感:plaintext KMS 解密入内存</text>
+
+    <rect x="1105" y="225" width="355" height="120" rx="8" fill="#F3F0FB" stroke="#7B68EE"/>
+    <text x="1120" y="247" font-weight="bold" fill="#5347B5">PlatformConfig</text>
+    <text x="1120" y="264" fill="#444">平台默认值 / 超时 / 默认 policy</text>
+    <text x="1120" y="282" fill="#666">用:applier 启动 / Pub/Sub 热更</text>
+    <text x="1120" y="299" fill="#666">键:gw:platform:config (String)</text>
+    <text x="1120" y="316" fill="#666">+ gw:config:rev:platform (revision)</text>
+    <text x="1120" y="334" font-size="11" fill="#888" font-style="italic">合并 yaml defaults</text>
+  </g>
+
+  <!-- ====== 类 2: 身份权限 + 安全集合 ====== -->
+  <text x="40" y="385" font-size="18" font-weight="bold" fill="#C66E1F">② 身份权限 + 安全集合 · 客户端身份</text>
+  <text x="40" y="405" font-size="12" fill="#666">每请求按当前 key/IP 查一次;LRU + Redis fallback;Pub/Sub 精准失效</text>
+
+  <g font-size="12">
+    <rect x="40" y="420" width="340" height="120" rx="8" fill="#FFF1E0" stroke="#F4A261"/>
+    <text x="55" y="442" font-weight="bold" fill="#C66E1F">KeyMeta</text>
+    <text x="55" y="459" fill="#444">客户端 key (HMAC hash) → policy/scope</text>
+    <text x="55" y="477" fill="#666">用:Auth chain 第一步</text>
+    <text x="55" y="494" fill="#666">键:gw:keymeta (Hash, field=64-hex)</text>
+    <text x="55" y="511" fill="#666">缓存:LRU + singleflight + negTTL</text>
+    <text x="55" y="529" font-size="11" fill="#E74C3C" font-style="italic">敏感:hash 不可逆, 不存原文</text>
+
+    <rect x="395" y="420" width="340" height="120" rx="8" fill="#FFF1E0" stroke="#F4A261"/>
+    <text x="410" y="442" font-weight="bold" fill="#C66E1F">KeyBalance (二态)</text>
+    <text x="410" y="459" fill="#444">用户 key 是否还有余额 1/0</text>
+    <text x="410" y="477" fill="#666">用:BalanceGate (HGet 1/0)</text>
+    <text x="410" y="494" fill="#666">键:gw:key_balance (Hash)</text>
+    <text x="410" y="511" fill="#666">+ gw:key_balance_reason</text>
+    <text x="410" y="529" font-size="11" fill="#888" font-style="italic">网关只读;扣减在控制面 billing consumer</text>
+
+    <rect x="750" y="420" width="340" height="120" rx="8" fill="#FFF1E0" stroke="#F4A261"/>
+    <text x="765" y="442" font-weight="bold" fill="#C66E1F">RevokedKeys</text>
+    <text x="765" y="459" fill="#444">已吊销客户端 key 集合</text>
+    <text x="765" y="477" fill="#666">用:RevokedKeysChecker (auth 早期)</text>
+    <text x="765" y="494" fill="#666">键:gw:revoked_keys (Set)</text>
+    <text x="765" y="511" fill="#666">通道:gw:security:update Pub/Sub</text>
+    <text x="765" y="529" font-size="11" fill="#888" font-style="italic">P0 通道 高优更新</text>
+
+    <rect x="1105" y="420" width="355" height="120" rx="8" fill="#FFF1E0" stroke="#F4A261"/>
+    <text x="1120" y="442" font-weight="bold" fill="#C66E1F">IPBlocklist</text>
+    <text x="1120" y="459" fill="#444">IP / CIDR 拉黑名单</text>
+    <text x="1120" y="477" fill="#666">用:IPBlocklistChecker</text>
+    <text x="1120" y="494" fill="#666">键:gw:ip_blocklist (Set)</text>
+    <text x="1120" y="511" fill="#666">通道:gw:security:update</text>
+    <text x="1120" y="529" font-size="11" fill="#888" font-style="italic">同 RevokedKeys 走 P0 通道</text>
+  </g>
+
+  <!-- ====== 类 3: 运行时健康(网关产出) ====== -->
+  <text x="40" y="580" font-size="18" font-weight="bold" fill="#E74C3C">③ 运行时健康 overlay · 网关观测产出</text>
+  <text x="40" y="600" font-size="12" fill="#666">秒级快变;TTL 自动恢复;Pub/Sub 跨实例同步;不污染控制面配置真值</text>
+
+  <g font-size="12">
+    <rect x="40" y="615" width="340" height="125" rx="8" fill="#FCE4E2" stroke="#E74C3C"/>
+    <text x="55" y="637" font-weight="bold" fill="#B83626">ScopedCB (CircuitBreaker)</text>
+    <text x="55" y="654" fill="#444">kr / pm / pe 三 scope CB 状态</text>
+    <text x="55" y="672" fill="#666">用:Planner key 过滤 / Executor probe</text>
+    <text x="55" y="689" fill="#666">键:gw:health:state:{scope}:{key}</text>
+    <text x="55" y="706" fill="#666">每键独立 SET + TTL</text>
+    <text x="55" y="724" font-size="11" fill="#888" font-style="italic">通道:gw:health:update</text>
+
+    <rect x="395" y="615" width="340" height="125" rx="8" fill="#FCE4E2" stroke="#E74C3C"/>
+    <text x="410" y="637" font-weight="bold" fill="#B83626">KeyPoolState (Cooling)</text>
+    <text x="410" y="654" fill="#444">429 后 key 冷却中</text>
+    <text x="410" y="672" fill="#666">用:Planner key 过滤</text>
+    <text x="410" y="689" fill="#666">本地 in-memory + 跨实例同步</text>
+    <text x="410" y="706" fill="#666">通道:gw:keypool:cooling</text>
+    <text x="410" y="724" font-size="11" fill="#888" font-style="italic">TTL 自动解除</text>
+
+    <rect x="750" y="615" width="340" height="125" rx="8" fill="#FCE4E2" stroke="#E74C3C"/>
+    <text x="765" y="637" font-weight="bold" fill="#B83626">AuthHealth (auth_degraded)</text>
+    <text x="765" y="654" fill="#444">PoolKey 连续 401/403 后标降级</text>
+    <text x="765" y="672" fill="#666">用:Planner key 过滤 (PR-22BA)</text>
+    <text x="765" y="689" fill="#666">键:gw2:key_health:auth_degraded</text>
+    <text x="765" y="706" fill="#666">(Hash + per-key TTL)</text>
+    <text x="765" y="724" font-size="11" fill="#888" font-style="italic">key ciphertext 重发 → 自动 Clear</text>
+
+    <rect x="1105" y="615" width="355" height="125" rx="8" fill="#FCE4E2" stroke="#E74C3C"/>
+    <text x="1120" y="637" font-weight="bold" fill="#B83626">RoutingOverrideCache</text>
+    <text x="1120" y="654" fill="#444">动态路由覆盖 (scope_key → override)</text>
+    <text x="1120" y="672" fill="#666">用:RoutePolicyResolver</text>
+    <text x="1120" y="689" fill="#666">通道:gw:config:update kind=override</text>
+    <text x="1120" y="706" fill="#666">本地 atomic snapshot</text>
+    <text x="1120" y="724" font-size="11" fill="#888" font-style="italic">控制面短临时下发, 不进 PG 配置</text>
+  </g>
+
+  <!-- ====== 类 4: 实时准入 / 请求局部 ====== -->
+  <text x="40" y="780" font-size="18" font-weight="bold" fill="#2F8F58">④ 实时准入计数 + 请求局部数据</text>
+  <text x="40" y="800" font-size="12" fill="#666">实时计数走 Redis 原子操作;请求局部数据进程内 per-request, 函数返回即丢</text>
+
+  <g font-size="12">
+    <rect x="40" y="815" width="340" height="135" rx="8" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="55" y="837" font-weight="bold" fill="#2F8F58">RPM / TPM Counter (限上游)</text>
+    <text x="55" y="854" fill="#444">upstream key RPM/TPM 保护性限流</text>
+    <text x="55" y="872" fill="#666">用:providerctl gate chain</text>
+    <text x="55" y="889" fill="#666">键:gw2:limit:{key}:{window} FixedWindow</text>
+    <text x="55" y="906" fill="#666">原子:Redis Lua INCR + EXPIRE</text>
+    <text x="55" y="923" font-size="11" fill="#888" font-style="italic">所有 counter 必带 TTL</text>
+    <text x="55" y="940" font-size="11" fill="#888" font-style="italic">非计费; 保护上游不爆</text>
+
+    <rect x="395" y="815" width="340" height="135" rx="8" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="410" y="837" font-weight="bold" fill="#2F8F58">Concurrency Lease</text>
+    <text x="410" y="854" fill="#444">并发租约 (kr / cc / 平台)</text>
+    <text x="410" y="872" fill="#666">用:Auth + Executor 出入网关时取释放</text>
+    <text x="410" y="889" fill="#666">键:gw2:cc:{scope}:count + :lease:{id}</text>
+    <text x="410" y="906" fill="#666">原子:Lua release lease</text>
+    <text x="410" y="923" font-size="11" fill="#888" font-style="italic">进 rc.ConcurrencyLeases</text>
+    <text x="410" y="940" font-size="11" fill="#888" font-style="italic">finalize/defer 释放</text>
+
+    <rect x="750" y="815" width="340" height="135" rx="8" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="765" y="837" font-weight="bold" fill="#2F8F58">Idempotency Cache</text>
+    <text x="765" y="854" fill="#444">客户端 Idempotency-Key 防重发</text>
+    <text x="765" y="872" fill="#666">用:Auth chain (replay) + postProcess (write)</text>
+    <text x="765" y="889" fill="#666">键:gw:idem:{key} (String)</text>
+    <text x="765" y="906" fill="#666">SETNX processing / done:&lt;hash&gt;:&lt;body&gt;</text>
+    <text x="765" y="923" font-size="11" fill="#888" font-style="italic">TTL 24h; 命中 replay 直接回写</text>
+    <text x="765" y="940" font-size="11" fill="#888" font-style="italic">绕过 planner/executor</text>
+
+    <rect x="1105" y="815" width="355" height="135" rx="8" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="1120" y="837" font-weight="bold" fill="#2F8F58">RequestContext / StandardRequest</text>
+    <text x="1120" y="854" fill="#444">单请求承载所有事实 (in-memory)</text>
+    <text x="1120" y="872" fill="#666">+ StandardRequest (内部统一请求模型)</text>
+    <text x="1120" y="889" fill="#666">+ AttemptPlan[] (planner 输出)</text>
+    <text x="1120" y="906" fill="#666">+ UpstreamResult (transport 输出)</text>
+    <text x="1120" y="923" fill="#666">+ StandardResponse (responder 转换中介)</text>
+    <text x="1120" y="940" font-size="11" fill="#888" font-style="italic">defer 结束即丢; 不进 redis</text>
+  </g>
+
+  <!-- ====== 类 5: 事件 / 观测产出 ====== -->
+  <text x="40" y="985" font-size="18" font-weight="bold" fill="#444">⑤ 事件 / 观测产出 · 出网关</text>
+  <text x="40" y="1005" font-size="12" fill="#666">同步构建事实;异步 ring buffer + sink 投递;sink 失败不阻塞主请求</text>
+
+  <g font-size="12">
+    <rect x="40" y="1020" width="340" height="135" rx="8" fill="#FFF" stroke="#888"/>
+    <text x="55" y="1042" font-weight="bold" fill="#444">UsageEvent (计费事实)</text>
+    <text x="55" y="1059" fill="#444">token / model / provider / 费用维度</text>
+    <text x="55" y="1077" fill="#666">用:控制面 billing consumer 消费</text>
+    <text x="55" y="1094" fill="#666">字段:input/output/cache tokens · vendor extras</text>
+    <text x="55" y="1111" fill="#666">+ scope_attrs (tenant/workspace/cost_center)</text>
+    <text x="55" y="1128" font-size="11" fill="#888" font-style="italic">最关键的出口事实;不可丢</text>
+    <text x="55" y="1145" font-size="11" fill="#E74C3C" font-style="italic">来源:provider / estimated_tokenizer / estimated</text>
+
+    <rect x="395" y="1020" width="340" height="135" rx="8" fill="#FFF" stroke="#888"/>
+    <text x="410" y="1042" font-weight="bold" fill="#444">RequestEvent (审计 + 决策)</text>
+    <text x="410" y="1059" fill="#444">请求级决策链 + 最终结果</text>
+    <text x="410" y="1077" fill="#666">用:审计 / 排障 / 决策可视化</text>
+    <text x="410" y="1094" fill="#666">字段:Attempts[] · Steps[] · Error</text>
+    <text x="410" y="1111" fill="#666">disconnect_stage · finish_reason · ttfb</text>
+    <text x="410" y="1128" font-size="11" fill="#888" font-style="italic">每请求一条;包含 N 次 attempt 决策</text>
+    <text x="410" y="1145" font-size="11" fill="#888" font-style="italic">绿色高基数;不进 PG;sink 到 Kafka</text>
+
+    <rect x="750" y="1020" width="340" height="135" rx="8" fill="#FFF" stroke="#888"/>
+    <text x="765" y="1042" font-weight="bold" fill="#444">OpsEvent (平台告警事实)</text>
+    <text x="765" y="1059" fill="#444">运营关心的状态转变事件</text>
+    <text x="765" y="1077" fill="#666">用:告警 / 运维 dashboard</text>
+    <text x="765" y="1094" fill="#666">例:KMS decrypt 失败 / Mode 变更</text>
+    <text x="765" y="1111" fill="#666">upstream_key_auth_degraded</text>
+    <text x="765" y="1128" font-size="11" fill="#888" font-style="italic">独立 overflow 通道(P0 重要性)</text>
+    <text x="765" y="1145" font-size="11" fill="#888" font-style="italic">基数低; 不能 silent drop</text>
+
+    <rect x="1105" y="1020" width="355" height="135" rx="8" fill="#FFF" stroke="#888"/>
+    <text x="1120" y="1042" font-weight="bold" fill="#444">RawBodyEvent (取样 raw body)</text>
+    <text x="1120" y="1059" fill="#444">SSE 帧 / 请求体 raw 字节</text>
+    <text x="1120" y="1077" fill="#666">用:对账 / 排障 / Token estimator 校准</text>
+    <text x="1120" y="1094" fill="#666">独立子系统 RawBodyEmitter</text>
+    <text x="1120" y="1111" fill="#666">采样率可调;失败可降级</text>
+    <text x="1120" y="1128" font-size="11" fill="#888" font-style="italic">载荷大;独立 ring buffer</text>
+    <text x="1120" y="1145" font-size="11" fill="#888" font-style="italic">不挤占 UsageEvent 容量</text>
+  </g>
+
+  <!-- ====== 数据流向汇总(底部) ====== -->
+  <rect x="40" y="1190" width="1420" height="240" rx="10" fill="#F5F5F5" stroke="#888"/>
+  <text x="55" y="1213" font-size="16" font-weight="bold" fill="#444">五类数据的真值与流向</text>
+
+  <g font-size="13">
+    <text x="55" y="1240" font-weight="bold" fill="#5347B5">① 慢变热读配置</text>
+    <text x="220" y="1240" fill="#444">真值 PG → publisher 写 Redis → 网关 HGETALL + Pub/Sub → 进程内 catalog/registry → 热路径只读</text>
+
+    <text x="55" y="1265" font-weight="bold" fill="#C66E1F">② 身份权限/安全</text>
+    <text x="220" y="1265" fill="#444">真值 PG → publisher 写 Redis Hash/Set → 网关 HGet+LRU / SMEMBERS → P0 通道精准失效</text>
+
+    <text x="55" y="1290" font-weight="bold" fill="#B83626">③ 运行时健康 overlay</text>
+    <text x="220" y="1290" fill="#444">网关自产:观测→标记→Redis 写 (per-key TTL) → 跨实例 Pub/Sub 同步 → 本地 snapshot → 控制面只读</text>
+
+    <text x="55" y="1315" font-weight="bold" fill="#2F8F58">④ 实时计数</text>
+    <text x="220" y="1315" fill="#444">每请求写 Redis Lua 原子 INCR / SETNX / lease 释放 → counter 必带 TTL → 不进 PG</text>
+
+    <text x="55" y="1340" font-weight="bold" fill="#444">⑤ 事件出口</text>
+    <text x="220" y="1340" fill="#444">网关产出 → BufferedEmitter ring → LogEmitter / 未来 KafkaEmitter → 控制面消费(billing/audit/alert)</text>
+
+    <text x="55" y="1380" font-size="12" fill="#888" font-style="italic">原则:网关不持有业务真值。配置和身份的真值在 PG;计费/审计真值出口在 event;运行时健康真值本来就只有网关知道。</text>
+    <text x="55" y="1400" font-size="12" fill="#888" font-style="italic">网关进程崩溃 → 配置/身份从 Redis 重建;运行时健康从 Pub/Sub + TTL 重建;实时计数靠 Redis 持久。</text>
+  </g>
+</svg>

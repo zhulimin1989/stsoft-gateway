@@ -1,0 +1,363 @@
+# tokenplatform-gateway static configuration.
+#
+# Operating principle: every tunable knob is listed below with its safe
+# production default. Removing a field falls back to the in-code default;
+# this file is the authoritative reference for "what can I change".
+#
+# Layout:
+#   server / redis / kafka / kms / upstream / limits   — infra connectivity
+#   auth                                                — pre-auth defenses
+#   circuit_breaker                                     — 4-layer scoped CB
+#   platform                                            — default platform-wide policy
+#   testing                                             — non-production overrides
+
+# Slog level. Accepts debug / info / warn / error.
+# Default "debug" surfaces every lifecycle step (请求进入网关 / 请求解码 /
+# 执行认证链 / 路由规划 / 执行上游转发 / 请求结束 ...) so production
+# triage doesn't have to bounce the deployment to raise verbosity.
+# LOG_LEVEL env wins over this for emergency dial-down.
+log_level: debug
+
+server:
+  port: 80
+  read_timeout_ms: 60000
+  read_header_timeout_ms: 10000     # Slowloris defense
+  write_timeout_ms: 300000          # max non-streaming write time
+  idle_timeout_ms: 120000           # Keep-Alive idle
+  max_header_bytes: 65536
+  admin_port: 8081
+
+redis:
+  addr: "${REDIS_ADDR}"
+  password: "${REDIS_PASSWORD}"        # empty when AUTH disabled; env keeps secret out of yaml
+  db: 0
+  cluster: false
+  # Per-call deadline applied to every short-lived Redis op. Hot-path SLO
+  # knob — fast bail-out lets fail-open (limit/idempotency) kick in.
+  call_timeout_ms: 200
+  dial_timeout_ms: 2000
+  read_timeout_ms: 500
+  write_timeout_ms: 500
+
+# Postgres backing the L2 event outbox. Empty DSN disables the outbox
+# (dev / test); production wiring fail-closes if unset. Gateway owns its
+# own database (default name `tokenplatform`) — startup auto-creates the
+# database and applies pending migrations from db/migrations/. See
+# docs/2026-05-14-gateway-event-reliability-and-dr-design.md.
+postgres:
+  dsn: "${POSTGRES_DSN}"               # e.g. postgres://<user>:<password>@<host>:5432/tokenplatform?sslmode=disable
+  max_conns: 8                         # outbox is low-QPS fallback
+  min_conns: 2                         # warm baseline so first failover hit is fast
+  connect_timeout_ms: 3000
+  max_conn_idle_sec: 300
+  max_conn_lifetime_sec: 1800          # bound stale-state risk + tolerate rolling restarts
+  health_check_interval_ms: 30000
+
+# events.backend = kafka (production) | redis_streams (local dev / no-Kafka)
+#
+# Backend selection decision tree (resolved at startup in
+# cmd/gateway/wire_observe.go::mustBuildEmitter; the same table is the
+# authoritative spec — code is generated from this, not vice versa):
+#
+#   events.backend == "redis_streams":
+#       if redis client present → RedisStreamEmitter (XADD MAXLEN ~)
+#       if redis nil            → WARN + LogEmitter (degenerate dev fallback)
+#       Kafka block is IGNORED in this branch.
+#
+#   events.backend == "kafka" (default):
+#       if kafka.brokers non-empty:
+#           5s TCP probe each broker; unreachable → fatal (no silent demotion)
+#           → KafkaEmitter + L2 outbox fallback (when postgres.dsn set)
+#       if kafka.brokers empty:
+#           INFO "kafka not configured" + LogEmitter (production must NOT
+#           land here — set KAFKA_BROKERS via env)
+#
+# raw_body_event_enabled is the rollout gate for RawBodyEvent delivery. Keep it
+# false until Kafka topic gw.raw_body and its consumer/retention/ACL are ready.
+# raw_body_capture_enabled also defaults off because payloads may contain user content.
+#
+# External-storage selection for >256KB raw-body payloads (mutually exclusive
+# — S3 wins when both set):
+#   raw_body_external_s3.bucket non-empty  → S3 (production; lifecycle policy
+#                                             on the bucket bounds retention)
+#   raw_body_external_dir non-empty        → local file (dev / single-node)
+#   both empty                             → external payloads are flagged
+#                                             "failed:external_storage_unwired"
+#
+# Upload happens in the BufferedEmitter drain worker pool — NEVER on the
+# request-handler goroutine — so S3 latency does not enter the main link.
+# Kafka receives the RawBodyEvent only AFTER the object lands (or with a
+# "failed:..." URI when the upload errored), so consumers never see an event
+# referencing a non-existent object.
+events:
+  backend: kafka
+  # billing_required is mandatory outside explicit local/dev/CI. It requires
+  # Kafka sync ack, a writable PG outbox, UsageEvent HMAC, and rejects traffic
+  # if both durable outlets fail at runtime.
+  reliability_mode: billing_required
+  streams_max_len: 10000
+  raw_body_event_enabled: false
+  raw_body_capture_enabled: false
+  # raw_body_inline_bytes (2026-05-25 PR-3): max scrubbed payload size that
+  # rides Kafka inline (base64). Anything larger goes to external storage
+  # and Kafka carries only the URI. 0 ⇒ observe.DefaultRawBodyInlineBytes
+  # (4 KiB). Override via env GATEWAY_RAW_BODY_INLINE_BYTES.
+  raw_body_inline_bytes: 0
+  # raw_body_sse_mode (2026-05-25 PR-2). "hybrid" (default) accumulates
+  # SSE frames per-rc and emits 1 aggregate RawBodyEvent per side at
+  # stream end; failure streams also get N frame_ref events with
+  # (offset, length) into the aggregate for per-frame timing forensics.
+  # "per_frame" is the pre-PR-2 legacy: 1 event per SSE frame on each
+  # side (500× more events on the wire — escape hatch only).
+  raw_body_sse_mode: hybrid
+  # raw_body_sse_max_bytes_per_side: per-side accumulator cap. 0 ⇒
+  # 10 MiB. Truncates over-cap streams with Truncated=true on the
+  # aggregate; consumer sees a prefix payload.
+  raw_body_sse_max_bytes_per_side: 0
+  raw_body_external_dir: ""           # local-dev fallback; ignored when S3 bucket set
+  raw_body_external_s3:
+    bucket: ""                        # e.g. "gateway-raw-body-prod"
+    region: ""                        # e.g. "us-east-1"; empty ⇒ AWS_REGION / IMDS
+    prefix: ""                        # optional key prefix, e.g. "fleet-a"
+    sse_mode: ""                      # "", "AES256" (SSE-S3), or "aws:kms"
+    kms_key_id: ""                    # only when sse_mode=aws:kms; empty ⇒ bucket default
+  raw_body_drain:
+    workers: 0                        # 0 ⇒ default (1 for file, 4 for S3)
+    put_timeout_ms: 0                 # 0 ⇒ unbounded; recommend 5000 for S3
+
+kafka:
+  # mode controls network-layer security (2026-05-16):
+  #   "plaintext" — bare TCP, no SASL/TLS. Same-VPC or local-dev clusters.
+  #   "secure"    — SASL_SSL + SCRAM-SHA-512 + TLS 1.2+. Required for MSK
+  #                 multi-VPC private connectivity. username/password 必填。
+  # Switching modes is yaml-only; both code paths stay shipped so 回归
+  # plaintext 也是改一行 + 重启。
+  mode: "${KAFKA_MODE}"              # default empty ⇒ plaintext
+  brokers: "${KAFKA_BROKERS}"
+  username: "${KAFKA_USERNAME}"      # only read when mode=secure
+  password: "${KAFKA_PASSWORD}"      # only read when mode=secure
+  # Audit Phase 7B (2026-05-24): error_topic / process_topic removed —
+  # ErrorEvent / ProcessEvent retired entirely.
+  usage_topic: "gateway.usage_events"
+  request_topic: "gateway.request_events"
+  ops_topic: "gateway.ops_events"
+  raw_body_topic: "gw.raw_body"
+  # Dedicated UsageEvent authentication for billing. This is independent of
+  # Kafka TLS/SASL and must not reuse HMAC_SECRET or KMS_HMAC_SECRET. key_id
+  # is 1-64 chars [A-Za-z0-9._-]; secret is exact UTF-8, 32-4096 bytes,
+  # and leading/trailing whitespace is rejected rather than trimmed.
+  usage_hmac_required: ${KAFKA_USAGE_HMAC_REQUIRED}
+  usage_hmac_key_id: "${KAFKA_USAGE_HMAC_KEY_ID}"
+  usage_hmac_secret: "${KAFKA_USAGE_HMAC_SECRET}"
+  batch_size: 100
+  batch_ms: 10
+  async: false                       # billing requires sync ack=all delivery
+
+kms:
+  # Vendor-apikey decryption — env-driven implicit selection (2026-05-16):
+  #   KMS_KEY_ID 非空        → AWS KMS
+  #   KMS_KEY_ID 空 + hmac_secret 非空 → HMAC-SHA256 (HKDF→AES-256-GCM)
+  #   两个都空                → 启动 fatal (prod);
+  #                             dev 用 GATEWAY_ALLOW_PLAINTEXT_KEYS=true 兜底。
+  # 跨 VPC 测试环境: 不设 KMS_KEY_ID + 设 KMS_HMAC_SECRET。
+  # 回归 AWS: 设 KMS_KEY_ID, hmac_secret 自动被忽略 (KMS 优先级更高)。
+  # hmac_secret 必须与控制面 server.yaml 的 kms.hmac_secret 字节对齐。
+  key_id: "${KMS_KEY_ID}"
+  region: "us-east-1"
+  hmac_secret: "${KMS_HMAC_SECRET}"
+
+dedicated_kms:
+  # Dedicated upstream credential decryptor only. Independent from `kms:`
+  # above, which is still the ordinary shared keypool decryptor.
+  # Provider can be aws / alicloud / local. Env KMS_PROVIDER overrides this.
+  provider: "${KMS_PROVIDER}"
+  key_id: "${DEDICATED_KMS_KEY_ID}"
+  region: "${DEDICATED_KMS_REGION}"
+  endpoint: "${DEDICATED_KMS_ENDPOINT}"
+  access_key_id: "${ALICLOUD_ACCESS_KEY_ID}"
+  access_key_secret: "${ALICLOUD_ACCESS_KEY_SECRET}"
+  security_token: "${ALICLOUD_SECURITY_TOKEN}"
+  hmac_secret: "${DEDICATED_KMS_HMAC_SECRET}"
+
+upstream:
+  base_url: "https://api.openai.com"
+  api_key: ""
+  timeout_ms: 60000
+  stream_timeout_ms: 1800000
+  first_token_timeout_ms: 60000
+  # Per-provider first-token (TTFB) override, keyed by AttemptPlan.ProviderID.
+  # A positive entry wins over first_token_timeout_ms for that provider's
+  # streaming requests; absent/<=0 falls back to the global value above.
+  # Gateway-local knob — NOT part of the Redis PlatformConfig, so it is read
+  # straight from this file (wire_dispatch → TransportOptions) and is unaffected
+  # by control-plane platform config. Use it to give a slow-first-token upstream
+  # (e.g. a reasoning model) more headroom without inflating TTFB for everyone.
+  # Honoured on the streaming path; non-streaming ResponseHeaderTimeout stays global.
+  # 2026-10-15: two anti-silent-misconfiguration guards ship with these maps —
+  #   1. startup warn for any key that matches no loaded provider (orphan key);
+  #   2. one-time info log the first time an override actually takes effect.
+  # Decision 2026-10-15: zhipu/GLM gets NO dedicated entry — the global
+  # platform.stream_idle_timeout_ms (300s) already covers thinking silence;
+  # keep these maps empty until a measured need appears.
+  # provider_first_token_timeout_ms:
+  #   zhipu-glm-958c11ad: 60000   # example: GLM upstream, give first token 60s
+  # Per-provider mid-stream idle override (gateway-local, not Redis).
+  # provider_stream_idle_timeout_ms:
+  #   anthropic: 90000
+  # max_response_bytes: 52428800        # 50 MiB total upstream body cap; 0 ⇒ default
+  # Upstream 4xx/5xx redaction-inspection cap. Raw bodies never enter slog;
+  # the cap bounds work used to extract error type/code and message length.
+  # 0 ⇒ code default (64 KiB). Negative disables the inspection cap.
+  error_body_log_cap_bytes: 65536
+
+limits:
+  max_body_size: 10485760            # 10 MB
+  max_estimate_input_bytes: 65536    # tokenize at most 64 KiB for fallback/admission estimates
+  estimate_chunk_bytes: 4096         # max bytes per BPE call
+  local_qps: 1000
+
+# PR-22AT: provider concurrency fair-sharing.
+# When one slow upstream key fans out into many in-flight requests it can
+# monopolise the provider's total slot pool and starve healthy sibling
+# keys. Each active key is therefore capped at
+#   max(min_per_key, ceil(provider_total / N_active))
+# slots within that provider, where provider_total still comes from the
+# control-plane EffectivePolicy and N_active is the count of distinct
+# upstream keys eligible for THIS request (planner has already excluded
+# cooled / circuit-broken keys). min_per_key is the floor so each key
+# is guaranteed at least this many slots even when the budget can't
+# divide evenly. Default 1; raise to soften the fair-share semantic.
+provider_cc:
+  min_per_key: 1
+
+# Key cooling after an upstream 429. The upstream Retry-After always wins;
+# default_cooldown_ms only applies when the 429 carried none (Tencent ADP
+# sends none). While a key cools the planner skips it, and a single-key
+# channel rejects locally with all_keys_cooling for the whole window, so an
+# overly long default turns one 429 into a full-window outage.
+# Default 60000 (the former hard-coded value).
+rate_limit_cooling:
+  default_cooldown_ms: 60000
+
+# Pre-auth / abuse / idempotency defenses. All values had previously been
+# hard-coded constants; promoted here so deployments without a front WAF
+# can tighten them, and high-QPS API customers can loosen them.
+auth:
+  # HMAC-SHA256 secret for user-key hashing. MUST match control-server's
+  # `auth.hmac_secret`. Injected at deploy time via the HMAC_SECRET env var
+  # so the secret never lands in version control. Startup fails if the
+  # placeholder is left unresolved (env var missing) — no silent demotion
+  # to an unkeyed digest.
+  hmac_secret: "${HMAC_SECRET}"
+  pre_auth_ip_rpm: 60                # per-IP soft floor before key check
+  pre_auth_ip_window_ms: 300000      # 5 min token-bucket window
+  abuse_fail_threshold: 20           # 401/403 count that triggers auto-ban
+  abuse_window_sec: 300              # 5 min count window
+  abuse_ban_ttl_sec: 3600            # 1 h auto-ban duration
+  idempotency_ttl_sec: 86400         # 24 h cache (Stripe/OpenAI consensus)
+
+# Four-layer scoped circuit breaker. Each layer has independent failure
+# accounting + cooldown; auto-promotes (2 children Open -> parent Open).
+# Zero values fall back to the in-code default for each layer.
+#
+# quarantine_duration_ms (PR-22AP): TTL for entries quarantined by an
+# auth-class failure (401 / account_disabled). Default 30s mirrors
+# open_duration_ms at the key_route layer so a transient upstream auth
+# blip recovers on the same cadence as a regular Open. Raise per-layer
+# for production environments that want truly-revoked keys to stay locked
+# longer between probe attempts.
+#
+# mirror_ttl_base_ms + mirror_ttl_max_multiplier (PR-22AS): per-key
+# Redis-mirror TTL with exponential backoff. The mirror lives at
+# gw:health:state:{scope}:{key} (was: a single hash without TTL pre-PR-22AS)
+# and gets SET EX with effective TTL = mirror_ttl_base_ms * 2^(N-1)
+# capped at max_multiplier, where N = consecutive_opens of that entry.
+# A repeatedly-failing upstream backs off until the cap; recovery
+# (HalfOpen→Closed) DELs the mirror immediately and resets the counter.
+circuit_breaker:
+  key_route:                         # single (key, provider, model)
+    window: 10
+    fail_threshold: 5
+    min_requests: 5
+    recovery_count: 3
+    open_duration_ms: 30000
+    quarantine_duration_ms: 30000
+    mirror_ttl_base_ms: 60000
+    mirror_ttl_max_multiplier: 32
+    probe_limit: 1
+  # PR-22AU+AW+AY: the account_model layer was removed; promotion now
+  # jumps key_route → provider_model directly. Any account_model: block
+  # in an older yaml is silently ignored.
+  provider_model:                    # (provider, model)
+    window: 30
+    fail_threshold: 10
+    min_requests: 10
+    recovery_count: 3
+    open_duration_ms: 120000
+    quarantine_duration_ms: 30000
+    mirror_ttl_base_ms: 300000
+    mirror_ttl_max_multiplier: 16
+    probe_limit: 2
+  provider_endpoint:                 # entire provider URL
+    window: 40
+    fail_threshold: 12
+    min_requests: 12
+    recovery_count: 3
+    open_duration_ms: 300000
+    quarantine_duration_ms: 30000
+    mirror_ttl_base_ms: 600000
+    mirror_ttl_max_multiplier: 8
+    probe_limit: 3
+
+# Platform-level defaults applied when Redis-stored PlatformConfig is
+# missing or zero. Operator-tunable knobs the control plane can override.
+#
+# platform_rpm / platform_cc set to 0 = disabled. platform_limiter.go:62
+# (`rt.rpmLimit > 0`) and :84 (`rt.ccLimit > 0`) short-circuit the check
+# so neither Redis call fires when these are 0 — saves the hot-path RTT
+# and removes the cluster-wide 10k/min total throttle entirely. Per-key /
+# per-route limits (handled by KeyValidator / providerctl) keep running
+# normally. Re-enable by setting a positive value here (or pushing a
+# non-zero PlatformConfig through publisher to override).
+platform:
+  platform_rpm: 0
+  platform_cc: 0
+  default_strategy: "weight"         # provider selection: weighted load split (canonical name "weight")
+  default_markup: 0.0
+  default_timeout_ms: 60000          # non-streaming total
+  stream_timeout_ms: 1800000         # streaming hard fuse (total lifetime, 1800s)
+  first_token_timeout_ms: 60000      # streaming first byte (TTFB)
+  # Mid-stream silence after first token (Bifrost IdleTimeoutReader).
+  # Distinct from first_token_timeout_ms and stream_timeout_ms. Comment
+  # keepalives DO reset this clock until finish_reason; after finish,
+  # comments stop resetting so parked-after-finish can fire. Negative disables.
+  # Default 300000 (300s) so tool-use / reasoning gaps of minutes do not idle-cut.
+  stream_idle_timeout_ms: 300000
+  # Short-tail buffered usage drain after idle/hard cut (ms). Catches
+  # trailing provider usage already in the bufio buffer. Default 5000.
+  # Long/resume drain stays off. Negative disables.
+  stream_usage_drain_ms: 5000
+  stream_usage_drain_max_concurrent: 64
+  attempt_timeout_ms: 20000          # single upstream attempt cap
+  max_body_size: 10485760
+  # Anthropic 强制要求 max_tokens 必填;客户端没传且 ModelCatalog 没有该
+  # upstream 模型 MaxOutput 时,网关用这个值兜底。8192 是过渡值(见
+  # internal/convert/anthropic.go DefaultTransitionalAnthropicMaxTokens
+  # 注释)。客户端显式传值时该字段不生效。
+  anthropic_fallback_max_output_tokens: 8192
+  max_fallback_depth: 2              # allow up to 2 cross-model fallback hops
+  retry_budget:
+    max_keys_per_provider: 2         # try at most 2 keys before next provider
+    max_providers: 3                 # try at most 3 providers per request
+    total_wall_time_ms: 5000         # retry pool wall-time cap
+  default_route_policy:
+    allow_fallback: true             # model-layer fallback default-on
+  # disclosure_policy_mode only affects what is returned to the CLIENT
+  # (response body headers / error bodies / X-Provider etc). Events
+  # written to Kafka / Redis Streams ALWAYS carry transparent facts
+  # — provider/upstream-model/account_id are written in full so
+  # billing & analytics can reconcile. This is by design: client-facing
+  # disclosure and internal event truth are decoupled. Don't expect
+  # "anonymized" mode to suppress provider fields inside UsageEvent /
+  # RequestEvent / ErrorEvent.
+  disclosure_policy_mode: "anonymized"

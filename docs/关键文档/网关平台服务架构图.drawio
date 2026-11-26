@@ -1,0 +1,190 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.6 Chrome/144.0.7559.236 Electron/40.8.4 Safari/537.36" version="29.6.6">
+  <diagram name="服务架构图" id="gateway-platform-arch">
+    <mxGraphModel dx="1426" dy="1775" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Nb1_DViBsLIHOZimD1PV-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E6FFCC;strokeColor=#d6b656;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;align=right;spacingRight=10;" value="aws vps1 内网" vertex="1">
+          <mxGeometry height="280" width="640" x="240" y="57" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-pub-left" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;align=right;spacingRight=10;" value="公网" vertex="1">
+          <mxGeometry height="900" width="180" x="40" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-company" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;align=right;spacingRight=10;" value="公司内网" vertex="1">
+          <mxGeometry height="130" width="320" x="240" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-pub-right" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;align=right;spacingRight=10;" value="公网" vertex="1">
+          <mxGeometry height="130" width="320" x="560" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-vps" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;align=right;spacingRight=10;" value="aws vps2 内网" vertex="1">
+          <mxGeometry height="350" width="640" x="240" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-private" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;align=right;spacingRight=10;" value="内网" vertex="1">
+          <mxGeometry height="120" width="640" x="240" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="req-bubble" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="携带用户key和模型&#xa;名称的请求" vertex="1">
+          <mxGeometry height="60" width="140" x="60" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="cf-anycast" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="Cloudflare Anycast 边缘（HTTP3、&#xa;TLS1.3、边缘缓存）" vertex="1">
+          <mxGeometry height="60" width="140" x="60" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="cf-argo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="Cloudflare Argo 私有骨干" vertex="1">
+          <mxGeometry height="40" width="140" x="60" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="aws-ga" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="AWS Global Accelerator（任播入口）" vertex="1">
+          <mxGeometry height="50" width="140" x="60" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="vendor-public" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="模型厂商" vertex="1">
+          <mxGeometry height="50" width="140" x="60" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="e-req-cf" edge="1" parent="1" source="req-bubble" style="endArrow=classic;html=1;rounded=0;" target="cf-anycast">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-cf-argo" edge="1" parent="1" source="cf-anycast" style="endArrow=classic;html=1;rounded=0;" target="cf-argo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-argo-ga" edge="1" parent="1" source="cf-argo" style="endArrow=classic;html=1;rounded=0;" target="aws-ga">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-admin" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=11;" value="Actor" vertex="1">
+          <mxGeometry height="60" width="30" x="430" y="-47" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-user" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=11;" value="Actor" vertex="1">
+          <mxGeometry height="60" width="30" x="610" y="-42" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-front" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="admin-front" vertex="1">
+          <mxGeometry height="40" width="120" x="385" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="user-front" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="user-front" vertex="1">
+          <mxGeometry height="40" width="120" x="565" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-server" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="admin-server" vertex="1">
+          <mxGeometry height="40" width="120" x="385" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="Nb1_DViBsLIHOZimD1PV-5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="685" y="273" as="sourcePoint" />
+            <mxPoint x="745" y="273" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="user-server" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="user-server" vertex="1">
+          <mxGeometry height="40" width="120" x="565" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="billing" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="billing" vertex="1">
+          <mxGeometry height="40" width="120" x="745" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="middleware-note" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;" value="中间件：&#xa;1、pgsql&#xa;2、redis" vertex="1">
+          <mxGeometry height="60" width="100" x="755" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="e-actor-admin" edge="1" parent="1" source="actor-admin" style="endArrow=classic;html=1;rounded=0;" target="admin-front">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-actor-user" edge="1" parent="1" source="actor-user" style="endArrow=classic;html=1;rounded=0;" target="user-front">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-adminf-admins" edge="1" parent="1" source="admin-front" style="endArrow=classic;html=1;rounded=0;" target="admin-server">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-userf-users" edge="1" parent="1" source="user-front" style="endArrow=classic;html=1;rounded=0;" target="user-server">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-adminserver-billing" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;strokeColor=#FF0000;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="505" y="251" as="sourcePoint" />
+            <mxPoint x="745" y="251" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-admin-domain" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" value="公司内访问的域名" vertex="1">
+          <mxGeometry height="22" width="120" x="320" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-user-domain" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" value="需要公网域名" vertex="1">
+          <mxGeometry height="22" width="120" x="500" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-billing-domain" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" value="需要内网域名" vertex="1">
+          <mxGeometry height="22" width="120" x="680" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="kms" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="kms" vertex="1">
+          <mxGeometry height="55" width="80" x="320" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="kafka" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="kafka" vertex="1">
+          <mxGeometry height="55" width="80" x="765" y="423" as="geometry" />
+        </mxCell>
+        <mxCell id="publisher" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="publisher" vertex="1">
+          <mxGeometry height="40" width="140" x="490" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-publisher-domain" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" value="需要内部域名" vertex="1">
+          <mxGeometry height="22" width="80" x="440" y="408" as="geometry" />
+        </mxCell>
+        <mxCell id="redis" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="redis" vertex="1">
+          <mxGeometry height="55" width="80" x="470" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="mysql" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="pgsql" vertex="1">
+          <mxGeometry height="55" width="80" x="580" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="gateway" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;" value="网关" vertex="1">
+          <mxGeometry height="55" width="140" x="490" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-gateway-domain" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" value="需要公网域名" vertex="1">
+          <mxGeometry height="22" width="80" x="380" y="618" as="geometry" />
+        </mxCell>
+        <mxCell id="e-admins-kms" edge="1" parent="1" source="admin-server" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="kms">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-billing-kafka" edge="1" parent="1" source="billing" style="endArrow=classic;html=1;rounded=0;" target="kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-admins-pub" edge="1" parent="1" source="admin-server" style="endArrow=classic;html=1;rounded=0;" target="publisher">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-users-pub" edge="1" parent="1" source="user-server" style="endArrow=classic;html=1;rounded=0;" target="publisher">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-pub-redis" edge="1" parent="1" source="publisher" style="endArrow=classic;html=1;rounded=0;" target="redis">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-pub-mysql" edge="1" parent="1" source="publisher" style="endArrow=classic;html=1;rounded=0;" target="mysql">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-pub-kafka" edge="1" parent="1" source="publisher" style="endArrow=classic;html=1;rounded=0;" target="kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-gw-redis" edge="1" parent="1" source="gateway" style="endArrow=classic;html=1;rounded=0;" target="redis">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-gw-kafka" edge="1" parent="1" source="gateway" style="endArrow=classic;html=1;rounded=0;" target="kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-gw-kms" edge="1" parent="1" source="gateway" style="endArrow=classic;html=1;rounded=0;" target="kms">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-ga-gw" edge="1" parent="1" source="aws-ga" style="endArrow=classic;html=1;rounded=0;" target="gateway">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-gw-vendor-pub" edge="1" parent="1" source="gateway" style="endArrow=classic;html=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;fontSize=11;" target="vendor-public" value="出公网">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="vendor-private" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" value="模型厂商" vertex="1">
+          <mxGeometry height="50" width="140" x="490" y="745" as="geometry" />
+        </mxCell>
+        <mxCell id="privatelink-note" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=11;fontColor=#FF0000;align=left;verticalAlign=top;" value="1、厂商支持 AWS PrivateLink&#xa;2、云厂商高速通道 / 专线" vertex="1">
+          <mxGeometry height="40" width="220" x="640" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="e-gw-vendor-priv" edge="1" parent="1" source="gateway" style="endArrow=classic;html=1;rounded=0;fontSize=11;" target="vendor-private" value="私有网络/高速专线">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note-env" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" value="一、测试环境&#xa;tokengateway公网域名：&#xa;publisher内部域名：&#xa;billing内部域名：&#xa;user公网域名：&#xa;admin公司内访问的域名：&#xa;&#xa;二、正式环境&#xa;tokengateway公网域名：&#xa;publisher内部域名：&#xa;billing内部域名：&#xa;user公网域名：&#xa;admin公司内访问的域名：" vertex="1">
+          <mxGeometry height="240" width="320" x="1080" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="note-keyenc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" value="userKey加密方式+秘钥：&#xa;加密方式：HMAC-SHA256&#xa;1、测试环境：shared-secret-test&#xa;2、正式环境：shared-secret-prod" vertex="1">
+          <mxGeometry height="120" width="320" x="1080" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="Nb1_DViBsLIHOZimD1PV-3" edge="1" parent="1" source="gateway" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.145;entryY=1;entryDx=0;entryDy=-4.35;entryPerimeter=0;" target="mysql">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Nb1_DViBsLIHOZimD1PV-4" edge="1" parent="1" source="billing" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.829;entryY=0.05;entryDx=0;entryDy=0;entryPerimeter=0;" target="publisher">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

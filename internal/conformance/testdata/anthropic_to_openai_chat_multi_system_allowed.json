@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "inbound_protocol": "anthropic",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "anthropic_to_openai_chat_multi_system_allowed",
+  "request": {
+    "client_body": {
+      "model": "claude-3-5-sonnet",
+      "max_tokens": 32,
+      "system": [
+        {
+          "type": "text",
+          "text": "Use citations."
+        },
+        {
+          "type": "text",
+          "text": "Be brief."
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ]
+    },
+    "expected_present_fields": ["messages"]
+  }
+}

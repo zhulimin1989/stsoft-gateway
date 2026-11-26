@@ -1,0 +1,23 @@
+{
+  "provider": "zhipu",
+  "model": "glm-4.5",
+  "outbound_protocol": "glm",
+  "profiles": ["openai.chat_completions.tools"],
+  "scenario": "admission_allow",
+  "admission": {
+    "binding": {
+      "name": "zhipu-glm-tools",
+      "outbound_protocol": "glm",
+      "translator_key": "standard_to_openai",
+      "capability_profiles": ["openai.chat_completions.tools"]
+    },
+    "requirement": {
+      "required_features": ["function_tools"],
+      "required_params": ["tools", "tool_choice"],
+      "param_values": {
+        "tool_choice": "named_function"
+      }
+    },
+    "expected_decision": "allow"
+  }
+}

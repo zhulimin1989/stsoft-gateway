@@ -1,0 +1,199 @@
+{
+  "raw_request": {
+    "model": "claude-3-5-sonnet",
+    "max_tokens": 64,
+    "temperature": 0,
+    "top_p": 0,
+    "metadata": {
+      "user_id": "u1"
+    },
+    "system": [
+      {
+        "type": "text",
+        "text": "one"
+      },
+      {
+        "type": "text",
+        "text": "two",
+        "cache_control": {
+          "type": "ephemeral"
+        }
+      }
+    ],
+    "tools": [
+      {
+        "name": "lookup",
+        "description": "Lookup",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          }
+        },
+        "cache_control": {
+          "type": "ephemeral"
+        }
+      }
+    ],
+    "tool_choice": {
+      "type": "any"
+    },
+    "output_config": {
+      "format": {
+        "type": "json_schema",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "weather?"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "checking"
+          },
+          {
+            "type": "tool_use",
+            "id": "toolu_1",
+            "name": "lookup",
+            "input": null
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "toolu_1",
+            "content": [
+              {
+                "type": "text",
+                "text": "sunny"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "thanks",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "expected_chat_body": {
+    "model": "gpt-4o",
+    "messages": [
+      {
+        "role": "system",
+        "content": "one\ntwo"
+      },
+      {
+        "role": "user",
+        "content": "weather?"
+      },
+      {
+        "role": "assistant",
+        "content": "checking",
+        "tool_calls": [
+          {
+            "id": "toolu_1",
+            "type": "function",
+            "function": {
+              "name": "lookup",
+              "arguments": "{}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "toolu_1",
+        "content": "sunny"
+      },
+      {
+        "role": "user",
+        "content": "thanks"
+      }
+    ],
+    "max_completion_tokens": 64,
+    "temperature": 0,
+    "top_p": 0,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Lookup",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "response",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "user": "u1"
+  },
+  "expected_decisions": [
+    {
+      "path": "$.system[1].cache_control",
+      "action": "strip",
+      "reason": "cache_control_hint_not_forwarded"
+    },
+    {
+      "path": "$.messages[1].content[1].input",
+      "action": "serialize",
+      "reason": "tool_use_input_arguments"
+    },
+    {
+      "path": "$.messages[2].content[1].cache_control",
+      "action": "strip",
+      "reason": "cache_control_hint_not_forwarded"
+    },
+    {
+      "path": "$.tools[0].cache_control",
+      "action": "strip",
+      "reason": "cache_control_hint_not_forwarded"
+    }
+  ]
+}

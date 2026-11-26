@@ -1,0 +1,61 @@
+{
+  "provider": "minimax",
+  "model": "MiniMax-M2.5",
+  "outbound_protocol": "openai",
+  "profiles": [
+    "openai.chat_completions.full",
+    "minimax.openai_chat.response_extensions"
+  ],
+  "scenario": "response_vendor_extensions",
+  "response": {
+    "raw_body": {
+      "id": "chatcmpl-minimax",
+      "object": "chat.completion",
+      "model": "MiniMax-M2.5",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "hi",
+            "reasoning_content": "thinking",
+            "reasoning_details": [
+              {
+                "type": "text",
+                "text": "thinking"
+              }
+            ]
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1,
+        "completion_tokens": 2,
+        "total_tokens": 3
+      },
+      "input_sensitive": false,
+      "input_sensitive_type": 0,
+      "output_sensitive": true,
+      "output_sensitive_type": 5,
+      "base_resp": {
+        "status_code": 0,
+        "status_msg": ""
+      }
+    },
+    "expected_reasoning_details": [
+      {
+        "type": "text",
+        "text": "thinking"
+      }
+    ],
+    "expected_vendor_extras": {
+      "input_sensitive": "false",
+      "input_sensitive_type": "0",
+      "output_sensitive": "true",
+      "output_sensitive_type": "5",
+      "base_resp": "\"status_code\":0"
+    },
+    "expected_reasoning_content": "thinking"
+  }
+}

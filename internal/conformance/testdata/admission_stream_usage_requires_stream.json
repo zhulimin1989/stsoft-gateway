@@ -1,0 +1,26 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.streaming_usage"],
+  "scenario": "admission_combination_reject",
+  "admission": {
+    "binding": {
+      "name": "openai-streaming-usage",
+      "outbound_protocol": "openai",
+      "translator_key": "standard_to_openai",
+      "capability_profiles": ["openai.chat_completions.streaming_usage"]
+    },
+    "requirement": {
+      "required_features": ["streaming_usage"],
+      "required_params": ["stream_options"],
+      "param_values": {
+        "stream_options.include_usage": "true",
+        "stream": "false"
+      }
+    },
+    "expected_decision": "reject",
+    "expected_reason": "feature_combination_not_supported",
+    "expected_param": "stream"
+  }
+}

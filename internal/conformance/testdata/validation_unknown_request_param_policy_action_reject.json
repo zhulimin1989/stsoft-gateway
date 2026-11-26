@@ -1,0 +1,33 @@
+{
+  "provider": "validation",
+  "model": "validation-model",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "config_validation_reject",
+  "validation": {
+    "provider": {
+      "id": "validation-provider",
+      "name": "Validation Provider",
+      "base_url": "https://validation.local",
+      "status": "active",
+      "protocol_bindings": [
+        {
+          "name": "validation-openai-chat",
+          "accepts": [{"protocol": "openai", "capabilities": ["chat"], "request_contract": "chat_completions"}],
+          "outbound_protocol": "openai",
+          "auth_scheme": "bearer",
+          "translator": "passthrough",
+          "request_param_policy": {
+            "temperature": {
+              "category": "sampling",
+              "upstream_behavior": "fixed",
+              "fixed_value": "1",
+              "on_mismatch": "silently_fix"
+            }
+          }
+        }
+      ]
+    },
+    "expected_error_contains": "on_mismatch unknown action"
+  }
+}

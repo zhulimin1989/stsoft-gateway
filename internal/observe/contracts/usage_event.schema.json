@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "event_type": "usage",
+  "min_supported_version": "v2",
+  "properties": {
+    "api_key_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "attributes": {
+      "type": "object"
+    },
+    "auth_type": {
+      "type": "string"
+    },
+    "call_type": {
+      "type": "string"
+    },
+    "completion_tokens": {
+      "type": "integer"
+    },
+    "end_time": {
+      "type": "integer"
+    },
+    "end_user": {
+      "type": "string"
+    },
+    "estimated_total_tokens": {
+      "type": "integer"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "has_vision": {
+      "type": "boolean"
+    },
+    "input_token_source": {
+      "type": "string"
+    },
+    "is_idempotent_replay": {
+      "type": "boolean"
+    },
+    "is_stream": {
+      "type": "boolean"
+    },
+    "key_id": {
+      "type": "string"
+    },
+    "labels": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "metadata": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "model": {
+      "type": "string"
+    },
+    "output_token_source": {
+      "type": "string"
+    },
+    "producer_build_sha": {
+      "pattern": "^[0-9a-f]{40}$",
+      "type": "string"
+    },
+    "prompt_tokens": {
+      "type": "integer"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "provider_account_ref": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "type": "string"
+    },
+    "provider_credential_ref": {
+      "type": "string"
+    },
+    "provider_reconciliation_required": {
+      "type": "boolean"
+    },
+    "provider_usage_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "quota_settlement": {
+      "type": "string"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "resolved_api_type": {
+      "type": "string"
+    },
+    "response_started": {
+      "type": "boolean"
+    },
+    "service": {
+      "type": "string"
+    },
+    "settlement_reason": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "start_time": {
+      "type": "integer"
+    },
+    "status": {
+      "type": "string"
+    },
+    "status_code": {
+      "type": "integer"
+    },
+    "stream_end_reason": {
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "token_extras": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "type": "object"
+    },
+    "token_source": {
+      "type": "string"
+    },
+    "total_tokens": {
+      "type": "integer"
+    },
+    "ts": {
+      "type": "integer"
+    },
+    "upstream_correlation_id": {
+      "type": "string"
+    },
+    "upstream_correlation_mode": {
+      "type": "string"
+    },
+    "upstream_model": {
+      "type": "string"
+    },
+    "upstream_request_id": {
+      "type": "string"
+    },
+    "upstream_response_id": {
+      "type": "string"
+    },
+    "upstream_started": {
+      "type": "boolean"
+    },
+    "usage_evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "dimensions_present": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "terminal_frame_seen": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dimensions_present",
+        "protocol",
+        "source",
+        "status",
+        "terminal_frame_seen"
+      ],
+      "type": "object"
+    },
+    "usage_semantic": {
+      "type": "string"
+    },
+    "user_id": {
+      "type": "string"
+    },
+    "vendor_extras": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "version": {
+      "type": "string"
+    },
+    "virtual_key_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "call_type",
+    "completion_tokens",
+    "end_time",
+    "event_id",
+    "event_type",
+    "key_id",
+    "model",
+    "prompt_tokens",
+    "provider",
+    "request_id",
+    "start_time",
+    "status",
+    "status_code",
+    "token_source",
+    "total_tokens",
+    "ts",
+    "upstream_model",
+    "version"
+  ],
+  "title": "UsageEvent",
+  "type": "object",
+  "version": "v2"
+}

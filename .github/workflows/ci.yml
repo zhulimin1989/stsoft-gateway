@@ -1,0 +1,147 @@
+name: CI
+
+# Release gate for the gateway data plane. Enforces the bars defined in
+# CLAUDE.md「完成的定义」that cannot be checked on a typical dev box:
+#   - go test -race (needs cgo / a C toolchain)
+#   - golangci-lint (not always installed locally)
+#   - conformance release gate (profile→fixture coverage; blocks
+#     "声明即信任" — a binding/profile declaring a capability without a
+#     fixture proving it fails the build)
+# These run on every push to main/test and every PR, and are required to merge.
+
+on:
+  push:
+    branches: [main, test]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: build · vet · race-test · conformance-gate
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        # internal/* integration tests use a real Redis (no mock — see
+        # CLAUDE.md). Tests self-skip when it is unreachable, so the
+        # service is what turns those skips into real coverage in CI.
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.7'
+          cache: true
+      - name: Build
+        run: go build ./...
+      - name: Vet
+        run: go vet ./...
+      - name: Contracts vendor gate
+        run: make contracts-gate
+      - name: Race test
+        run: go test -race -count=1 ./...
+        env:
+          REDIS_ADDR: localhost:6379
+      - name: Conformance release gate
+        # Hard gate: fails if a declared profile lacks its required
+        # fixtures, or a required release provider/scenario is missing.
+        run: go run ./cmd/conformance --release
+
+  lint:
+    name: golangci-lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.7'
+          cache: true
+      - uses: golangci/golangci-lint-action@v9.2.1
+        with:
+          version: v2.12.2
+          # uses the repo's .golangci.yml
+          args: --timeout=5m --new-from-rev=HEAD~
+
+  image-provenance:
+    name: image provenance · ${{ matrix.dockerfile }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dockerfile:
+          - Dockerfile
+          - Dockerfile.china
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reject missing build identity
+        env:
+          DOCKERFILE: ${{ matrix.dockerfile }}
+        run: |
+          set -o pipefail
+          if docker build --progress=plain -f "${DOCKERFILE}" . \
+            2>&1 | tee /tmp/missing-build-sha.log; then
+            echo "${DOCKERFILE} accepted a missing BUILD_SHA" >&2
+            exit 1
+          fi
+          grep -Fq 'BUILD_SHA must be the canonical 40-character lowercase Git commit SHA' \
+            /tmp/missing-build-sha.log
+      - name: Reject abbreviated build identity
+        env:
+          DOCKERFILE: ${{ matrix.dockerfile }}
+        run: |
+          set -o pipefail
+          if docker build --progress=plain \
+            --build-arg BUILD_SHA=0123456 \
+            -f "${DOCKERFILE}" . \
+            2>&1 | tee /tmp/abbreviated-build-sha.log; then
+            echo "${DOCKERFILE} accepted an abbreviated BUILD_SHA" >&2
+            exit 1
+          fi
+          grep -Fq 'BUILD_SHA must be the canonical 40-character lowercase Git commit SHA' \
+            /tmp/abbreviated-build-sha.log
+      - name: Reject noncanonical build identity
+        env:
+          DOCKERFILE: ${{ matrix.dockerfile }}
+        run: |
+          set -o pipefail
+          invalid_sha=0123456789ABCDEF0123456789ABCDEF01234567
+          if docker build --progress=plain \
+            --build-arg "BUILD_SHA=${invalid_sha}" \
+            -f "${DOCKERFILE}" . \
+            2>&1 | tee /tmp/noncanonical-build-sha.log; then
+            echo "${DOCKERFILE} accepted a noncanonical BUILD_SHA" >&2
+            exit 1
+          fi
+          grep -Fq 'BUILD_SHA must be the canonical 40-character lowercase Git commit SHA' \
+            /tmp/noncanonical-build-sha.log
+      - name: Build and verify canonical identity
+        env:
+          DOCKERFILE: ${{ matrix.dockerfile }}
+          IMAGE_NAME: gateway-provenance:ci
+        run: |
+          build_sha="$(git rev-parse --verify HEAD)"
+          if [[ ! "${build_sha}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "checkout did not resolve to a canonical Git SHA" >&2
+            exit 1
+          fi
+          docker build --progress=plain \
+            --build-arg "BUILD_SHA=${build_sha}" \
+            -t "${IMAGE_NAME}" \
+            -f "${DOCKERFILE}" .
+          embedded_sha="$(docker run --rm --entrypoint /gateway "${IMAGE_NAME}" --build-sha)"
+          revision_label="$(docker image inspect \
+            --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' \
+            "${IMAGE_NAME}")"
+          test "${embedded_sha}" = "${build_sha}"
+          test "${revision_label}" = "${build_sha}"

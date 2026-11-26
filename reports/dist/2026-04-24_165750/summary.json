@@ -1,0 +1,21 @@
+{
+  "results": [
+    {
+      "name": "shared_rpm",
+      "passed": true,
+      "duration": "22.063105ms"
+    },
+    {
+      "name": "shared_quota",
+      "passed": false,
+      "duration": "5.534342ms",
+      "error": "expected one success and one 429 due to shared quota, got codes=[429 429]"
+    },
+    {
+      "name": "idempotency_across_instances",
+      "passed": false,
+      "duration": "2.19663ms",
+      "error": "first request failed: 429"
+    }
+  ]
+}

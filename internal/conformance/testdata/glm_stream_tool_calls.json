@@ -1,0 +1,30 @@
+{
+  "provider": "zhipu",
+  "model": "glm-4.5",
+  "outbound_protocol": "openai",
+  "profiles": [
+    "openai.chat_completions.full"
+  ],
+  "scenario": "stream_tool_calls",
+  "stream": {
+    "raw_events": [
+      "data: {\"id\":\"chatcmpl-glm-stream\",\"object\":\"chat.completion.chunk\",\"model\":\"glm-4.5\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"calculate\",\"arguments\":\"{\\\"expression\\\":\"}}]},\"finish_reason\":\"\"}]}",
+      "data: {\"id\":\"chatcmpl-glm-stream\",\"object\":\"chat.completion.chunk\",\"model\":\"glm-4.5\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"1+1\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}",
+      "data: [DONE]"
+    ],
+    "expected_tool_call_deltas": [
+      {
+        "index": 0,
+        "id": "call_1",
+        "type": "function",
+        "name": "calculate",
+        "arguments": "{\"expression\":"
+      },
+      {
+        "index": 0,
+        "arguments": "1+1\"}"
+      }
+    ],
+    "expect_done": true
+  }
+}

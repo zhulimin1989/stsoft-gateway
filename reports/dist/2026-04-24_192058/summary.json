@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "name": "quota_rollback_across_instances",
+      "passed": true,
+      "duration": "1.347726596s"
+    },
+    {
+      "name": "idempotent_replay_across_instances",
+      "passed": true,
+      "duration": "159.079072ms"
+    },
+    {
+      "name": "fallback_after_primary_cooling_across_instances",
+      "passed": true,
+      "duration": "1.496421024s"
+    },
+    {
+      "name": "mock_override_survives_periodic_refresh",
+      "passed": false,
+      "duration": "31.185805234s",
+      "error": "expected request after periodic refresh to still succeed via mock, got code=503 body={\"error\":{\"message\":\"No available provider for model: gpt-4o\",\"type\":\"gateway_error\",\"code\":\"no_available_provider\",\"request_id\":\"22744819-662c-4f05-a026-5571356ccf6f\"}}"
+    }
+  ]
+}

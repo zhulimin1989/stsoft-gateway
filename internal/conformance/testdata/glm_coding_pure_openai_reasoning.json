@@ -1,0 +1,89 @@
+{
+  "provider": "zhipu-coding",
+  "model": "glm-4.7",
+  "inbound_protocol": "openai",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "glm_coding_pure_openai_reasoning",
+  "request": {
+    "client_body": {
+      "model": "glm-4.7",
+      "messages": [
+        {
+          "role": "user",
+          "content": "think carefully about this"
+        }
+      ],
+      "reasoning_effort": "high"
+    },
+    "expected_present_fields": ["thinking"]
+  },
+  "config": {
+    "model_catalog": {
+      "glm-4.7": {
+        "model_id": "glm-4.7",
+        "display_name": "GLM 4.7",
+        "capabilities": ["chat", "tools", "reasoning"],
+        "context_window": 128000,
+        "max_output": 8192,
+        "owned_by": "zhipu"
+      }
+    },
+    "routes": {
+      "glm-4.7": {
+        "model_id": "glm-4.7",
+        "providers": [
+          {
+            "provider_id": "zhipu-coding",
+            "upstream_model": "glm-4.7",
+            "priority": 1,
+            "weight": 1,
+            "status": "active"
+          }
+        ],
+        "fallback_model": ""
+      }
+    },
+    "providers": {
+      "zhipu-coding": {
+        "id": "zhipu-coding",
+        "name": "Zhipu GLM Coding",
+        "base_url": "https://open.bigmodel.cn",
+        "status": "active",
+        "protocol_bindings": [
+          {
+            "name": "glm-coding-chat",
+            "priority": 1,
+            "accepts": [
+              {
+                "protocol": "openai",
+                "capabilities": ["chat"],
+                "request_contract": "chat_completions"
+              }
+            ],
+            "outbound_protocol": "openai",
+            "compat_api_type": "glm_coding",
+            "path_prefix": "/api/coding/paas/v4",
+            "auth_scheme": "bearer",
+            "translator": "standard_to_openai",
+            "capability_profiles": ["openai.chat_completions.full"]
+          }
+        ]
+      }
+    },
+    "request_context": {
+      "model": "glm-4.7",
+      "inbound_protocol": "openai",
+      "capability": "chat",
+      "request_contract": "chat_completions"
+    },
+    "expected_outbound_spec": {
+      "binding_name": "glm-coding-chat",
+      "outbound_protocol": "openai",
+      "path_prefix": "/api/coding/paas/v4",
+      "path_template": "/chat/completions",
+      "auth_scheme": "bearer",
+      "translator_key": "standard_to_openai"
+    }
+  }
+}

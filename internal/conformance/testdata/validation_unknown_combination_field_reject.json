@@ -1,0 +1,31 @@
+{
+  "provider": "validation",
+  "model": "validation-model",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "config_validation_reject",
+  "validation": {
+    "provider": {
+      "id": "validation-provider",
+      "name": "Validation Provider",
+      "base_url": "https://validation.local",
+      "status": "active",
+      "protocol_bindings": [
+        {
+          "name": "validation-openai-chat",
+          "accepts": [{"protocol": "openai", "capabilities": ["chat"], "request_contract": "chat_completions"}],
+          "outbound_protocol": "openai",
+          "auth_scheme": "bearer",
+          "translator": "passthrough",
+          "combination_constraints": [
+            {
+              "when": {"bad_param": "true"},
+              "requires": {"stream": "true"}
+            }
+          ]
+        }
+      ]
+    },
+    "expected_error_contains": "combination_constraints[0].when[bad_param] unknown field"
+  }
+}

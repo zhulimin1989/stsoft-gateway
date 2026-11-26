@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" font-family="Microsoft YaHei,PingFang SC,Hiragino Sans GB,sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#999"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="1000" fill="#FAFAFA"/>
+
+  <text x="700" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">模块切分 · internal/ 各包职责与关键类型</text>
+  <text x="700" y="65" text-anchor="middle" font-size="14" fill="#666">主链路 8 段背后的代码包 · 关键类型 · 实现要点</text>
+
+  <!-- Layer label -->
+  <text x="40" y="105" font-size="14" font-weight="bold" fill="#777">入口层</text>
+  <line x1="40" y1="112" x2="1360" y2="112" stroke="#DDD"/>
+
+  <!-- ingress -->
+  <g>
+    <rect x="40" y="125" width="320" height="200" rx="10" fill="#E8F1FB" stroke="#4A90E2" stroke-width="1.5"/>
+    <text x="55" y="148" font-size="16" font-weight="bold" fill="#2B6AA8">internal/ingress</text>
+    <text x="55" y="167" font-size="12" font-family="monospace" fill="#666">Server / DecoderRegistry</text>
+    <text x="55" y="190" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="55" y="207" font-size="12" fill="#444">HTTP 入口 / Middleware /</text>
+    <text x="55" y="224" font-size="12" fill="#444">ServeMux 路由 / 入口协议 decode</text>
+    <text x="55" y="252" font-size="13" fill="#333" font-weight="bold">关键类型</text>
+    <text x="55" y="269" font-size="12" font-family="monospace" fill="#444">InboundDecoder</text>
+    <text x="55" y="286" font-size="12" font-family="monospace" fill="#444">DecoderRegistry · Server</text>
+    <text x="55" y="307" font-size="11" fill="#888" font-style="italic">每协议一个 decoder(OpenAI/</text>
+    <text x="55" y="320" font-size="11" fill="#888" font-style="italic">Anthropic/Gemini/Embedding/...)</text>
+  </g>
+
+  <!-- auth -->
+  <g>
+    <rect x="380" y="125" width="320" height="200" rx="10" fill="#FFF1E0" stroke="#F4A261" stroke-width="1.5"/>
+    <text x="395" y="148" font-size="16" font-weight="bold" fill="#C66E1F">internal/auth</text>
+    <text x="395" y="167" font-size="12" font-family="monospace" fill="#666">Chain · 责任链顺序执行</text>
+    <text x="395" y="190" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="395" y="207" font-size="12" fill="#444">客户端 Key 校验 / Revoked /</text>
+    <text x="395" y="224" font-size="12" fill="#444">Scope / Balance (HGet 1/0) / Idempotency</text>
+    <text x="395" y="252" font-size="13" fill="#333" font-weight="bold">关键类型</text>
+    <text x="395" y="269" font-size="12" font-family="monospace" fill="#444">RedisKeyMetaStore (LRU+singleflight)</text>
+    <text x="395" y="286" font-size="12" font-family="monospace" fill="#444">RevokedKeysChecker · BalanceGate</text>
+    <text x="395" y="307" font-size="11" fill="#888" font-style="italic">任一 Checker reject 即终止;</text>
+    <text x="395" y="320" font-size="11" fill="#888" font-style="italic">写入 rc.Meta / Scopes / Reservations</text>
+  </g>
+
+  <!-- routing -->
+  <g>
+    <rect x="720" y="125" width="320" height="200" rx="10" fill="#F3F0FB" stroke="#7B68EE" stroke-width="1.5"/>
+    <text x="735" y="148" font-size="16" font-weight="bold" fill="#5347B5">internal/routing</text>
+    <text x="735" y="167" font-size="12" font-family="monospace" fill="#666">Planner / Filters / Strategies</text>
+    <text x="735" y="190" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="735" y="207" font-size="12" fill="#444">model → route → provider →</text>
+    <text x="735" y="224" font-size="12" fill="#444">key 候选生成 / AttemptPlan 构建</text>
+    <text x="735" y="252" font-size="13" fill="#333" font-weight="bold">关键类型</text>
+    <text x="735" y="269" font-size="12" font-family="monospace" fill="#444">DefaultPlanner · ModelSelector</text>
+    <text x="735" y="286" font-size="12" font-family="monospace" fill="#444">RouteStrategyRegistry · KeyStrategyRegistry</text>
+    <text x="735" y="307" font-size="11" fill="#888" font-style="italic">无副作用; 输出 plan list,</text>
+    <text x="735" y="320" font-size="11" fill="#888" font-style="italic">不发出网关请求</text>
+  </g>
+
+  <!-- dispatch -->
+  <g>
+    <rect x="1060" y="125" width="320" height="200" rx="10" fill="#FCE4E2" stroke="#E74C3C" stroke-width="1.5"/>
+    <text x="1075" y="148" font-size="16" font-weight="bold" fill="#B83626">internal/dispatch</text>
+    <text x="1075" y="167" font-size="12" font-family="monospace" fill="#666">Dispatcher · Executor · postProcess</text>
+    <text x="1075" y="190" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="1075" y="207" font-size="12" fill="#444">attempt 遍历 / 重试 / fallback /</text>
+    <text x="1075" y="224" font-size="12" fill="#444">并发控制 / CB probe / 结算</text>
+    <text x="1075" y="252" font-size="13" fill="#333" font-weight="bold">关键类型</text>
+    <text x="1075" y="269" font-size="12" font-family="monospace" fill="#444">Executor.TryPlans</text>
+    <text x="1075" y="286" font-size="12" font-family="monospace" fill="#444">RecoveryMatrix · GateChain</text>
+    <text x="1075" y="307" font-size="11" fill="#888" font-style="italic">真正出网关的协调者;</text>
+    <text x="1075" y="320" font-size="11" fill="#888" font-style="italic">postProcess defer 异步收尾</text>
+  </g>
+
+  <!-- Layer 2 -->
+  <text x="40" y="365" font-size="14" font-weight="bold" fill="#777">协议适配层</text>
+  <line x1="40" y1="372" x2="1360" y2="372" stroke="#DDD"/>
+
+  <!-- upstream -->
+  <g>
+    <rect x="40" y="385" width="320" height="200" rx="10" fill="#E8F8EE" stroke="#50C878" stroke-width="1.5"/>
+    <text x="55" y="408" font-size="16" font-weight="bold" fill="#2F8F58">internal/upstream</text>
+    <text x="55" y="427" font-size="12" font-family="monospace" fill="#666">transport / sse_transport / adapter</text>
+    <text x="55" y="450" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="55" y="467" font-size="12" fill="#444">HTTP 装配 / RequestAdapter</text>
+    <text x="55" y="484" font-size="12" fill="#444">SSE 流式读 / Fast-Path 零拷贝</text>
+    <text x="55" y="512" font-size="13" fill="#333" font-weight="bold">关键类型</text>
+    <text x="55" y="529" font-size="12" font-family="monospace" fill="#444">HTTPTransport · SSETransport</text>
+    <text x="55" y="546" font-size="12" font-family="monospace" fill="#444">protocol/chat: OpenAI/Anthropic/Gemini/</text>
+    <text x="55" y="563" font-size="12" font-family="monospace" fill="#444">Zhipu/Azure/Doubao · embed/rerank</text>
+    <text x="55" y="580" font-size="11" fill="#888" font-style="italic">URL/Auth/header 当前在 adapter 内</text>
+  </g>
+
+  <!-- convert -->
+  <g>
+    <rect x="380" y="385" width="320" height="200" rx="10" fill="#E8F8EE" stroke="#50C878" stroke-width="1.5"/>
+    <text x="395" y="408" font-size="16" font-weight="bold" fill="#2F8F58">internal/convert</text>
+    <text x="395" y="427" font-size="12" font-family="monospace" fill="#666">纯函数, 无 I/O</text>
+    <text x="395" y="450" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="395" y="467" font-size="12" fill="#444">StandardRequest → 厂商 body</text>
+    <text x="395" y="484" font-size="12" fill="#444">参数 rename / 字段策略</text>
+    <text x="395" y="512" font-size="13" fill="#333" font-weight="bold">关键函数</text>
+    <text x="395" y="529" font-size="12" font-family="monospace" fill="#444">StandardToOpenAI</text>
+    <text x="395" y="546" font-size="12" font-family="monospace" fill="#444">StandardToAnthropic</text>
+    <text x="395" y="563" font-size="12" font-family="monospace" fill="#444">StandardToGemini</text>
+    <text x="395" y="580" font-size="11" fill="#888" font-style="italic">与 providercaps 一致性测试守护</text>
+  </g>
+
+  <!-- response -->
+  <g>
+    <rect x="720" y="385" width="320" height="200" rx="10" fill="#E8F1FB" stroke="#4A90E2" stroke-width="1.5"/>
+    <text x="735" y="408" font-size="16" font-weight="bold" fill="#2B6AA8">internal/response</text>
+    <text x="735" y="427" font-size="12" font-family="monospace" fill="#666">Responder / FormatterRegistry</text>
+    <text x="735" y="450" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="735" y="467" font-size="12" fill="#444">vendor body → StandardResponse</text>
+    <text x="735" y="484" font-size="12" fill="#444">→ 客户端协议响应 / 错误归一</text>
+    <text x="735" y="512" font-size="13" fill="#333" font-weight="bold">关键类型</text>
+    <text x="735" y="529" font-size="12" font-family="monospace" fill="#444">Responder · Formatter</text>
+    <text x="735" y="546" font-size="12" font-family="monospace" fill="#444">UsageExtractor · DisclosureFilter</text>
+    <text x="735" y="563" font-size="11" fill="#888" font-style="italic">同协议 Fast-Path 可不做 parse/format 往返,</text>
+    <text x="735" y="576" font-size="11" fill="#888" font-style="italic">仍提取 usage + disclosure filter</text>
+  </g>
+
+  <!-- providerctl + engine -->
+  <g>
+    <rect x="1060" y="385" width="320" height="200" rx="10" fill="#FFF1E0" stroke="#F4A261" stroke-width="1.5"/>
+    <text x="1075" y="408" font-size="16" font-weight="bold" fill="#C66E1F">internal/providerctl · engine</text>
+    <text x="1075" y="427" font-size="12" font-family="monospace" fill="#666">上游保护性限流 (非计费)</text>
+    <text x="1075" y="450" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="1075" y="467" font-size="12" fill="#444">upstream key RPM/TPM 保护上游 +</text>
+    <text x="1075" y="484" font-size="12" fill="#444">FixedWindow · 防穿透</text>
+    <text x="1075" y="512" font-size="13" fill="#333" font-weight="bold">关键类型</text>
+    <text x="1075" y="529" font-size="12" font-family="monospace" fill="#444">GateChain · TPMGate</text>
+    <text x="1075" y="546" font-size="12" font-family="monospace" fill="#444">RPMLimiter · TPMLimiter</text>
+    <text x="1075" y="563" font-size="11" fill="#888" font-style="italic">Redis Lua 原子; 不做用户余额扣减;</text>
+    <text x="1075" y="576" font-size="11" fill="#888" font-style="italic">所有 counter 必带 TTL</text>
+  </g>
+
+  <!-- Layer 3 -->
+  <text x="40" y="625" font-size="14" font-weight="bold" fill="#777">数据 / 运行时 / 观测层</text>
+  <line x1="40" y1="632" x2="1360" y2="632" stroke="#DDD"/>
+
+  <!-- model -->
+  <g>
+    <rect x="40" y="645" width="320" height="200" rx="10" fill="#FFF" stroke="#888" stroke-width="1.5"/>
+    <text x="55" y="668" font-size="16" font-weight="bold" fill="#444">internal/model</text>
+    <text x="55" y="687" font-size="12" font-family="monospace" fill="#666">核心数据模型</text>
+    <text x="55" y="710" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="55" y="727" font-size="12" fill="#444">请求/计划/响应/事件/错误的</text>
+    <text x="55" y="744" font-size="12" fill="#444">类型定义 · 不含逻辑</text>
+    <text x="55" y="772" font-size="13" fill="#333" font-weight="bold">关键类型</text>
+    <text x="55" y="789" font-size="12" font-family="monospace" fill="#444">RequestContext · StandardRequest</text>
+    <text x="55" y="806" font-size="12" font-family="monospace" fill="#444">AttemptPlan · ModelCatalog</text>
+    <text x="55" y="823" font-size="12" font-family="monospace" fill="#444">KeyPool · PoolKey · UsageEvent</text>
+  </g>
+
+  <!-- configsync + runtime -->
+  <g>
+    <rect x="380" y="645" width="320" height="200" rx="10" fill="#FFF" stroke="#888" stroke-width="1.5"/>
+    <text x="395" y="668" font-size="16" font-weight="bold" fill="#444">internal/configsync · runtime</text>
+    <text x="395" y="687" font-size="12" font-family="monospace" fill="#666">配置加载 + 热更新 + 健康降级</text>
+    <text x="395" y="710" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="395" y="727" font-size="12" fill="#444">从 Redis 加载 catalog/providers/</text>
+    <text x="395" y="744" font-size="12" fill="#444">keypool/platform; Pub/Sub 增量</text>
+    <text x="395" y="772" font-size="13" fill="#333" font-weight="bold">关键类型</text>
+    <text x="395" y="789" font-size="12" font-family="monospace" fill="#444">ConfigLoader · ConfigSubscriber</text>
+    <text x="395" y="806" font-size="12" font-family="monospace" fill="#444">AuthHealth · ScopedCB · KeyPoolState</text>
+    <text x="395" y="823" font-size="12" font-family="monospace" fill="#444">ProviderRegistry · KMSRetry</text>
+  </g>
+
+  <!-- providerprofile + providercaps -->
+  <g>
+    <rect x="720" y="645" width="320" height="200" rx="10" fill="#FFF" stroke="#888" stroke-width="1.5"/>
+    <text x="735" y="668" font-size="16" font-weight="bold" fill="#444">internal/providerprofile · providercaps</text>
+    <text x="735" y="687" font-size="12" font-family="monospace" fill="#666">api_type → bundle/auth/protocol</text>
+    <text x="735" y="710" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="735" y="727" font-size="12" fill="#444">每 api_type 显式声明:</text>
+    <text x="735" y="744" font-size="12" fill="#444">能力支持 / 必需字段 / rename</text>
+    <text x="735" y="772" font-size="13" fill="#333" font-weight="bold">关键类型/函数</text>
+    <text x="735" y="789" font-size="12" font-family="monospace" fill="#444">Profile · APITypeSpec</text>
+    <text x="735" y="806" font-size="12" font-family="monospace" fill="#444">ResolveAPITypeSpec(apiType)</text>
+    <text x="735" y="823" font-size="12" font-family="monospace" fill="#444">RegisteredAPITypes() · Capabilities</text>
+  </g>
+
+  <!-- observe + outbox -->
+  <g>
+    <rect x="1060" y="645" width="320" height="200" rx="10" fill="#FFF" stroke="#888" stroke-width="1.5"/>
+    <text x="1075" y="668" font-size="16" font-weight="bold" fill="#444">internal/observe · outbox</text>
+    <text x="1075" y="687" font-size="12" font-family="monospace" fill="#666">事件采集与可靠投递</text>
+    <text x="1075" y="710" font-size="13" fill="#333" font-weight="bold">职责</text>
+    <text x="1075" y="727" font-size="12" fill="#444">异步发出事实事件; sink 失败</text>
+    <text x="1075" y="744" font-size="12" fill="#444">不阻塞主请求</text>
+    <text x="1075" y="772" font-size="13" fill="#333" font-weight="bold">关键类型</text>
+    <text x="1075" y="789" font-size="12" font-family="monospace" fill="#444">BufferedEmitter · LogEmitter</text>
+    <text x="1075" y="806" font-size="12" font-family="monospace" fill="#444">OutboxWorker · KafkaEmitter</text>
+    <text x="1075" y="823" font-size="11" fill="#888" font-style="italic">Ring buffer; 溢出 fallback sync</text>
+  </g>
+
+  <!-- Layer 4 supporting -->
+  <text x="40" y="885" font-size="14" font-weight="bold" fill="#777">支撑层</text>
+  <line x1="40" y1="892" x2="1360" y2="892" stroke="#DDD"/>
+
+  <g font-size="13">
+    <rect x="40" y="905" width="260" height="70" rx="8" fill="#F5F5F5" stroke="#AAA"/>
+    <text x="55" y="926" font-weight="bold" fill="#444">internal/infra</text>
+    <text x="55" y="945" font-size="12" fill="#555">Redis client / KMS / Config</text>
+    <text x="55" y="962" font-size="11" fill="#888" font-style="italic">基础设施抽象</text>
+
+    <rect x="310" y="905" width="260" height="70" rx="8" fill="#F5F5F5" stroke="#AAA"/>
+    <text x="325" y="926" font-weight="bold" fill="#444">internal/cache</text>
+    <text x="325" y="945" font-size="12" fill="#555">TTLCache · LRU · Auditable</text>
+    <text x="325" y="962" font-size="11" fill="#888" font-style="italic">通用缓存基座 + 定期对账</text>
+
+    <rect x="580" y="905" width="260" height="70" rx="8" fill="#F5F5F5" stroke="#AAA"/>
+    <text x="595" y="926" font-weight="bold" fill="#444">internal/fieldpolicy</text>
+    <text x="595" y="945" font-size="12" fill="#555">参数透传白/黑名单</text>
+    <text x="595" y="962" font-size="11" fill="#888" font-style="italic">enforce 上游 / 拒绝未知字段</text>
+
+    <rect x="850" y="905" width="260" height="70" rx="8" fill="#F5F5F5" stroke="#AAA"/>
+    <text x="865" y="926" font-weight="bold" fill="#444">internal/clock · tokenizer</text>
+    <text x="865" y="945" font-size="12" fill="#555">注入时钟 + tiktoken BPE</text>
+    <text x="865" y="962" font-size="11" fill="#888" font-style="italic">测试稳定 + TPM 修正</text>
+
+    <rect x="1120" y="905" width="260" height="70" rx="8" fill="#F5F5F5" stroke="#AAA"/>
+    <text x="1135" y="926" font-weight="bold" fill="#444">internal/admindebug</text>
+    <text x="1135" y="945" font-size="12" fill="#555">运维只读检查接口</text>
+    <text x="1135" y="962" font-size="11" fill="#888" font-style="italic">状态 / 配置 / 健康内省</text>
+  </g>
+</svg>

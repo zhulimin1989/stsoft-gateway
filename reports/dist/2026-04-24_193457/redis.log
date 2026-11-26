@@ -1,0 +1,6 @@
+139:C 24 Apr 2026 19:35:00.046 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+139:C 24 Apr 2026 19:35:00.046 # Redis version=7.0.15, bits=64, commit=00000000, modified=0, pid=139, just started
+139:C 24 Apr 2026 19:35:00.046 # Configuration loaded
+139:M 24 Apr 2026 19:35:00.047 * monotonic clock: POSIX clock_gettime
+139:M 24 Apr 2026 19:35:00.047 # Warning: Could not create server TCP listening socket 127.0.0.1:6380: unable to bind socket, errno: 1
+139:M 24 Apr 2026 19:35:00.047 # Failed listening on port 6380 (TCP), aborting.

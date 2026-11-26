@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1050" font-family="-apple-system,Segoe UI,Helvetica,sans-serif" font-size="13">
+  <defs>
+    <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3a5a7c"/>
+    </marker>
+    <marker id="arrDA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#a55a30"/>
+    </marker>
+    <pattern id="vpcStripes" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill="#fafafa"/>
+      <line x1="0" y1="0" x2="20" y2="20" stroke="#e0e0e0" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <text x="700" y="32" text-anchor="middle" font-size="22" font-weight="600" fill="#1a3a5c">Token 转发平台 — 部署架构图</text>
+  <text x="700" y="52" text-anchor="middle" font-size="11" fill="#6a7b8c">v0.1 推荐生产拓扑：单 VPC / 三 AZ / 网关无状态水平扩 / 控制面少量副本</text>
+
+  <!-- ============== Internet ============== -->
+  <g>
+    <rect x="40" y="80" width="1320" height="60" rx="6" fill="#fafbfc" stroke="#cccccc"/>
+    <text x="60" y="100" font-size="10" fill="#888">Internet</text>
+
+    <rect x="80" y="100" width="240" height="30" rx="3" fill="#ffffff" stroke="#3a5a7c"/>
+    <text x="200" y="120" text-anchor="middle">客户应用 / SDK / Browser</text>
+
+    <rect x="380" y="100" width="240" height="30" rx="3" fill="#ffffff" stroke="#a55a30"/>
+    <text x="500" y="120" text-anchor="middle">运营人员 / Admin Web</text>
+
+    <rect x="680" y="100" width="280" height="30" rx="3" fill="#ffffff" stroke="#3a7c4a"/>
+    <text x="820" y="120" text-anchor="middle">上游 LLM API（10 家公网/专线）</text>
+
+    <rect x="1000" y="100" width="320" height="30" rx="3" fill="#ffffff" stroke="#888"/>
+    <text x="1160" y="120" text-anchor="middle">监控告警 (PagerDuty / 钉钉 / 飞书)</text>
+  </g>
+
+  <!-- ============== Edge / Ingress ============== -->
+  <g>
+    <rect x="40" y="160" width="1320" height="80" rx="6" fill="#f0f4f8" stroke="#5a7a9a"/>
+    <text x="60" y="180" font-weight="600" fill="#1a3a5c">边缘层 (Edge)</text>
+
+    <rect x="100" y="190" width="280" height="40" rx="20" fill="#3a5a7c"/>
+    <text x="240" y="206" text-anchor="middle" font-weight="600" fill="#ffffff">外部 Load Balancer (ALB/NLB)</text>
+    <text x="240" y="222" text-anchor="middle" font-size="10" fill="#cdd5e5">TLS 终止 + WAF + DDoS 防护</text>
+
+    <rect x="430" y="190" width="240" height="40" rx="20" fill="#a55a30"/>
+    <text x="550" y="206" text-anchor="middle" font-weight="600" fill="#ffffff">CDN / Static Hosting</text>
+    <text x="550" y="222" text-anchor="middle" font-size="10" fill="#f5d8aa">/portal Next.js 静态资源</text>
+
+    <rect x="710" y="190" width="280" height="40" rx="20" fill="#3a7c4a"/>
+    <text x="850" y="206" text-anchor="middle" font-weight="600" fill="#ffffff">出向 NAT Gateway / 专线</text>
+    <text x="850" y="222" text-anchor="middle" font-size="10" fill="#cee5d4">回源固定 IP (provider 白名单)</text>
+
+    <rect x="1030" y="190" width="290" height="40" rx="20" fill="#888888"/>
+    <text x="1175" y="206" text-anchor="middle" font-weight="600" fill="#ffffff">监控 Sidecar</text>
+    <text x="1175" y="222" text-anchor="middle" font-size="10" fill="#cccccc">Prometheus + Loki + Tempo</text>
+  </g>
+
+  <!-- ============== VPC: Production ============== -->
+  <g>
+    <rect x="40" y="265" width="1320" height="600" rx="10" fill="url(#vpcStripes)" stroke="#5a7a9a" stroke-width="2" stroke-dasharray="6,3"/>
+    <text x="60" y="290" font-weight="700" font-size="14" fill="#1a3a5c">VPC — Production (单 region 多 AZ)</text>
+
+    <!-- ===== Data Plane Subnet ===== -->
+    <rect x="60" y="310" width="640" height="280" rx="8" fill="#e8f4fa" stroke="#3878a4" stroke-width="1.5"/>
+    <text x="80" y="332" font-weight="600" fill="#1a3a5c">数据面子网 (Data-Plane Subnet) — 无状态、水平扩</text>
+
+    <!-- gateway pods -->
+    <g>
+      <rect x="80" y="350" width="180" height="120" rx="6" fill="#ffffff" stroke="#3878a4"/>
+      <text x="170" y="372" text-anchor="middle" font-weight="600">Gateway Pod 1</text>
+      <rect x="100" y="385" width="140" height="22" rx="2" fill="#e8f4fa" stroke="#3878a4"/>
+      <text x="170" y="400" text-anchor="middle" font-size="10">:8082 业务</text>
+      <rect x="100" y="412" width="140" height="22" rx="2" fill="#fffceb" stroke="#a07050"/>
+      <text x="170" y="427" text-anchor="middle" font-size="10">:8083 admin/metrics</text>
+      <text x="170" y="450" text-anchor="middle" font-size="10" fill="#5a6a7c">31MB 二进制 (含 BPE)</text>
+      <text x="170" y="464" text-anchor="middle" font-size="10" fill="#5a6a7c">200MB RAM / 1 vCPU</text>
+    </g>
+
+    <g>
+      <rect x="280" y="350" width="180" height="120" rx="6" fill="#ffffff" stroke="#3878a4"/>
+      <text x="370" y="372" text-anchor="middle" font-weight="600">Gateway Pod 2</text>
+      <rect x="300" y="385" width="140" height="22" rx="2" fill="#e8f4fa" stroke="#3878a4"/>
+      <text x="370" y="400" text-anchor="middle" font-size="10">:8082</text>
+      <rect x="300" y="412" width="140" height="22" rx="2" fill="#fffceb" stroke="#a07050"/>
+      <text x="370" y="427" text-anchor="middle" font-size="10">:8083</text>
+      <text x="370" y="450" text-anchor="middle" font-size="10" fill="#5a6a7c">AZ-b 副本</text>
+      <text x="370" y="464" text-anchor="middle" font-size="10" fill="#5a6a7c">同上</text>
+    </g>
+
+    <g>
+      <rect x="480" y="350" width="180" height="120" rx="6" fill="#ffffff" stroke="#3878a4"/>
+      <text x="570" y="372" text-anchor="middle" font-weight="600">Gateway Pod N (HPA)</text>
+      <rect x="500" y="385" width="140" height="22" rx="2" fill="#e8f4fa" stroke="#3878a4"/>
+      <text x="570" y="400" text-anchor="middle" font-size="10">:8082</text>
+      <rect x="500" y="412" width="140" height="22" rx="2" fill="#fffceb" stroke="#a07050"/>
+      <text x="570" y="427" text-anchor="middle" font-size="10">:8083</text>
+      <text x="570" y="450" text-anchor="middle" font-size="10" fill="#5a6a7c">CPU/QPS HPA</text>
+      <text x="570" y="464" text-anchor="middle" font-size="10" fill="#5a6a7c">扩到 N 实例</text>
+    </g>
+
+    <text x="80" y="500" font-size="10" fill="#3878a4" font-weight="600">水平扩特征：</text>
+    <text x="80" y="518" font-size="10" fill="#3878a4">• 无状态 (CB 状态本地内存 + Redis 同步)</text>
+    <text x="80" y="534" font-size="10" fill="#3878a4">• 配置只读 Redis (不写)</text>
+    <text x="80" y="550" font-size="10" fill="#3878a4">• 每实例独立长连池</text>
+    <text x="80" y="568" font-size="10" fill="#3878a4">• Graceful shutdown：等 SSE drain 60s 再退</text>
+
+    <!-- ===== Control Plane Subnet ===== -->
+    <rect x="720" y="310" width="620" height="280" rx="8" fill="#fdf2e0" stroke="#a07050" stroke-width="1.5"/>
+    <text x="740" y="332" font-weight="600" fill="#5a3818">控制面子网 (Control-Plane Subnet) — 少量副本，单写多读</text>
+
+    <!-- control-server primary -->
+    <rect x="740" y="350" width="280" height="160" rx="6" fill="#ffffff" stroke="#a07050"/>
+    <text x="880" y="372" text-anchor="middle" font-weight="600">control-server (Active)</text>
+    <rect x="760" y="385" width="240" height="22" rx="2" fill="#fef0e0" stroke="#a07050"/>
+    <text x="880" y="400" text-anchor="middle" font-size="10">:8081 HTTP API</text>
+    <rect x="760" y="412" width="240" height="22" rx="2" fill="#fff8e8" stroke="#a07050"/>
+    <text x="880" y="427" text-anchor="middle" font-size="10">协程：Compilation Worker</text>
+    <rect x="760" y="439" width="240" height="22" rx="2" fill="#fff8e8" stroke="#a07050"/>
+    <text x="880" y="454" text-anchor="middle" font-size="10">协程：Event Consumer</text>
+    <text x="880" y="478" text-anchor="middle" font-size="10" fill="#7a4d2a">23MB 二进制 / 300MB RAM</text>
+    <text x="880" y="495" text-anchor="middle" font-size="10" fill="#7a4d2a">2 vCPU / 启动 ~3s 跑完 27 张迁移</text>
+
+    <!-- worker scale-out -->
+    <rect x="1040" y="350" width="280" height="160" rx="6" fill="#ffffff" stroke="#a07050" stroke-dasharray="4,3"/>
+    <text x="1180" y="372" text-anchor="middle" font-weight="600">worker (可选独立进程)</text>
+    <text x="1180" y="395" text-anchor="middle" font-size="10" fill="#7a4d2a">go run ./cmd/worker</text>
+    <rect x="1060" y="408" width="240" height="22" rx="2" fill="#fff8e8" stroke="#a07050"/>
+    <text x="1180" y="423" text-anchor="middle" font-size="10">仅 Compilation Worker</text>
+    <text x="1180" y="448" text-anchor="middle" font-size="10" fill="#7a4d2a">编译压力大时 scale-out 用</text>
+    <text x="1180" y="468" text-anchor="middle" font-size="10" fill="#7a4d2a">本地 / 中小规模可不部署</text>
+    <text x="1180" y="488" text-anchor="middle" font-size="10" fill="#7a4d2a">控制面 server 内部协程</text>
+    <text x="1180" y="503" text-anchor="middle" font-size="10" fill="#7a4d2a">已能处理 95% 场景</text>
+
+    <text x="740" y="540" font-size="10" fill="#a07050" font-weight="600">部署特征：</text>
+    <text x="740" y="558" font-size="10" fill="#a07050">• Active-Standby（compilation_jobs 表自带分布锁，多实例并发安全）</text>
+    <text x="740" y="574" font-size="10" fill="#a07050">• 启动顺序：worker 协程 → consumer 协程 → HTTP 监听（不丢事件）</text>
+
+    <!-- ===== Stateful Subnet ===== -->
+    <rect x="60" y="610" width="1280" height="240" rx="8" fill="#f5f0e8" stroke="#888888" stroke-width="1.5"/>
+    <text x="80" y="632" font-weight="600" fill="#444444">数据存储子网 (Stateful Subnet) — 多 AZ，主从</text>
+
+    <!-- Postgres -->
+    <g>
+      <ellipse cx="200" cy="660" rx="100" ry="12" fill="#336791" stroke="#1f4f78"/>
+      <rect x="100" y="660" width="200" height="160" fill="#336791" stroke="none"/>
+      <ellipse cx="200" cy="820" rx="100" ry="12" fill="#336791" stroke="#1f4f78"/>
+      <text x="200" y="700" text-anchor="middle" font-weight="600" font-size="13" fill="#ffffff">PostgreSQL 16</text>
+      <text x="200" y="720" text-anchor="middle" font-size="10" fill="#cee0f0">主 (Primary)</text>
+      <text x="200" y="740" text-anchor="middle" font-size="10" fill="#cee0f0">RDS / 自建</text>
+      <text x="200" y="760" text-anchor="middle" font-size="10" fill="#cee0f0">同步流复制</text>
+      <text x="200" y="780" text-anchor="middle" font-size="10" fill="#cee0f0">27 迁移 / 真值 / 账本</text>
+      <text x="200" y="800" text-anchor="middle" font-size="10" fill="#cee0f0">SCD2 永久保留版本</text>
+
+      <ellipse cx="380" cy="660" rx="60" ry="10" fill="#5a8bb1" stroke="#3a6f97"/>
+      <rect x="320" y="660" width="120" height="100" fill="#5a8bb1" stroke="none"/>
+      <ellipse cx="380" cy="760" rx="60" ry="10" fill="#5a8bb1" stroke="#3a6f97"/>
+      <text x="380" y="700" text-anchor="middle" font-size="11" fill="#ffffff">PG 备 (Standby)</text>
+      <text x="380" y="715" text-anchor="middle" font-size="10" fill="#e0eaf5">同步副本</text>
+      <text x="380" y="730" text-anchor="middle" font-size="10" fill="#e0eaf5">异 AZ</text>
+      <text x="380" y="745" text-anchor="middle" font-size="10" fill="#e0eaf5">故障自动切</text>
+    </g>
+
+    <!-- Redis -->
+    <g>
+      <ellipse cx="600" cy="660" rx="100" ry="12" fill="#dc3545" stroke="#a02030"/>
+      <rect x="500" y="660" width="200" height="160" fill="#dc3545" stroke="none"/>
+      <ellipse cx="600" cy="820" rx="100" ry="12" fill="#dc3545" stroke="#a02030"/>
+      <text x="600" y="700" text-anchor="middle" font-weight="600" font-size="13" fill="#ffffff">Redis 7+ Cluster</text>
+      <text x="600" y="720" text-anchor="middle" font-size="10" fill="#fce0e0">3 主 3 从</text>
+      <text x="600" y="740" text-anchor="middle" font-size="10" fill="#fce0e0">gw:* HASH (热配置)</text>
+      <text x="600" y="760" text-anchor="middle" font-size="10" fill="#fce0e0">PubSub gw:config:update</text>
+      <text x="600" y="780" text-anchor="middle" font-size="10" fill="#fce0e0">CB 状态共享</text>
+      <text x="600" y="800" text-anchor="middle" font-size="10" fill="#fce0e0">Idempotency 缓存</text>
+    </g>
+
+    <!-- Kafka or Streams -->
+    <g>
+      <rect x="780" y="650" width="220" height="190" rx="6" fill="#231f20" stroke="#000000"/>
+      <text x="890" y="678" text-anchor="middle" font-weight="600" font-size="13" fill="#ffffff">Kafka Cluster</text>
+      <text x="890" y="696" text-anchor="middle" font-size="10" fill="#bbb">3 broker / 3 副本</text>
+      <text x="890" y="716" text-anchor="middle" font-size="10" fill="#bbb">topic 数 = 5</text>
+      <line x1="800" y1="725" x2="980" y2="725" stroke="#444"/>
+      <text x="890" y="744" text-anchor="middle" font-size="10" fill="#ffffff">gateway.usage_events</text>
+      <text x="890" y="760" text-anchor="middle" font-size="10" fill="#ffffff">.error_events</text>
+      <text x="890" y="776" text-anchor="middle" font-size="10" fill="#ffffff">.process_events</text>
+      <text x="890" y="792" text-anchor="middle" font-size="10" fill="#ffe0a0">.request_events ★</text>
+      <text x="890" y="808" text-anchor="middle" font-size="10" fill="#ffffff">.ops_events</text>
+      <text x="890" y="828" text-anchor="middle" font-size="9" fill="#888">本地 / 小规模可改 Redis Streams</text>
+    </g>
+
+    <!-- KMS -->
+    <g>
+      <rect x="1040" y="650" width="280" height="190" rx="6" fill="#ffffff" stroke="#888"/>
+      <text x="1180" y="678" text-anchor="middle" font-weight="600" font-size="13">KMS / Secrets</text>
+      <text x="1180" y="700" text-anchor="middle" font-size="10" fill="#5a6a7c">AWS KMS / 阿里云 KMS / Vault</text>
+      <line x1="1060" y1="710" x2="1300" y2="710" stroke="#cccccc"/>
+      <text x="1180" y="730" text-anchor="middle" font-size="10" fill="#5a6a7c">用途：上游 Provider API Key 加密</text>
+      <text x="1180" y="746" text-anchor="middle" font-size="10" fill="#5a6a7c">JWT secret / ADMIN secret</text>
+      <text x="1180" y="762" text-anchor="middle" font-size="10" fill="#5a6a7c">DB 密码 / Redis AUTH</text>
+      <line x1="1060" y1="775" x2="1300" y2="775" stroke="#cccccc"/>
+      <text x="1180" y="794" text-anchor="middle" font-size="10" fill="#5a6a7c">控制面运行时解密 → 内存</text>
+      <text x="1180" y="810" text-anchor="middle" font-size="10" fill="#5a6a7c">编译时 KMS 密文随 keypool 推 Redis</text>
+      <text x="1180" y="826" text-anchor="middle" font-size="10" fill="#5a6a7c">数据面运行时再解密</text>
+    </g>
+  </g>
+
+  <!-- ============== Arrows ============== -->
+  <!-- Internet → Edge -->
+  <line x1="200" y1="130" x2="200" y2="190" stroke="#3a5a7c" stroke-width="2" marker-end="url(#arrD)"/>
+  <line x1="500" y1="130" x2="500" y2="190" stroke="#a55a30" stroke-width="2" marker-end="url(#arrDA)"/>
+  <line x1="850" y1="230" x2="820" y2="130" stroke="#3a7c4a" stroke-width="2" marker-end="url(#arrD)"/>
+  <text x="860" y="180" font-size="10" fill="#3a7c4a">出</text>
+
+  <!-- Edge → Gateway -->
+  <line x1="240" y1="230" x2="200" y2="350" stroke="#3a5a7c" stroke-width="2" marker-end="url(#arrD)"/>
+  <line x1="240" y1="230" x2="380" y2="350" stroke="#3a5a7c" stroke-width="2" marker-end="url(#arrD)"/>
+  <line x1="240" y1="230" x2="560" y2="350" stroke="#3a5a7c" stroke-width="2" marker-end="url(#arrD)"/>
+
+  <!-- Edge → Control via private LB / DNS -->
+  <line x1="550" y1="230" x2="880" y2="350" stroke="#a55a30" stroke-width="2" marker-end="url(#arrDA)"/>
+  <text x="650" y="285" font-size="10" fill="#a55a30">internal LB</text>
+
+  <!-- Gateway → Redis / Kafka / Upstream -->
+  <line x1="170" y1="470" x2="500" y2="690" stroke="#3a5a7c" stroke-width="1.5" marker-end="url(#arrD)" stroke-dasharray="5,3"/>
+  <text x="290" y="600" font-size="10" fill="#3a5a7c">HGET</text>
+
+  <line x1="370" y1="470" x2="780" y2="700" stroke="#a55a30" stroke-width="1.5" marker-end="url(#arrDA)" stroke-dasharray="5,3"/>
+  <text x="500" y="610" font-size="10" fill="#a55a30">emit event</text>
+
+  <line x1="560" y1="470" x2="850" y2="230" stroke="#3a7c4a" stroke-width="1.5" marker-end="url(#arrD)"/>
+  <text x="600" y="350" font-size="10" fill="#3a7c4a">HTTPS upstream</text>
+
+  <!-- Control → DB / Redis -->
+  <line x1="880" y1="510" x2="240" y2="650" stroke="#3a5a7c" stroke-width="1.5" marker-end="url(#arrD)"/>
+  <text x="500" y="585" font-size="10" fill="#3a5a7c">读写真值 SQL</text>
+
+  <line x1="880" y1="510" x2="600" y2="650" stroke="#a55a30" stroke-width="1.5" marker-end="url(#arrDA)" stroke-dasharray="5,3"/>
+  <text x="690" y="565" font-size="10" fill="#a55a30">编译产物 HSET + PUBLISH</text>
+
+  <!-- Kafka → Control -->
+  <line x1="800" y1="700" x2="880" y2="510" stroke="#a55a30" stroke-width="1.5" marker-end="url(#arrDA)" stroke-dasharray="5,3"/>
+  <text x="780" y="600" font-size="10" fill="#a55a30">consumer 拉</text>
+
+  <!-- KMS → Control -->
+  <line x1="1180" y1="650" x2="1180" y2="510" stroke="#3a5a7c" stroke-width="1.5" marker-end="url(#arrD)"/>
+  <text x="1190" y="600" font-size="10" fill="#3a5a7c">解密</text>
+
+  <!-- ============== Legend ============== -->
+  <g>
+    <rect x="40" y="880" width="1320" height="160" rx="6" fill="#fafbfc" stroke="#cccccc"/>
+    <text x="60" y="903" font-weight="600" fill="#444">部署说明 / Capacity Planning 参考</text>
+
+    <text x="60" y="925" font-size="11" fill="#444">网关 Pod：</text>
+    <text x="180" y="925" font-size="10" fill="#5a6a7c">单实例 ~ 5K QPS（同协议 fast-path），4 Pod 起步，HPA 按 CPU 70% 扩，最多 N=20</text>
+
+    <text x="60" y="945" font-size="11" fill="#444">control-server：</text>
+    <text x="180" y="945" font-size="10" fill="#5a6a7c">2 实例 Active-Standby（编译队列分布锁），单点处理上限 ~ 1K QPS（编译密集）</text>
+
+    <text x="60" y="965" font-size="11" fill="#444">worker：</text>
+    <text x="180" y="965" font-size="10" fill="#5a6a7c">中小规模（≤ 100 tenant / ≤ 10K key）不必单独部署；超过则按编译延迟拉一组 worker pool</text>
+
+    <text x="60" y="985" font-size="11" fill="#444">PG：</text>
+    <text x="180" y="985" font-size="10" fill="#5a6a7c">主 + 同步备，每月费率改动量 ~ 1K row（SCD2 增长可控）；ledgers 表分区 by month</text>
+
+    <text x="60" y="1005" font-size="11" fill="#444">Redis：</text>
+    <text x="180" y="1005" font-size="10" fill="#5a6a7c">3 主 3 从 cluster；内存 8GB 起；gw:* 全量 ~ 200MB（10K key）</text>
+
+    <text x="60" y="1025" font-size="11" fill="#444">Kafka：</text>
+    <text x="180" y="1025" font-size="10" fill="#5a6a7c">3 broker，每 topic replication=3 / partition=8；消息保留 7 天用于回放</text>
+
+    <text x="850" y="925" font-size="11" font-weight="600" fill="#444">网络隔离：</text>
+    <text x="950" y="925" font-size="10" fill="#5a6a7c">数据面 ⇒ 控制面 走内部 LB</text>
+    <text x="850" y="945" font-size="10" fill="#5a6a7c">数据面 ⇒ Redis/Kafka/上游：经 Security Group 限定</text>
+    <text x="850" y="965" font-size="10" fill="#5a6a7c">控制面 ⇒ PG：私有子网，仅控制面 SG 准入</text>
+    <text x="850" y="985" font-size="10" fill="#5a6a7c">出向 NAT：固定 IP 列入上游 Provider 白名单</text>
+    <text x="850" y="1005" font-size="10" fill="#5a6a7c">运营管理走 VPN / Bastion，不直暴露</text>
+    <text x="850" y="1025" font-size="10" fill="#5a6a7c">所有服务间 mTLS（推荐）/ Service Mesh 可选</text>
+  </g>
+</svg>

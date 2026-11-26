@@ -1,0 +1,46 @@
+version: "3.9"
+services:
+  gateway:
+    build:
+      context: .
+      args:
+        # Local container builds must opt in with the checked-out full commit:
+        # GATEWAY_BUILD_SHA="$(git rev-parse HEAD)" docker compose up gateway
+        BUILD_SHA: ${GATEWAY_BUILD_SHA:-development}
+    ports:
+      - "80:80"
+    environment:
+      - GATEWAY_CONFIG=/config/gateway.yaml
+      - GATEWAY_ENV=local
+      - GATEWAY_HMAC_SECRET=${GATEWAY_HMAC_SECRET:-default-hmac-secret-change-in-production}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    depends_on:
+      - redis
+      - postgres
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: gateway
+      POSTGRES_PASSWORD: gateway
+      POSTGRES_DB: gateway
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --maxclients 10000
+
+volumes:
+  pgdata:

@@ -1,0 +1,2 @@
+[PASS] idempotency_failure_allows_retry_across_instances (687.335509ms)
+[FAIL] fallback_model_across_instances: expected fallback model request to succeed on gateway 0, got code=502 body={"error":{"message":"Upstream provider is unavailable","type":"upstream_error","code":"upstream_unavailable","request_id":"391cffb6-ec7f-4cb2-9248-c267184ef906"}}

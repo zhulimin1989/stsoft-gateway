@@ -1,0 +1,17 @@
+.git
+.claude
+.cache/
+bin/
+docs/
+BricksLLM/
+reports/
+coverage.out
+*.out
+*.exe
+disttest
+integration.exe
+gateway.exe
+
+# Local build/test artifacts
+.DS_Store
+tmp/

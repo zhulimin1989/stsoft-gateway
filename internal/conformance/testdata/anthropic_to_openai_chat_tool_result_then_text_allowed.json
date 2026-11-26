@@ -1,0 +1,42 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "inbound_protocol": "anthropic",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "anthropic_to_openai_chat_tool_result_then_text_allowed",
+  "request": {
+    "client_body": {
+      "model": "claude-3-5-sonnet",
+      "max_tokens": 64,
+      "messages": [
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "get_weather",
+              "input": {"city": "SF"}
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "toolu_1",
+              "content": "sunny"
+            },
+            {
+              "type": "text",
+              "text": "换个城市查"
+            }
+          ]
+        }
+      ]
+    },
+    "expected_present_fields": ["messages"]
+  }
+}

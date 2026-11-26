@@ -1,0 +1,326 @@
+ Gateway Provider APIKey Encryption Contract
+
+  一、Wire format(写入端必须遵守)
+
+  Redis 字段值 / publisher HTTP body ciphertext 字段值 = "enc:" + INNER
+
+  INNER 取决于模式:
+    - AWS KMS 模式:   base64(KMS_ciphertext_blob)
+    - HMAC 模式:      "local:" + base64(nonce(12) ‖ ct ‖ tag(16))
+    - 明文 (DEV):     不要 "enc:" 前缀,直接写明文
+
+  写入端发给 publisher 的 HTTP body 示例:
+  {
+    "key_id": "key-prod-01",
+    "ciphertext": "enc:local:nB3xK4mP5y...=",   // ← 完整字符串
+    "priority": 1,
+    "status": "enabled"
+  }
+
+  二、双模式契约(选其一,网关启动期由 env 决定)
+
+  模式 A: AWS KMS(生产首选)
+
+  Gateway 环境变量:
+  KMS_KEY_ID = "arn:aws:kms:us-east-1:123:key/abc-def"   # 必传
+  KMS_REGION = "us-east-1"                                # 可选,默认 us-east-1
+
+  写入端伪代码:
+  import boto3, base64
+
+  kms = boto3.client("kms", region_name="us-east-1")
+  resp = kms.encrypt(KeyId="arn:aws:kms:us-east-1:123:key/abc-def",
+                     Plaintext=b"sk-openai-prod-abc123XYZ")
+  b64_blob = base64.standard_b64encode(resp["CiphertextBlob"]).decode()
+  ciphertext_field = "enc:" + b64_blob
+  # 注意: 没有 "local:" 子前缀
+
+  契约要点:
+  - KeyId 必须跟 gateway 同一个(否则 KMS 拒绝 Decrypt)
+  - 必须 KMS Encrypt 后直接 base64,不要再套 envelope
+  - IAM:写端要 kms:Encrypt,网关进程要 kms:Decrypt 权限
+
+  模式 B: HMAC-SHA256 共享密钥(VPC 隔离 / 自建 KMS 不可用时)
+
+  Gateway 环境变量:
+  KMS_KEY_ID         空                                  # 留空 → 不走 AWS
+  KMS_HMAC_SECRET    "<32+ 字节随机字符串>"                # 写入端 + gateway 共享同一个
+
+  写入端必须用同样的算法(完整 Go 代码):
+
+  // 从 gateway 源码 internal/infra/local_kms.go 抽出来,直接拷给写入端用
+  package main
+
+  import (
+      "crypto/aes"
+      "crypto/cipher"
+      cryptorand "crypto/rand"
+      "crypto/sha256"
+      "encoding/base64"
+      "fmt"
+      "io"
+
+      "golang.org/x/crypto/hkdf"
+  )
+
+  // 这三个常量必须跟 gateway 的 internal/infra/local_kms.go 完全一致!
+  const (
+      localKMSPrefix   = "local:"
+      localKMSSalt     = "gw-vendor-key-v1"
+      localKMSInfo     = "aes-256-gcm"
+      localKMSNonceLen = 12
+  )
+
+  // LocalKMSEncrypt 把 plaintext 加密成 "local:base64(nonce ‖ ct ‖ tag)"
+  // 调用方拼上 "enc:" 前缀后才是完整 ciphertext 字段值
+  func LocalKMSEncrypt(secret, plaintext string) (string, error) {
+      if secret == "" {
+          return "", fmt.Errorf("local kms: shared secret is empty")
+      }
+
+      // 1) HKDF-SHA256 派生 AES-256 key
+      derived := make([]byte, 32)
+      r := hkdf.New(sha256.New, []byte(secret), []byte(localKMSSalt), []byte(localKMSInfo))
+      if _, err := io.ReadFull(r, derived); err != nil {
+          return "", fmt.Errorf("local kms: hkdf derive: %w", err)
+      }
+
+      // 2) AES-256-GCM 加密
+      block, err := aes.NewCipher(derived)
+      if err != nil {
+          return "", fmt.Errorf("local kms: cipher init: %w", err)
+      }
+      gcm, err := cipher.NewGCM(block)
+      if err != nil {
+          return "", fmt.Errorf("local kms: gcm init: %w", err)
+      }
+
+      // 3) 12 字节随机 nonce
+      nonce := make([]byte, localKMSNonceLen)
+      if _, err := io.ReadFull(cryptorand.Reader, nonce); err != nil {
+          return "", fmt.Errorf("local kms: nonce: %w", err)
+      }
+
+      // 4) 加密 → ct ‖ tag (Go AES-GCM Seal 把 tag 接在 ct 末尾)
+      ct := gcm.Seal(nil, nonce, []byte(plaintext), nil)
+
+      // 5) 拼 nonce ‖ ct ‖ tag,base64,加 "local:" 前缀
+      blob := append(nonce, ct...)
+      return localKMSPrefix + base64.StdEncoding.EncodeToString(blob), nil
+  }
+
+  // 示例
+  func main() {
+      secret := "shared-secret-prod-some-long-string-32+"
+      plaintext := "sk-openai-prod-abc123XYZ"
+      ct, _ := LocalKMSEncrypt(secret, plaintext)
+      fullCipher := "enc:" + ct
+      fmt.Println(fullCipher)
+      // "enc:local:nB3xK4mP5y..."
+  }
+
+  Python 等价实现(如果写入端不是 Go):
+
+  import os, base64
+  from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+  from cryptography.hazmat.primitives import hashes
+  from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+  # 必须跟 gateway 完全一致 — 否则解密失败
+  LOCAL_PREFIX     = b"local:"
+  LOCAL_SALT       = b"gw-vendor-key-v1"
+  LOCAL_INFO       = b"aes-256-gcm"
+  LOCAL_NONCE_LEN  = 12
+
+  def local_kms_encrypt(secret: str, plaintext: str) -> str:
+      if not secret:
+          raise ValueError("local kms: shared secret is empty")
+
+      # 1) HKDF-SHA256 派生 AES-256 key (32 字节)
+      derived = HKDF(
+          algorithm=hashes.SHA256(),
+          length=32,
+          salt=LOCAL_SALT,
+          info=LOCAL_INFO,
+      ).derive(secret.encode())
+
+      # 2) 12 字节随机 nonce
+      nonce = os.urandom(LOCAL_NONCE_LEN)
+
+      # 3) AES-256-GCM 加密(返回 ct ‖ tag,跟 Go 版完全一致)
+      aesgcm = AESGCM(derived)
+      ct_with_tag = aesgcm.encrypt(nonce, plaintext.encode(), None)
+
+      # 4) 拼 nonce ‖ ct ‖ tag,base64,加 "local:" 前缀
+      blob = nonce + ct_with_tag
+      return LOCAL_PREFIX.decode() + base64.b64encode(blob).decode()
+
+  # 用法
+  secret = "shared-secret-prod-some-long-string-32+"
+  plaintext = "sk-openai-prod-abc123XYZ"
+  full_cipher = "enc:" + local_kms_encrypt(secret, plaintext)
+  # 推给 publisher: {"ciphertext": full_cipher, ...}
+
+  三、Gateway 端解密源码(只读,给 admin 对照用)
+
+  文件 internal/infra/kms.go 和 internal/infra/local_kms.go 的核心三个函数:
+
+  // =============================================================
+  // kms.go — 公共入口 + 前缀判定
+  // =============================================================
+
+  // DecryptKeyValue 是 catalog_loader 加载 key 时唯一调用点。
+  // "enc:" 前缀有 → 走真正解密;没有 → 当明文(灰度迁移兼容)。
+  func DecryptKeyValue(ctx context.Context, decryptor KMSDecryptor, value string) (string, error) {
+      if decryptor == nil {
+          return value, nil
+      }
+      if strings.HasPrefix(value, "enc:") {
+          ciphertext := strings.TrimPrefix(value, "enc:")
+          return decryptor.Decrypt(ctx, ciphertext)
+      }
+      return value, nil
+  }
+
+  // =============================================================
+  // AWS KMS 解密器
+  // =============================================================
+
+  func (d *AWSKMSDecryptor) Decrypt(ctx context.Context, ciphertext string) (string, error) {
+      ciphertextBytes, err := base64.StdEncoding.DecodeString(ciphertext)
+      if err != nil {
+          return "", fmt.Errorf("kms: invalid base64 ciphertext: %w", err)
+      }
+      output, err := d.client.Decrypt(ctx, &awskms.DecryptInput{
+          CiphertextBlob: ciphertextBytes,
+          KeyId:          aws.String(d.keyID),
+      })
+      if err != nil {
+          return "", fmt.Errorf("kms: decrypt failed (key=%s): %w", d.keyID, err)
+      }
+      return string(output.Plaintext), nil
+  }
+
+  // =============================================================
+  // HMAC-SHA256 / AES-256-GCM 解密器
+  // 这是 gateway 这一侧的实现,跟写入端要用的算法完全对称
+  // =============================================================
+
+  const (
+      localKMSPrefix   = "local:"
+      localKMSSalt     = "gw-vendor-key-v1"   // ← 写入端必须用同样字符串
+      localKMSInfo     = "aes-256-gcm"         // ← 写入端必须用同样字符串
+      localKMSNonceLen = 12
+  )
+
+  func NewLocalKMSDecryptor(secret string) (*LocalKMSDecryptor, error) {
+      if secret == "" {
+          return nil, errors.New("local kms: shared secret is empty")
+      }
+      derived := make([]byte, 32) // AES-256
+      r := hkdf.New(sha256.New, []byte(secret), []byte(localKMSSalt), []byte(localKMSInfo))
+      if _, err := io.ReadFull(r, derived); err != nil {
+          return nil, fmt.Errorf("local kms: hkdf derive: %w", err)
+      }
+      return &LocalKMSDecryptor{derivedKey: derived}, nil
+  }
+
+  func (d *LocalKMSDecryptor) Decrypt(_ context.Context, ciphertext string) (string, error) {
+      payload := ciphertext
+      if !strings.HasPrefix(payload, localKMSPrefix) {
+          return "", errors.New("local kms: missing 'local:' sub-prefix")
+      }
+      payload = payload[len(localKMSPrefix):]
+
+      blob, err := base64.StdEncoding.DecodeString(payload)
+      if err != nil {
+          return "", fmt.Errorf("local kms: base64 decode: %w", err)
+      }
+      if len(blob) < localKMSNonceLen+16 {
+          return "", errors.New("local kms: ciphertext too short")
+      }
+
+      nonce := blob[:localKMSNonceLen]
+      ct := blob[localKMSNonceLen:]
+
+      block, err := aes.NewCipher(d.derivedKey)
+      if err != nil {
+          return "", fmt.Errorf("local kms: cipher init: %w", err)
+      }
+      gcm, err := cipher.NewGCM(block)
+      if err != nil {
+          return "", fmt.Errorf("local kms: gcm init: %w", err)
+      }
+      plain, err := gcm.Open(nil, nonce, ct, nil)
+      if err != nil {
+          return "", fmt.Errorf("local kms: gcm open (tamper or wrong key): %w", err)
+      }
+      return string(plain), nil
+  }
+
+  四、Admin 自检清单
+
+  写入端实现后,跑这个测试 verify 跟 gateway 兼容:
+
+  # 1. 用同样的 secret 加密一个已知 plaintext
+  WRITER_OUT=$(python encrypt_helper.py "shared-secret-prod-xxx" "sk-test-abc123")
+  echo "$WRITER_OUT"
+  # 期望输出: enc:local:nB3xK4mP5y...
+
+  # 2. 用 gateway 端的 LocalKMSDecryptor 解开来对比
+  cat <<EOF | go run -
+  package main
+  import (
+      "context"
+      "fmt"
+      "github.com/tokenplatform/gateway/internal/infra"
+  )
+  func main() {
+      d, _ := infra.NewLocalKMSDecryptor("shared-secret-prod-xxx")
+      plain, err := infra.DecryptKeyValue(context.Background(), d, "$WRITER_OUT")
+      if err != nil {
+          fmt.Println("FAIL:", err)
+          return
+      }
+      fmt.Println("OK:", plain)
+  }
+  EOF
+  # 期望:OK: sk-test-abc123
+
+  五、对齐 checklist(给 admin 签)
+
+  ┌─────────────────────┬─────────────────────────────────────┬──────────────────┬───────┐
+  │         项          │               写入端                │     Gateway      │ 一致? │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ 模式                │ AWS KMS / HMAC                      │ 同               │ ☐     │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ Salt 字符串         │ gw-vendor-key-v1                    │ gw-vendor-key-v1 │ ☐     │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ Info 字符串         │ aes-256-gcm                         │ aes-256-gcm      │ ☐     │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ KDF                 │ HKDF-SHA256                         │ HKDF-SHA256      │ ☐     │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ 派生 key 长度       │ 32 字节 (AES-256)                   │ 32 字节          │ ☐     │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ 对称算法            │ AES-256-GCM                         │ AES-256-GCM      │ ☐     │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ Nonce 长度          │ 12 字节                             │ 12 字节          │ ☐     │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ Tag 长度            │ 16 字节(GCM 默认)                   │ 16 字节          │ ☐     │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ Wire 格式           │ nonce ‖ ct ‖ tag 然后 base64        │ 同               │ ☐     │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ 外层前缀            │ enc:                                │ enc:             │ ☐     │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ 内层前缀(HMAC 模式) │ local:                              │ local:           │ ☐     │
+  ├─────────────────────┼─────────────────────────────────────┼──────────────────┼───────┤
+  │ Shared secret       │ 跟 gateway KMS_HMAC_SECRET 完全相同 │ 同               │ ☐     │
+  └─────────────────────┴─────────────────────────────────────┴──────────────────┴───────┘
+
+  六、常见坑
+
+  1. AWS KMS 模式不能有 local: 子前缀 — gateway 看到 enc:local:... 一定走 LocalKMSDecryptor,跟 KMS 完全分流。
+  2. base64 必须是 standard encoding(+ / = ),不要 URL-safe 变体。
+  3. AES-GCM 在 Go / Python / 多数语言里 tag 是接在 ct 末尾的,不要单独拼。
+  4. HKDF salt + info 是字符串字面值,不是用户配置 —— 这两个常量写错就算 secret 对了也解不出来,改这两个等同 schema 版本升级,要协调双端同时改。
+  5. shared secret 至少 32 字节 —— 短了 HKDF 仍工作但熵不足,正式环境建议 64 字节以上。

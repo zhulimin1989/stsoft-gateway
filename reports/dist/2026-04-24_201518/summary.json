@@ -1,0 +1,14 @@
+{
+  "results": [
+    {
+      "name": "idempotency_failure_allows_retry_across_instances",
+      "passed": true,
+      "duration": "886.11054ms"
+    },
+    {
+      "name": "fallback_model_across_instances",
+      "passed": true,
+      "duration": "1.854889699s"
+    }
+  ]
+}

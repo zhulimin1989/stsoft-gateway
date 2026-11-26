@@ -1,0 +1,35 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "inbound_protocol": "anthropic",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "anthropic_to_openai_chat_output_config_json_schema_allowed",
+  "request": {
+    "client_body": {
+      "model": "claude-3-5-sonnet",
+      "max_tokens": 32,
+      "output_config": {
+        "format": {
+          "type": "json_schema",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "string"
+              }
+            },
+            "required": ["answer"]
+          }
+        }
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "return json"
+        }
+      ]
+    },
+    "expected_present_fields": ["response_format"]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "provider": "moonshot",
+  "model": "kimi-k2.6",
+  "inbound_protocol": "openai",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "field_disposition_evidence",
+  "request": {
+    "client_body": {
+      "model": "kimi-k2.6",
+      "messages": [
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ],
+      "temperature": 0.7
+    },
+    "request_param_policy": {
+      "temperature": {
+        "category": "sampling",
+        "upstream_behavior": "fixed",
+        "fixed_value": "1",
+        "on_equal": "omit",
+        "on_mismatch": "normalize_with_warning"
+      }
+    },
+    "expected_evidence": [
+      {
+        "direction": "request",
+        "field_path": "$.temperature",
+        "action": "normalized",
+        "reason": "request_param_policy",
+        "source_stage": "client_request",
+        "target_stage": "upstream_request",
+        "protocol_from": "openai",
+        "protocol_to": "openai",
+        "provider_id": "moonshot",
+        "param": "temperature",
+        "policy_source": "request_param_policy.temperature",
+        "policy_ref": "request_param_policy.temperature",
+        "client_value": "0.7",
+        "upstream_value": "1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+﻿区域,厂商中文名,厂商英文名,模型系列,具体模型,API模型ID(参考),模态,输入价格USD/1M,输出价格USD/1M,缓存读价格USD/1M,上下文窗口,官网,API控制台,备注
+国外,OpenAI,OpenAI,GPT-5,GPT-5.2 Pro,gpt-5.2-pro,文本+多模态+推理,21,168,2.1,~400K,https://openai.com,https://platform.openai.com,旗舰推理模型;价格高;Batch API 5折
+国外,OpenAI,OpenAI,GPT-5,GPT-5.2,gpt-5.2,文本+多模态+推理,1.75,14,0.175,~400K,https://openai.com,https://platform.openai.com,主流旗舰
+国外,OpenAI,OpenAI,GPT-5,GPT-5 mini,gpt-5-mini,文本+多模态,0.25,2,0.025,~400K,https://openai.com,https://platform.openai.com,平价档
+国外,OpenAI,OpenAI,GPT-5,GPT-5 nano,gpt-5-nano,文本,0.05,0.4,0.005,~128K,https://openai.com,https://platform.openai.com,超平价
+国外,OpenAI,OpenAI,GPT-4.1,GPT-4.1,gpt-4.1,文本+多模态,5,15,0.5,1M,https://openai.com,https://platform.openai.com,2026年1月发布
+国外,OpenAI,OpenAI,GPT-4.1,GPT-4.1 Mini,gpt-4.1-mini,文本+多模态,0.4,1.6,0.04,1M,https://openai.com,https://platform.openai.com,
+国外,OpenAI,OpenAI,GPT-4.1,GPT-4.1 Nano,gpt-4.1-nano,文本,0.1,0.4,0.01,128K,https://openai.com,https://platform.openai.com,2026年2月发布;最便宜的GPT-4级
+国外,OpenAI,OpenAI,GPT-4o,GPT-4o,gpt-4o,文本+多模态+音频,2.5,10,0.25,128K,https://openai.com,https://platform.openai.com,Legacy价位;给老用户保留
+国外,OpenAI,OpenAI,o系列(推理),o3,o3,推理,15,60,1.5,200K,https://openai.com,https://platform.openai.com,深度推理SKU
+国外,OpenAI,OpenAI,o系列(推理),o4 Mini,o4-mini,推理,0.55,2.2,0.055,200K,https://openai.com,https://platform.openai.com,平价推理
+国外,Anthropic,Anthropic,Claude 4.6,Claude Opus 4.6,claude-opus-4-6,文本+视觉+推理,5,25,0.5,1M,https://anthropic.com,https://console.anthropic.com,旗舰;价格大降(原Opus 4.1是$15/$75)
+国外,Anthropic,Anthropic,Claude 4.6,Claude Sonnet 4.6,claude-sonnet-4-6,文本+视觉,3,15,0.3,1M,https://anthropic.com,https://console.anthropic.com,主流;1M context已GA
+国外,Anthropic,Anthropic,Claude 4.5,Claude Haiku 4.5,claude-haiku-4-5,文本+视觉,1,5,0.1,200K,https://anthropic.com,https://console.anthropic.com,小模型档
+国外,Anthropic,Anthropic,Claude 4.7,Claude Opus 4.7,claude-opus-4-7,文本+视觉+推理,价格TBD,价格TBD,,1M,https://anthropic.com,https://console.anthropic.com,最新版本(本会话所用)
+国外,Google,Google DeepMind,Gemini 3.x,Gemini 3.1 Pro,gemini-3.1-pro,文本+多模态+推理,2,12,0.2,1M+,https://ai.google.dev,https://ai.google.dev/aistudio,3代旗舰
+国外,Google,Google DeepMind,Gemini 3.x,Gemini 3 Flash,gemini-3-flash,文本+多模态,0.5,3,0.05,1M,https://ai.google.dev,https://ai.google.dev/aistudio,
+国外,Google,Google DeepMind,Gemini 2.5,Gemini 2.5 Flash,gemini-2.5-flash,文本+多模态+推理,0.075,0.3,0.0075,1M,https://ai.google.dev,https://ai.google.dev/aistudio,公认最便宜的1M context模型
+国外,xAI,xAI,Grok 4,Grok 4.3 Beta,grok-4.3,文本+多模态+推理,价格TBD,价格TBD,,2M,https://x.ai,https://x.ai/api,2026年4月发布;支持16-agent协作
+国外,xAI,xAI,Grok 4,Grok 4.20,grok-4.20,文本+多模态,价格TBD,价格TBD,,2M,https://x.ai,https://x.ai/api,Non-Reasoning版本上下文最大2M
+国外,xAI,xAI,Grok 5(预),Grok 5,grok-5,TBD,TBD,TBD,,TBD,https://x.ai,https://x.ai/api,Q2 2026预期发布;传6T参数
+国外,Meta,Meta,Llama 4,Llama 4 Scout,llama-4-scout,开源,自部署,自部署,,256K,https://llama.com,https://ai.meta.com/llama,2026年4月开源;通过云厂商提供API
+国外,Meta,Meta,Llama 4,Llama 4 Maverick,llama-4-maverick,开源,自部署,自部署,,1M,https://llama.com,https://ai.meta.com/llama,2026年4月开源
+国外,Mistral,Mistral AI,Mistral,Mistral Small 4,mistral-small-4,文本+多模态,0.2,0.6,,128K,https://mistral.ai,https://console.mistral.ai,2026年3月发布
+国外,Mistral,Mistral AI,Mistral,Mistral Large,mistral-large,文本,2,6,,128K,https://mistral.ai,https://console.mistral.ai,
+国外,Mistral,Mistral AI,Codestral,Codestral,codestral,代码,0.2,0.6,,256K,https://mistral.ai,https://console.mistral.ai,代码专用
+国外,Mistral,Mistral AI,Mixtral,Mixtral 8x22B,mixtral-8x22b,开源MoE,自部署,自部署,,64K,https://mistral.ai,https://console.mistral.ai,Apache 2.0
+国外,Cohere,Cohere,Command,Command R+,command-r-plus,文本+RAG,2.5,10,,128K,https://cohere.com,https://dashboard.cohere.com,RAG/搜索场景强
+国外,Cohere,Cohere,Command,Command R,command-r,文本+RAG,0.15,0.6,,128K,https://cohere.com,https://dashboard.cohere.com,
+国外,Cohere,Cohere,Embed,Embed 4,embed-4,嵌入,0.1,—,,—,https://cohere.com,https://dashboard.cohere.com,Embedding模型
+国外,Cohere,Cohere,Rerank,Rerank 3.5,rerank-3.5,重排,—,—,,—,https://cohere.com,https://dashboard.cohere.com,RAG重排
+国内,阿里巴巴,Alibaba (Qwen),通义千问,Qwen3.5,qwen3.5,文本+多模态+推理,价格TBD(¥),价格TBD(¥),,256K,https://qwen.ai,https://dashscope.aliyun.com,2026年除夕开源
+国内,阿里巴巴,Alibaba (Qwen),通义千问,Qwen3-Max-Thinking,qwen3-max-thinking,推理,¥0.04/1k,¥0.12/1k,,256K,https://qwen.ai,https://dashscope.aliyun.com,2026年1月发布;对标GPT-5.2-Thinking
+国内,阿里巴巴,Alibaba (Qwen),通义千问,Qwen-Max,qwen-max,文本,¥0.04/1k,¥0.12/1k,,128K,https://qwen.ai,https://dashscope.aliyun.com,
+国内,阿里巴巴,Alibaba (Qwen),通义千问,Qwen-Plus,qwen-plus,文本,¥0.004/1k,¥0.012/1k,,128K,https://qwen.ai,https://dashscope.aliyun.com,
+国内,阿里巴巴,Alibaba (Qwen),通义千问,Qwen-Turbo,qwen-turbo,文本,¥0.0003/1k,¥0.0006/1k,,1M,https://qwen.ai,https://dashscope.aliyun.com,超平价
+国内,阿里巴巴,Alibaba (Qwen),通义万相,Wan 视频生成,wanx-v1,视频生成,—,—,,—,https://qwen.ai,https://dashscope.aliyun.com,t2v/i2v/r2v/videoedit;1080P
+国内,百度,Baidu,文心一言,ERNIE 4.0,ernie-4.0-8k,文本,¥0.12/1k,¥0.12/1k,,8K,https://yiyan.baidu.com,https://cloud.baidu.com/product/wenxinworkshop,
+国内,百度,Baidu,文心一言,ERNIE 4.0 Turbo,ernie-4.0-turbo-8k,文本,¥0.03/1k,¥0.06/1k,,8K,https://yiyan.baidu.com,https://cloud.baidu.com/product/wenxinworkshop,
+国内,腾讯,Tencent,混元,Hunyuan-Large,hunyuan-large,文本,¥0.012/1k,¥0.04/1k,,32K,https://yuanbao.tencent.com,https://cloud.tencent.com/product/hunyuan,
+国内,腾讯,Tencent,混元,Hunyuan MoE 295B,hunyuan-moe-295b,文本+推理,价格TBD,价格TBD,,256K,https://yuanbao.tencent.com,https://cloud.tencent.com/product/hunyuan,2026年4月发布;快慢融合MoE;192路专家
+国内,字节跳动,ByteDance,豆包/Seed,Doubao-Seed-2.0 Pro,doubao-seed-2-0-pro,推理+多模态,¥0.0008/1k,¥0.002/1k,,256K,https://www.doubao.com,https://www.volcengine.com/product/doubao,2026年2月发布;视觉推理强
+国内,字节跳动,ByteDance,豆包/Seed,Doubao Pro 4k,doubao-pro-4k,文本,¥0.0008/1k,¥0.002/1k,,4K,https://www.doubao.com,https://www.volcengine.com/product/doubao,
+国内,字节跳动,ByteDance,豆包/Seed,Doubao Pro 32k,doubao-pro-32k,文本,¥0.0008/1k,¥0.002/1k,,32K,https://www.doubao.com,https://www.volcengine.com/product/doubao,
+国内,字节跳动,ByteDance,豆包/Seed,Seedance 2.0,seedance-2.0,视频生成,—,—,,—,https://www.doubao.com,https://www.volcengine.com/product/doubao,
+国内,字节跳动,ByteDance,豆包/Seed,Seedream 5.0 Lite,seedream-5.0-lite,图像生成,—,—,,—,https://www.doubao.com,https://www.volcengine.com/product/doubao,
+国内,DeepSeek,DeepSeek,DeepSeek V,DeepSeek-V4 Pro,deepseek-v4-pro,文本+Agent+Coding,价格TBD,价格TBD,,1M,https://www.deepseek.com,https://platform.deepseek.com,2026年4月24日开源;对标Sonnet 4.5
+国内,DeepSeek,DeepSeek,DeepSeek V,DeepSeek-V4 Flash,deepseek-v4-flash,文本,价格TBD,价格TBD,,1M,https://www.deepseek.com,https://platform.deepseek.com,2026年4月24日开源
+国内,DeepSeek,DeepSeek,DeepSeek V,DeepSeek-V3.2,deepseek-v3,文本,0.14,0.28,,128K,https://www.deepseek.com,https://platform.deepseek.com,2026年2月仍稳定$0.14/$0.28
+国内,DeepSeek,DeepSeek,DeepSeek R,DeepSeek-R1,deepseek-r1,推理,0.55,2.19,,128K,https://www.deepseek.com,https://platform.deepseek.com,推理模型
+国内,智谱AI,Zhipu AI,GLM,GLM-5,glm-5,文本+Agent+Coding,价格TBD,价格TBD,,256K,https://www.zhipuai.cn,https://open.bigmodel.cn,2026年2月发布;Coding逼近Opus 4.5
+国内,智谱AI,Zhipu AI,GLM,GLM-4.5,glm-4.5,文本,¥0.05/1k,¥0.05/1k,,128K,https://www.zhipuai.cn,https://open.bigmodel.cn,
+国内,智谱AI,Zhipu AI,GLM,GLM-4-Air,glm-4-air,文本,¥0.001/1k,¥0.001/1k,,128K,https://www.zhipuai.cn,https://open.bigmodel.cn,平价档
+国内,月之暗面,Moonshot AI,Kimi,Kimi K2.5,kimi-k2.5,文本+Agent,价格TBD,价格TBD,,2M,https://www.kimi.com,https://platform.moonshot.cn,长上下文领跑
+国内,月之暗面,Moonshot AI,Kimi,Moonshot v1 128k,moonshot-v1-128k,文本,¥0.06/1k,¥0.06/1k,,128K,https://www.kimi.com,https://platform.moonshot.cn,
+国内,月之暗面,Moonshot AI,Kimi,Moonshot v1 32k,moonshot-v1-32k,文本,¥0.024/1k,¥0.024/1k,,32K,https://www.kimi.com,https://platform.moonshot.cn,
+国内,MiniMax,MiniMax,abab/M,M2.5,abab-m2.5,文本+Agent+Coding+长文,价格TBD,价格TBD,,1M,https://www.minimax.io,https://api.minimaxi.com,2026年2月13日发布;OpenRouter榜首
+国内,MiniMax,MiniMax,abab/M,abab6.5,abab6.5-chat,文本,¥0.03/1k,¥0.03/1k,,32K,https://www.minimax.io,https://api.minimaxi.com,
+国内,01.AI,01.AI (Yi),Yi,Yi-Large,yi-large,文本,¥0.02/1k,¥0.02/1k,,32K,https://01.ai,https://platform.01.ai,
+国内,01.AI,01.AI (Yi),Yi,Yi-Lightning,yi-lightning,文本,¥0.00099/1k,¥0.00099/1k,,16K,https://01.ai,https://platform.01.ai,
+国内,科大讯飞,iFLYTEK,星火,Spark 4.0 Ultra,spark-4.0-ultra,文本+多模态,¥0.18/1k,¥0.18/1k,,128K,https://xinghuo.xfyun.cn,https://www.xfyun.cn/services/cpllm,
+国内,科大讯飞,iFLYTEK,星火,Spark Lite,spark-lite,文本,免费,免费,,4K,https://xinghuo.xfyun.cn,https://www.xfyun.cn/services/cpllm,
+国内,阶跃星辰,Stepfun,Step,Step-2,step-2,文本+多模态,¥0.038/1k,¥0.12/1k,,32K,https://www.stepfun.com,https://platform.stepfun.com,
+国内,阶跃星辰,Stepfun,Step,Step-1V,step-1v-32k,视觉,¥0.005/1k,¥0.02/1k,,32K,https://www.stepfun.com,https://platform.stepfun.com,
+国内,商汤,SenseTime,日日新,SenseChat 5.0,SenseChat-5,文本+多模态,¥0.04/1k,¥0.10/1k,,128K,https://www.sensetime.com,https://platform.sensenova.cn,
+国内,百川智能,Baichuan,百川,Baichuan4,Baichuan4,文本,¥0.10/1k,¥0.10/1k,,32K,https://www.baichuan-ai.com,https://platform.baichuan-ai.com,
+国内,小米,Xiaomi,MiMo,MiMo-7B,mimo-7b,开源,自部署,自部署,,—,https://github.com/XiaomiMiMo,—,2026年初进入主流第一梯队

@@ -1,0 +1,22 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - depguard
+    - errcheck
+    - govet
+    - staticcheck
+    - unused
+    - ineffassign
+  settings:
+    depguard:
+      rules:
+        bridge-no-standard-request-ir:
+          files:
+            - internal/bridge/**/*.go
+          deny:
+            - pkg: "github.com/tokenplatform/gateway/internal/model"
+              desc: "internal/bridge must stay wire-to-wire; do not import model.StandardRequest/StandardMessage/StandardTool/ContentPart"
+    errcheck:
+      check-type-assertions: true

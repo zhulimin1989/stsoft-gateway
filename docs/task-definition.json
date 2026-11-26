@@ -1,0 +1,50 @@
+{
+  "family": "tokenplatform-gateway",
+  "requiresCompatibilities": ["EC2"],
+  "networkMode": "host",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT:role/ecsTaskExecutionRole",
+  "taskRoleArn":      "arn:aws:iam::ACCOUNT:role/ecsGatewayTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "gateway",
+      "image": "ACCOUNT.dkr.ecr.REGION.amazonaws.com/tokenplatform/gateway:latest",
+      "essential": true,
+      "portMappings": [
+        { "containerPort": 8080, "hostPort": 8080, "protocol": "tcp" },
+        { "containerPort": 8081, "hostPort": 8081, "protocol": "tcp" }
+      ],
+      "environment": [
+        { "name": "REDIS_ADDR",     "value": "YOUR_ELASTICACHE_ENDPOINT:6379" },
+        { "name": "REDIS_PASSWORD", "value": "" },
+        { "name": "GATEWAY_ENV",    "value": "production" },
+        { "name": "LOG_FORMAT",     "value": "json" },
+        { "name": "LOG_LEVEL",      "value": "info" }
+      ],
+      "secrets": [
+        {
+          "name": "GATEWAY_HMAC_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT:secret:gateway/hmac-secret-XXXXXX"
+        }
+      ],
+      "healthCheck": {
+        "command":     ["CMD-SHELL", "wget -qO- http://localhost:8080/live || exit 1"],
+        "interval":    15,
+        "timeout":     5,
+        "retries":     3,
+        "startPeriod": 20
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group":         "/ecs/tokenplatform-gateway",
+          "awslogs-region":        "REGION",
+          "awslogs-stream-prefix": "gateway"
+        }
+      },
+      "stopTimeout": 120,
+      "ulimits": [
+        { "name": "nofile", "softLimit": 65536, "hardLimit": 65536 }
+      ]
+    }
+  ]
+}

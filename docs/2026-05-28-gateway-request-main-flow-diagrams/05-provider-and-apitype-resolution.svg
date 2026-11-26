@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1180" font-family="Microsoft YaHei,PingFang SC,Hiragino Sans GB,sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5347B5"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2F8F58"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#E74C3C"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="1180" fill="#FAFAFA"/>
+
+  <text x="700" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">问题 2+3 · 怎么选 provider · 怎么选 api_type</text>
+  <text x="700" y="65" text-anchor="middle" font-size="14" fill="#666">ModelRoute[] → route 过滤 → key 过滤 → AttemptPlan(含 ResolvedApiType)</text>
+
+  <!-- Input -->
+  <rect x="430" y="90" width="540" height="55" rx="8" fill="#E8F8EE" stroke="#50C878" stroke-width="1.5"/>
+  <text x="700" y="115" text-anchor="middle" font-size="14" font-weight="bold" fill="#2F8F58">输入 · 问题 1 的输出</text>
+  <text x="700" y="135" text-anchor="middle" font-size="12" font-family="monospace" fill="#444">routes []ModelRoute (按 logical model 查到的候选)</text>
+
+  <line x1="700" y1="148" x2="700" y2="170" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Part A: route filter chain -->
+  <text x="40" y="195" font-size="18" font-weight="bold" fill="#5347B5">A · ModelRoute 过滤链(选 provider)</text>
+  <line x1="40" y1="205" x2="1360" y2="205" stroke="#7B68EE" stroke-dasharray="6,3"/>
+
+  <g font-size="13">
+    <!-- Stage A1 -->
+    <rect x="40" y="220" width="240" height="120" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="55" y="242" font-weight="bold" fill="#5347B5">A1. providerHint 过滤</text>
+    <text x="55" y="263" fill="#444">如果 providerHint != ""</text>
+    <text x="55" y="280" fill="#444">只保留该 provider 的 route</text>
+    <text x="55" y="300" font-size="11" font-family="monospace" fill="#888">filterRoutesByProvider</text>
+    <text x="55" y="320" font-size="11" fill="#888" font-style="italic">罕用; 仅 X-Provider header</text>
+
+    <line x1="280" y1="280" x2="305" y2="280" stroke="#5347B5" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="310" y="220" width="240" height="120" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="325" y="242" font-weight="bold" fill="#5347B5">A2. preferred provider 排序</text>
+    <text x="325" y="263" fill="#444">RoutePolicy.PreferredProviders</text>
+    <text x="325" y="280" fill="#444">把指定 provider 排前</text>
+    <text x="325" y="300" font-size="11" font-family="monospace" fill="#888">orderRoutesByProvider</text>
+    <text x="325" y="320" font-size="11" fill="#888" font-style="italic">不删除, 只改顺序</text>
+
+    <line x1="550" y1="280" x2="575" y2="280" stroke="#5347B5" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="580" y="220" width="240" height="120" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="595" y="242" font-weight="bold" fill="#5347B5">A3. Filter 链</text>
+    <text x="595" y="263" fill="#444">RequestPolicyFilter (capability/tag)</text>
+    <text x="595" y="280" fill="#444">TagFilter (per-request)</text>
+    <text x="595" y="297" fill="#444">ScopedHealthFilter (pm/pe CB)</text>
+    <text x="595" y="318" font-size="11" fill="#888" font-style="italic">任一返空 → PlannerError</text>
+
+    <line x1="820" y1="280" x2="845" y2="280" stroke="#5347B5" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="850" y="220" width="240" height="120" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="865" y="242" font-weight="bold" fill="#5347B5">A4. ModelSelector.Select</text>
+    <text x="865" y="263" fill="#444">按策略名解析 selector:</text>
+    <text x="865" y="280" fill="#444">priority / weight / latency / ...</text>
+    <text x="865" y="300" font-size="11" font-family="monospace" fill="#888">RouteStrategyRegistry</text>
+    <text x="865" y="320" font-size="11" fill="#888" font-style="italic">选一个 route 进入 key 选择</text>
+
+    <line x1="1090" y1="280" x2="1115" y2="280" stroke="#5347B5" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="1120" y="220" width="240" height="120" rx="8" fill="#E8F8EE" stroke="#50C878" stroke-width="1.5"/>
+    <text x="1135" y="242" font-weight="bold" fill="#2F8F58">A5. selected route</text>
+    <text x="1135" y="266" font-size="11" font-family="monospace" fill="#444">ProviderID = "zhipu-prod"</text>
+    <text x="1135" y="283" font-size="11" font-family="monospace" fill="#444">UpstreamName = "glm-4.7"</text>
+    <text x="1135" y="300" font-size="11" font-family="monospace" fill="#444">BaseURL = "https://open..."</text>
+    <text x="1135" y="320" font-size="11" fill="#888" font-style="italic">→ 进入 key 选择</text>
+  </g>
+
+  <line x1="700" y1="360" x2="700" y2="385" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Part B: key filter chain -->
+  <text x="40" y="410" font-size="18" font-weight="bold" fill="#5347B5">B · PoolKey 过滤链(选上游 API key)</text>
+  <line x1="40" y1="420" x2="1360" y2="420" stroke="#7B68EE" stroke-dasharray="6,3"/>
+
+  <rect x="40" y="435" width="1320" height="55" rx="6" fill="#F3F0FB" stroke="#7B68EE"/>
+  <text x="60" y="458" font-size="13" font-family="monospace" fill="#5347B5">keys, poolStrategy := keyPool.GetKeysWithStrategy(route.ProviderID, logicalModel)</text>
+  <text x="60" y="478" font-size="12" fill="#666">先按 "provider:model" 复合 key 精确匹配; 找不到回落到 provider 维度</text>
+
+  <line x1="700" y1="495" x2="700" y2="515" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <g font-size="12">
+    <rect x="40" y="525" width="252" height="100" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="55" y="546" font-weight="bold" fill="#5347B5">B1. IsEnabled()</text>
+    <text x="55" y="565" fill="#444">admin status == enabled</text>
+    <text x="55" y="582" fill="#444">跳过 disabled / decrypt_failed</text>
+    <text x="55" y="600" font-size="11" font-family="monospace" fill="#888">PoolKey.Status</text>
+    <text x="55" y="617" font-size="11" fill="#888" font-style="italic">admin intent 主导</text>
+
+    <line x1="292" y1="575" x2="307" y2="575" stroke="#5347B5" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="310" y="525" width="252" height="100" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="325" y="546" font-weight="bold" fill="#5347B5">B2. IsModelAllowed</text>
+    <text x="325" y="565" fill="#444">key.EnforceModelWhitelist</text>
+    <text x="325" y="582" fill="#444">→ AllowedModels list check</text>
+    <text x="325" y="600" font-size="11" font-family="monospace" fill="#888">每 key 模型白名单</text>
+    <text x="325" y="617" font-size="11" fill="#888" font-style="italic">未启用时直通</text>
+
+    <line x1="562" y1="575" x2="577" y2="575" stroke="#5347B5" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="580" y="525" width="252" height="100" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="595" y="546" font-weight="bold" fill="#5347B5">B3. cooling 检查</text>
+    <text x="595" y="565" fill="#444">429 后冷却中跳过</text>
+    <text x="595" y="582" font-size="11" font-family="monospace" fill="#888">coolingChecker.IsKeyCooling</text>
+    <text x="595" y="602" font-size="11" font-family="monospace" fill="#888">KeyPoolState (Redis 集群同步)</text>
+    <text x="595" y="617" font-size="11" fill="#888" font-style="italic">TTL 自动恢复</text>
+
+    <line x1="832" y1="575" x2="847" y2="575" stroke="#5347B5" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="850" y="525" width="252" height="100" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="865" y="546" font-weight="bold" fill="#5347B5">B4. CB 检查</text>
+    <text x="865" y="565" fill="#444">key-route / provider-model /</text>
+    <text x="865" y="582" fill="#444">provider-endpoint CB open?</text>
+    <text x="865" y="600" font-size="11" font-family="monospace" fill="#888">scopedHealthChecker</text>
+    <text x="865" y="617" font-size="11" fill="#888" font-style="italic">half-open 仅允许 probe</text>
+
+    <line x1="1102" y1="575" x2="1117" y2="575" stroke="#5347B5" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="1120" y="525" width="240" height="100" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="1135" y="546" font-weight="bold" fill="#5347B5">B5. auth_degraded</text>
+    <text x="1135" y="565" fill="#444">连续 401/403 被运行时标记</text>
+    <text x="1135" y="582" font-size="11" font-family="monospace" fill="#888">authHealthChecker.IsDegraded</text>
+    <text x="1135" y="602" font-size="11" font-family="monospace" fill="#888">PR-22BA</text>
+    <text x="1135" y="617" font-size="11" fill="#888" font-style="italic">key 重发 ciphertext 即解除</text>
+  </g>
+
+  <line x1="700" y1="645" x2="700" y2="670" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="430" y="680" width="540" height="55" rx="8" fill="#E8F8EE" stroke="#50C878" stroke-width="1.5"/>
+  <text x="700" y="705" text-anchor="middle" font-size="14" font-weight="bold" fill="#2F8F58">remaining []PoolKey · KeySelector.Select 出 1 个</text>
+  <text x="700" y="724" text-anchor="middle" font-size="12" fill="#444">策略由 KeyPool.byProviderStrategy[provider] 决定; 缺省回 planner 默认</text>
+
+  <line x1="700" y1="740" x2="700" y2="760" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Part C: api_type resolution -->
+  <text x="40" y="790" font-size="18" font-weight="bold" fill="#E74C3C">C · 协议(api_type)选择 · resolveBinding</text>
+  <line x1="40" y1="800" x2="1360" y2="800" stroke="#E74C3C" stroke-dasharray="6,3"/>
+
+  <text x="40" y="828" font-size="13" fill="#444" font-style="italic">两个输入:① decoder 写的 rc.EndpointApiType (此 endpoint 期望的 api_type) ② ProviderInfo.ApiTypes[] (provider 支持的集合)</text>
+
+  <rect x="40" y="845" width="430" height="155" rx="8" fill="#FCE4E2" stroke="#E74C3C" stroke-width="1.5"/>
+  <text x="55" y="868" font-size="14" font-weight="bold" fill="#B83626">C1. rc.EndpointApiType (来自 decoder)</text>
+  <text x="55" y="888" font-size="11" font-family="monospace" fill="#888">internal/ingress/decoder_registry.go &gt; InboundDecoder.EndpointApiType()</text>
+  <g font-size="11" font-family="monospace">
+    <text x="55" y="912" fill="#444">/v1/chat/completions          → "openai"</text>
+    <text x="55" y="930" fill="#444">/v1/responses                 → "openai_responses"</text>
+    <text x="55" y="948" fill="#444">/v1/messages                  → "anthropic"</text>
+    <text x="55" y="966" fill="#444">/v1beta/models/...            → "gemini"</text>
+    <text x="55" y="984" fill="#444">/api/paas/v4/chat/completions → "glm"</text>
+    <text x="55" y="998" fill="#444">/api/coding/paas/v4/...       → "glm_coding"</text>
+  </g>
+
+  <rect x="490" y="845" width="430" height="155" rx="8" fill="#FCE4E2" stroke="#E74C3C" stroke-width="1.5"/>
+  <text x="505" y="868" font-size="14" font-weight="bold" fill="#B83626">C2. provider.ApiTypes[] (来自配置)</text>
+  <text x="505" y="888" font-size="11" font-family="monospace" fill="#888">configsync.ProviderInfo.ApiTypes</text>
+  <g font-size="11" font-family="monospace">
+    <text x="505" y="912" fill="#444">openai-prod  → ["openai"]</text>
+    <text x="505" y="930" fill="#444">anthropic-prod → ["anthropic"]</text>
+    <text x="505" y="948" fill="#444">zhipu-prod  → ["glm", "glm_coding", "anthropic"]</text>
+    <text x="505" y="966" fill="#444">      ↑ 一个上游账户多 inbound 协议</text>
+    <text x="505" y="984" fill="#888">openai-pro2  → ["openai","openai_responses"]</text>
+  </g>
+
+  <rect x="940" y="845" width="420" height="155" rx="8" fill="#FCE4E2" stroke="#E74C3C" stroke-width="2"/>
+  <text x="955" y="868" font-size="14" font-weight="bold" fill="#B83626">C3. resolveBinding 决策</text>
+  <text x="955" y="888" font-size="11" font-family="monospace" fill="#888">planner.go &gt; DefaultPlanner.resolveBinding</text>
+  <g font-size="12" font-family="monospace">
+    <text x="955" y="912" fill="#444">if rc.EndpointApiType ∈ ApiTypes:</text>
+    <text x="975" y="930" fill="#2F8F58">    use rc.EndpointApiType ✓</text>
+    <text x="955" y="950" fill="#444">else:</text>
+    <text x="975" y="968" fill="#E74C3C">    fallback ApiTypes[0]  ⚠ silent</text>
+  </g>
+  <text x="955" y="990" font-size="11" fill="#888" font-style="italic">即 binding-based routing 要消除的脏边</text>
+
+  <line x1="700" y1="1010" x2="700" y2="1035" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="220" y="1045" width="960" height="115" rx="10" fill="#E8F8EE" stroke="#50C878" stroke-width="2"/>
+  <text x="700" y="1070" text-anchor="middle" font-size="15" font-weight="bold" fill="#2F8F58">输出 · AttemptPlan (注:plans 是 list, 每 route×key 组合一条)</text>
+  <g font-size="12" font-family="monospace">
+    <text x="240" y="1093" fill="#444">ProviderID: "zhipu-prod"     KeyID/Alias: ...     APIKey: &lt;plaintext&gt;     LogicalModel: "glm-4.7"</text>
+    <text x="240" y="1112" fill="#444">UpstreamModel: "glm-4.7"     BaseURL: "https://open.bigmodel.cn"     AuthType: derived</text>
+    <text x="240" y="1131" fill="#B83626">ResolvedApiType: "openai" or "glm" (see C3)     ResolvedBaseURL · ResponsesMode · APIVersion · ...</text>
+    <text x="240" y="1150" fill="#888">→ 交给问题 4 (协议适配)</text>
+  </g>
+</svg>

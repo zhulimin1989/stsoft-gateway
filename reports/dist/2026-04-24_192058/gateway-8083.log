@@ -1,0 +1,54 @@
+{"time":"2026-04-24T19:21:03.199279161+08:00","level":"INFO","msg":"redis connected","service":"gateway","node_id":"ISS","env":"ci","addr":"127.0.0.1:6379"}
+{"time":"2026-04-24T19:21:03.199945982+08:00","level":"INFO","msg":"KMS not configured, using plaintext keys (set KMS_KEY_ID for production)","service":"gateway","node_id":"ISS","env":"ci"}
+{"time":"2026-04-24T19:21:03.200723176+08:00","level":"INFO","msg":"loaded model_catalog","service":"gateway","node_id":"ISS","env":"ci","count":16}
+{"time":"2026-04-24T19:21:03.201055087+08:00","level":"INFO","msg":"loaded routes","service":"gateway","node_id":"ISS","env":"ci","count":16}
+{"time":"2026-04-24T19:21:03.201658701+08:00","level":"INFO","msg":"loaded providers","service":"gateway","node_id":"ISS","env":"ci","count":6}
+{"time":"2026-04-24T19:21:03.202142061+08:00","level":"INFO","msg":"loaded keypool","service":"gateway","node_id":"ISS","env":"ci","count":16}
+{"time":"2026-04-24T19:21:03.202407319+08:00","level":"INFO","msg":"loaded platform config","service":"gateway","node_id":"ISS","env":"ci"}
+{"time":"2026-04-24T19:21:03.202687563+08:00","level":"INFO","msg":"loaded security policy","service":"gateway","node_id":"ISS","env":"ci"}
+{"time":"2026-04-24T19:21:03.202911386+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"openai","from":"https://api.openai.com","to":"http://127.0.0.1:18080/openai"}
+{"time":"2026-04-24T19:21:03.203043069+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"anthropic","from":"https://api.anthropic.com","to":"http://127.0.0.1:18080/anthropic"}
+{"time":"2026-04-24T19:21:03.203182494+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"gemini","from":"https://generativelanguage.googleapis.com","to":"http://127.0.0.1:18080/gemini"}
+{"time":"2026-04-24T19:21:03.20335227+08:00","level":"INFO","msg":"gateway config loaded","service":"gateway","node_id":"ISS","env":"ci","models":16,"key_pools":22}
+{"time":"2026-04-24T19:21:03.203496107+08:00","level":"INFO","msg":"kafka not configured, using log emitter (set KAFKA_BROKERS for production)","service":"gateway","node_id":"ISS","env":"ci"}
+{"time":"2026-04-24T19:21:03.204203673+08:00","level":"INFO","msg":"platform limiter enabled","service":"gateway","node_id":"ISS","env":"ci","rpm":10000,"cc":500}
+{"time":"2026-04-24T19:21:03.204369404+08:00","level":"INFO","msg":"auth chain initialized","service":"gateway","node_id":"ISS","env":"ci","checkers":12}
+{"time":"2026-04-24T19:21:03.204526225+08:00","level":"INFO","msg":"adapter registry initialized","service":"gateway","node_id":"ISS","env":"ci","providers":14}
+{"time":"2026-04-24T19:21:03.205410354+08:00","level":"INFO","msg":"config subscriber started","service":"gateway","node_id":"ISS","env":"ci"}
+{"time":"2026-04-24T19:21:03.205792249+08:00","level":"INFO","msg":"health checker started","service":"gateway","node_id":"ISS","env":"ci","providers":6}
+{"time":"2026-04-24T19:21:03.205988865+08:00","level":"INFO","msg":"subscribed to security update channel","service":"gateway","node_id":"ISS","env":"ci","channel":"gw:security:update"}
+{"time":"2026-04-24T19:21:03.206136857+08:00","level":"INFO","msg":"subscribed to config update channel","service":"gateway","node_id":"ISS","env":"ci","channel":"gw:config:update"}
+gateway listening on :8083
+{"time":"2026-04-24T19:21:03.207195199+08:00","level":"INFO","msg":"admin server listening","service":"gateway","node_id":"ISS","env":"ci","addr":"127.0.0.1:9083"}
+{"time":"2026-04-24T19:21:04.14862539+08:00","level":"INFO","msg":"request_in","service":"gateway","node_id":"ISS","env":"ci","request_id":"5bbf4680-4b6a-4938-8dc0-c22bb0c5a5ac","method":"GET","path":"/health","remote_addr":"127.0.0.1:56508","content_length":0}
+{"time":"2026-04-24T19:21:04.148953244+08:00","level":"INFO","msg":"request_out","service":"gateway","node_id":"ISS","env":"ci","request_id":"5bbf4680-4b6a-4938-8dc0-c22bb0c5a5ac","status":200,"latency_ms":0}
+{"time":"2026-04-24T19:21:04.198875061+08:00","level":"INFO","msg":"config update received","service":"gateway","node_id":"ISS","env":"ci","type":"key_update","model":"","key_hash":"a29eae335c3102c3d80a8a354726daf06490358670f0f8c3add975637adf3393"}
+{"time":"2026-04-24T19:21:04.35068756+08:00","level":"INFO","msg":"config update received","service":"gateway","node_id":"ISS","env":"ci","type":"key_update","model":"","key_hash":"a29eae335c3102c3d80a8a354726daf06490358670f0f8c3add975637adf3393"}
+{"time":"2026-04-24T19:21:05.541333829+08:00","level":"INFO","msg":"config update received","service":"gateway","node_id":"ISS","env":"ci","type":"key_update","model":"","key_hash":"a29eae335c3102c3d80a8a354726daf06490358670f0f8c3add975637adf3393"}
+{"time":"2026-04-24T19:21:05.700852598+08:00","level":"INFO","msg":"config update received","service":"gateway","node_id":"ISS","env":"ci","type":"key_update","model":"","key_hash":"a29eae335c3102c3d80a8a354726daf06490358670f0f8c3add975637adf3393"}
+{"time":"2026-04-24T19:21:05.853506947+08:00","level":"INFO","msg":"config update received","service":"gateway","node_id":"ISS","env":"ci","type":"model_update","model":"gpt-4o","key_hash":""}
+{"time":"2026-04-24T19:21:05.854167588+08:00","level":"INFO","msg":"model reloaded","service":"gateway","node_id":"ISS","env":"ci","model_id":"gpt-4o"}
+{"time":"2026-04-24T19:21:05.854348539+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"openai","from":"http://127.0.0.1:18080/openai","to":"http://127.0.0.1:18080/openai"}
+{"time":"2026-04-24T19:21:05.854562905+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"anthropic","from":"http://127.0.0.1:18080/anthropic","to":"http://127.0.0.1:18080/anthropic"}
+{"time":"2026-04-24T19:21:05.854763513+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"gemini","from":"http://127.0.0.1:18080/gemini","to":"http://127.0.0.1:18080/gemini"}
+{"time":"2026-04-24T19:21:07.194964489+08:00","level":"INFO","msg":"config update received","service":"gateway","node_id":"ISS","env":"ci","type":"model_update","model":"gpt-4o","key_hash":""}
+{"time":"2026-04-24T19:21:07.19541759+08:00","level":"INFO","msg":"model reloaded","service":"gateway","node_id":"ISS","env":"ci","model_id":"gpt-4o"}
+{"time":"2026-04-24T19:21:07.195562079+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"gemini","from":"http://127.0.0.1:18080/gemini","to":"http://127.0.0.1:18080/gemini"}
+{"time":"2026-04-24T19:21:07.195742121+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"openai","from":"http://127.0.0.1:18080/openai","to":"http://127.0.0.1:18080/openai"}
+{"time":"2026-04-24T19:21:07.195862994+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"anthropic","from":"http://127.0.0.1:18080/anthropic","to":"http://127.0.0.1:18080/anthropic"}
+{"time":"2026-04-24T19:21:07.351012956+08:00","level":"INFO","msg":"config update received","service":"gateway","node_id":"ISS","env":"ci","type":"key_update","model":"","key_hash":"a29eae335c3102c3d80a8a354726daf06490358670f0f8c3add975637adf3393"}
+{"time":"2026-04-24T19:21:33.20670155+08:00","level":"INFO","msg":"loaded model_catalog","service":"gateway","node_id":"ISS","env":"ci","count":16}
+{"time":"2026-04-24T19:21:33.207651078+08:00","level":"INFO","msg":"loaded routes","service":"gateway","node_id":"ISS","env":"ci","count":16}
+{"time":"2026-04-24T19:21:33.208246655+08:00","level":"INFO","msg":"loaded providers","service":"gateway","node_id":"ISS","env":"ci","count":6}
+{"time":"2026-04-24T19:21:33.209237081+08:00","level":"INFO","msg":"loaded keypool","service":"gateway","node_id":"ISS","env":"ci","count":16}
+{"time":"2026-04-24T19:21:33.210242282+08:00","level":"INFO","msg":"loaded platform config","service":"gateway","node_id":"ISS","env":"ci"}
+{"time":"2026-04-24T19:21:33.21061232+08:00","level":"INFO","msg":"loaded security policy","service":"gateway","node_id":"ISS","env":"ci"}
+{"time":"2026-04-24T19:21:33.210853985+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"openai","from":"https://api.openai.com","to":"http://127.0.0.1:18080/openai"}
+{"time":"2026-04-24T19:21:33.211008402+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"anthropic","from":"https://api.anthropic.com","to":"http://127.0.0.1:18080/anthropic"}
+{"time":"2026-04-24T19:21:33.211131314+08:00","level":"WARN","msg":"provider routed to mock","service":"gateway","node_id":"ISS","env":"ci","provider":"gemini","from":"https://generativelanguage.googleapis.com","to":"http://127.0.0.1:18080/gemini"}
+{"time":"2026-04-24T19:21:38.537135808+08:00","level":"INFO","msg":"shutdown signal received","service":"gateway","node_id":"ISS","env":"ci","signal":15}
+{"time":"2026-04-24T19:21:38.537453098+08:00","level":"INFO","msg":"readiness gate closed, waiting for SSE drain","service":"gateway","node_id":"ISS","env":"ci"}
+{"time":"2026-04-24T19:21:38.537676909+08:00","level":"INFO","msg":"SSE drain complete","service":"gateway","node_id":"ISS","env":"ci","remaining_sse":0}
+{"time":"2026-04-24T19:21:38.538080411+08:00","level":"INFO","msg":"config subscriber stopped","service":"gateway","node_id":"ISS","env":"ci"}
+{"time":"2026-04-24T19:21:38.538332602+08:00","level":"INFO","msg":"health checker stopped","service":"gateway","node_id":"ISS","env":"ci"}
+{"time":"2026-04-24T19:21:38.53862615+08:00","level":"INFO","msg":"http server stopped","service":"gateway","node_id":"ISS","env":"ci"}

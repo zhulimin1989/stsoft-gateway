@@ -1,0 +1,51 @@
+{
+  "provider": "validation",
+  "model": "validation-model",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "config_validation_valid",
+  "validation": {
+    "provider": {
+      "id": "validation-provider",
+      "name": "Validation Provider",
+      "base_url": "https://validation.local",
+      "status": "active",
+      "protocol_bindings": [
+        {
+          "name": "validation-openai-chat",
+          "accepts": [
+            {
+              "protocol": "openai",
+              "capabilities": ["chat"],
+              "request_contract": "chat_completions"
+            }
+          ],
+          "outbound_protocol": "openai",
+          "auth_scheme": "bearer",
+          "translator": "passthrough",
+          "capability_profiles": ["openai.chat_completions.full"],
+          "combination_constraints": [
+            {
+              "when": {"stream_options.include_usage": "true"},
+              "requires": {"stream": "true"}
+            }
+          ],
+          "request_param_policy": {
+            "temperature": {
+              "category": "sampling",
+              "upstream_behavior": "fixed",
+              "fixed_value": "1",
+              "on_equal": "omit",
+              "on_mismatch": "omit_with_warning"
+            }
+          },
+          "field_disposition": {
+            "request": {"thinking": "preserve"},
+            "response": {"reasoning_details": "preserve_vendor_extra"}
+          }
+        }
+      ]
+    },
+    "expected_valid": true
+  }
+}

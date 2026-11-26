@@ -1,0 +1,9 @@
+{
+  "results": [
+    {
+      "name": "shared_rpm",
+      "passed": true,
+      "duration": "326.74477ms"
+    }
+  ]
+}

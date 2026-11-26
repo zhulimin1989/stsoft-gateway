@@ -1,0 +1,7 @@
+[PASS] shared_rpm (328.579738ms)
+[PASS] shared_quota (1.112655281s)
+[PASS] shared_tpm (309.600929ms)
+[PASS] model_update_propagates_to_all_instances (162.019124ms)
+[PASS] key_revoke_propagates_to_all_instances (161.032732ms)
+[PASS] idempotency_across_instances (858.261256ms)
+[PASS] cooling_across_instances (933.193108ms)

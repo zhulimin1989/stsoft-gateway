@@ -1,0 +1,40 @@
+{
+  "results": [
+    {
+      "name": "shared_rpm",
+      "passed": true,
+      "duration": "333.618973ms"
+    },
+    {
+      "name": "shared_quota",
+      "passed": true,
+      "duration": "1.118760884s"
+    },
+    {
+      "name": "shared_tpm",
+      "passed": true,
+      "duration": "310.435573ms"
+    },
+    {
+      "name": "model_update_propagates_to_all_instances",
+      "passed": true,
+      "duration": "167.537464ms"
+    },
+    {
+      "name": "key_revoke_propagates_to_all_instances",
+      "passed": true,
+      "duration": "162.454622ms"
+    },
+    {
+      "name": "idempotency_across_instances",
+      "passed": true,
+      "duration": "156.757207ms"
+    },
+    {
+      "name": "cooling_across_instances",
+      "passed": false,
+      "duration": "311.947297ms",
+      "error": "expected cooled second request to avoid upstream, got 2 upstream calls"
+    }
+  ]
+}

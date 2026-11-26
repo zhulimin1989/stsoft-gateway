@@ -1,0 +1,6 @@
+151:C 28 Apr 2026 14:06:18.543 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+151:C 28 Apr 2026 14:06:18.544 # Redis version=7.0.15, bits=64, commit=00000000, modified=0, pid=151, just started
+151:C 28 Apr 2026 14:06:18.544 # Configuration loaded
+151:M 28 Apr 2026 14:06:18.545 * monotonic clock: POSIX clock_gettime
+151:M 28 Apr 2026 14:06:18.546 # Warning: Could not create server TCP listening socket 127.0.0.1:16379: unable to bind socket, errno: 1
+151:M 28 Apr 2026 14:06:18.546 # Failed listening on port 16379 (TCP), aborting.

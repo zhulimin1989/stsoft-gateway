@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 740" font-family="Microsoft YaHei,PingFang SC,Hiragino Sans GB,sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="740" fill="#FAFAFA"/>
+
+  <text x="640" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">企业级 Token 转发网关 — 在做什么</text>
+  <text x="640" y="65" text-anchor="middle" font-size="14" fill="#666">tokenplatform-gateway · 一个网关 / 多协议接入 / 多厂商上游 / 统一鉴权·路由·限流·观测</text>
+
+  <!-- Client layer -->
+  <text x="60" y="108" font-size="16" font-weight="bold" fill="#4A90E2">客户端 (多协议入口)</text>
+  <g font-size="14">
+    <rect x="60"   y="120" width="180" height="56" rx="6" fill="#E8F1FB" stroke="#4A90E2"/>
+    <text x="150"  y="143" text-anchor="middle" font-weight="bold">OpenAI SDK</text>
+    <text x="150"  y="161" text-anchor="middle" font-size="11" fill="#666">/v1/chat/completions</text>
+
+    <rect x="252"  y="120" width="180" height="56" rx="6" fill="#E8F1FB" stroke="#4A90E2"/>
+    <text x="342"  y="143" text-anchor="middle" font-weight="bold">Anthropic SDK</text>
+    <text x="342"  y="161" text-anchor="middle" font-size="11" fill="#666">/v1/messages</text>
+
+    <rect x="444"  y="120" width="180" height="56" rx="6" fill="#E8F1FB" stroke="#4A90E2"/>
+    <text x="534"  y="143" text-anchor="middle" font-weight="bold">Gemini SDK</text>
+    <text x="534"  y="161" text-anchor="middle" font-size="11" fill="#666">/v1beta/models/...</text>
+
+    <rect x="636"  y="120" width="180" height="56" rx="6" fill="#E8F1FB" stroke="#4A90E2"/>
+    <text x="726"  y="143" text-anchor="middle" font-weight="bold">Responses SDK</text>
+    <text x="726"  y="161" text-anchor="middle" font-size="11" fill="#666">/v1/responses</text>
+
+    <rect x="828"  y="120" width="180" height="56" rx="6" fill="#E8F1FB" stroke="#4A90E2"/>
+    <text x="918"  y="143" text-anchor="middle" font-weight="bold">企业自有应用</text>
+    <text x="918"  y="161" text-anchor="middle" font-size="11" fill="#666">embeddings / rerank</text>
+
+    <rect x="1020" y="120" width="180" height="56" rx="6" fill="#E8F1FB" stroke="#4A90E2"/>
+    <text x="1110" y="143" text-anchor="middle" font-weight="bold">脚本 / CLI</text>
+    <text x="1110" y="161" text-anchor="middle" font-size="11" fill="#666">OpenAI-shape 通用</text>
+  </g>
+
+  <!-- arrows down to gateway -->
+  <line x1="150"  y1="180" x2="150"  y2="225" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="342"  y1="180" x2="342"  y2="225" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="534"  y1="180" x2="534"  y2="225" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="726"  y1="180" x2="726"  y2="225" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="918"  y1="180" x2="918"  y2="225" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="1110" y1="180" x2="1110" y2="225" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Gateway box -->
+  <rect x="40" y="232" width="1200" height="270" rx="14" fill="#F3F0FB" stroke="#7B68EE" stroke-width="2"/>
+  <text x="640" y="262" text-anchor="middle" font-size="20" font-weight="bold" fill="#5347B5">Gateway · 八大职责</text>
+
+  <g font-size="13">
+    <rect x="65"   y="285" width="278" height="86" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="78"   y="307" font-weight="bold" fill="#5347B5">① 多协议接入</text>
+    <text x="78"   y="328" fill="#444">OpenAI / Anthropic / Gemini /</text>
+    <text x="78"   y="346" fill="#444">Responses / Embedding / Rerank</text>
+    <text x="78"   y="362" fill="#888" font-size="11">internal/ingress</text>
+
+    <rect x="353"  y="285" width="278" height="86" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="366"  y="307" font-weight="bold" fill="#5347B5">② 鉴权 + 准入</text>
+    <text x="366"  y="328" fill="#444">KeyMeta / Scope / Revoked /</text>
+    <text x="366"  y="346" fill="#444">Quota / 幂等 / 平台限流</text>
+    <text x="366"  y="362" fill="#888" font-size="11">internal/auth</text>
+
+    <rect x="641"  y="285" width="278" height="86" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="654"  y="307" font-weight="bold" fill="#5347B5">③ 模型路由</text>
+    <text x="654"  y="328" fill="#444">logical model → ModelRoute →</text>
+    <text x="654"  y="346" fill="#444">provider → upstream key</text>
+    <text x="654"  y="362" fill="#888" font-size="11">internal/routing</text>
+
+    <rect x="929"  y="285" width="278" height="86" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="942"  y="307" font-weight="bold" fill="#5347B5">④ 跨协议翻译</text>
+    <text x="942"  y="328" fill="#444">入口协议 ↔ Standard ↔</text>
+    <text x="942"  y="346" fill="#444">上游厂商协议</text>
+    <text x="942"  y="362" fill="#888" font-size="11">internal/convert + internal/upstream</text>
+
+    <rect x="65"   y="385" width="278" height="86" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="78"   y="407" font-weight="bold" fill="#5347B5">⑤ 重试 + Fallback</text>
+    <text x="78"   y="428" fill="#444">Gate / Concurrency / CB /</text>
+    <text x="78"   y="446" fill="#444">cooling / auth_degraded</text>
+    <text x="78"   y="462" fill="#888" font-size="11">internal/dispatch + internal/providerctl</text>
+
+    <rect x="353"  y="385" width="278" height="86" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="366"  y="407" font-weight="bold" fill="#5347B5">⑥ 流式响应</text>
+    <text x="366"  y="428" fill="#444">SSE 边读边写 / TTFB / 中断分类</text>
+    <text x="366"  y="446" fill="#444">事件级 token 累积</text>
+    <text x="366"  y="462" fill="#888" font-size="11">internal/upstream/sse_transport</text>
+
+    <rect x="641"  y="385" width="278" height="86" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="654"  y="407" font-weight="bold" fill="#5347B5">⑦ 余额校验</text>
+    <text x="654"  y="428" fill="#444">BalanceGate · HGet 1/0 快速判定</text>
+    <text x="654"  y="446" fill="#444">不算钱不预扣 · 扣减下沉控制面</text>
+    <text x="654"  y="462" fill="#888" font-size="11">internal/auth/balance_gate.go</text>
+
+    <rect x="929"  y="385" width="278" height="86" rx="8" fill="#FFF" stroke="#7B68EE"/>
+    <text x="942"  y="407" font-weight="bold" fill="#5347B5">⑧ 事件观测</text>
+    <text x="942"  y="428" fill="#444">UsageEvent / RequestEvent /</text>
+    <text x="942"  y="446" fill="#444">ErrorEvent / OpsEvent</text>
+    <text x="942"  y="462" fill="#888" font-size="11">internal/observe + internal/outbox</text>
+  </g>
+
+  <!-- arrows down to upstream -->
+  <line x1="150"  y1="512" x2="150"  y2="555" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="342"  y1="512" x2="342"  y2="555" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="534"  y1="512" x2="534"  y2="555" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="726"  y1="512" x2="726"  y2="555" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="918"  y1="512" x2="918"  y2="555" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="1110" y1="512" x2="1110" y2="555" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Upstream layer -->
+  <text x="60" y="546" font-size="16" font-weight="bold" fill="#50C878">上游厂商 (多协议适配)</text>
+  <g font-size="13">
+    <rect x="60"   y="558" width="142" height="80" rx="6" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="131"  y="580" text-anchor="middle" font-weight="bold">OpenAI</text>
+    <text x="131"  y="599" text-anchor="middle" font-size="11" fill="#666">api_type=openai</text>
+    <text x="131"  y="616" text-anchor="middle" font-size="11" fill="#666">/v1/chat/completions</text>
+
+    <rect x="212"  y="558" width="142" height="80" rx="6" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="283"  y="580" text-anchor="middle" font-weight="bold">Anthropic</text>
+    <text x="283"  y="599" text-anchor="middle" font-size="11" fill="#666">api_type=anthropic</text>
+    <text x="283"  y="616" text-anchor="middle" font-size="11" fill="#666">/v1/messages</text>
+
+    <rect x="364"  y="558" width="142" height="80" rx="6" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="435"  y="580" text-anchor="middle" font-weight="bold">Gemini</text>
+    <text x="435"  y="599" text-anchor="middle" font-size="11" fill="#666">api_type=gemini</text>
+    <text x="435"  y="616" text-anchor="middle" font-size="11" fill="#666">:generateContent</text>
+
+    <rect x="516"  y="558" width="142" height="80" rx="6" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="587"  y="580" text-anchor="middle" font-weight="bold">Zhipu GLM</text>
+    <text x="587"  y="599" text-anchor="middle" font-size="11" fill="#666">glm / glm_coding</text>
+    <text x="587"  y="616" text-anchor="middle" font-size="11" fill="#666">/api/paas/v4</text>
+
+    <rect x="668"  y="558" width="142" height="80" rx="6" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="739"  y="580" text-anchor="middle" font-weight="bold">Doubao</text>
+    <text x="739"  y="599" text-anchor="middle" font-size="11" fill="#666">api_type=doubao</text>
+    <text x="739"  y="616" text-anchor="middle" font-size="11" fill="#666">/api/v3</text>
+
+    <rect x="820"  y="558" width="142" height="80" rx="6" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="891"  y="580" text-anchor="middle" font-weight="bold">Azure</text>
+    <text x="891"  y="599" text-anchor="middle" font-size="11" fill="#666">api_type=azure</text>
+    <text x="891"  y="616" text-anchor="middle" font-size="11" fill="#666">deployments + api-version</text>
+
+    <rect x="972"  y="558" width="120" height="80" rx="6" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="1032" y="580" text-anchor="middle" font-weight="bold">Kimi</text>
+    <text x="1032" y="599" text-anchor="middle" font-size="11" fill="#666">openai-compat</text>
+
+    <rect x="1100" y="558" width="140" height="80" rx="6" fill="#E8F8EE" stroke="#50C878"/>
+    <text x="1170" y="580" text-anchor="middle" font-weight="bold">DeepSeek / 其他</text>
+    <text x="1170" y="599" text-anchor="middle" font-size="11" fill="#666">openai-compat</text>
+    <text x="1170" y="616" text-anchor="middle" font-size="11" fill="#666">… 配 api_type 即可接</text>
+  </g>
+
+  <!-- bottom annotations -->
+  <rect x="40" y="660" width="1200" height="60" rx="8" fill="#FFF8E8" stroke="#E4B53A"/>
+  <text x="60" y="682" font-size="13" font-weight="bold" fill="#7A5A0A">关键纪律</text>
+  <text x="60" y="700" font-size="12" fill="#5A4500">· 数据面只透传 LLM 流量,不存请求体明文; 用户 Key 仅 HMAC Hash, 厂商 Key 经 KMS 加密入内存</text>
+  <text x="60" y="715" font-size="12" fill="#5A4500">· 配置真值在 PostgreSQL(控制面); 热路径走 Redis 镜像 + Pub/Sub 增量更新; 网关不直连 PG</text>
+</svg>

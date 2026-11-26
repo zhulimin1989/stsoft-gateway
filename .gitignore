@@ -1,0 +1,130 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/gateway
+/mockllm
+
+# Build output
+/bin/
+/dist/
+
+# Local-run artifacts produced by scripts/local/run-gateway.sh
+/.gateway.pid
+/logs/
+# pid files anywhere (test/.gateway.pid, test/.mockllm.pid etc. — written
+# by test launchers under test/). Same intent as the root-anchored rule
+# above, generalized so test-subdir launchers don't sneak into commits.
+*.pid
+
+# Python smoke-test virtualenvs (scripts/seed_redis.py, smoke runbook etc.
+# expect a local venv; never commit). Covers .venv-smoke and any sibling
+# .venv-* one-off envs.
+.venv*/
+# Python bytecode caches (docs/__pycache__, test/__pycache__).
+__pycache__/
+
+# Connectivity probe / smoke-run JSON results — produced by the external
+# smoke runbook (docs/protocol-mirror/2026-05-21-external-smoke-runbook.md),
+# named with the model under test (connectivity_result_<model>.json).
+# Transient artifacts, never commit.
+connectivity_result_*.json
+# Per-model header / raw-body dumps produced by the same smoke runbook
+# (test/_hdr_<model>.txt, test/_raw_<model>.txt). Transient — never commit.
+test/_hdr_*.txt
+test/_raw_*.txt
+# Ad-hoc smoke runner that hardcodes a prod gateway URL + API key for
+# local connectivity sweeps. Contains secrets; must stay out of git.
+test/_run_conn_test.py
+
+# Test binary / coverage
+*.test
+*.out
+
+# Local Redis dump (may contain keys / session data) and ad-hoc seed scratch.
+dump.rdb
+.tmp-seed/
+
+# Go workspace
+go.work
+go.work.sum
+
+# Claude Code local settings & worktrees
+.claude/settings.local.json
+.claude/settings.json
+.claude/worktrees/
+
+# Local-only env / secret files (passwords, dev creds, ngrok tokens, etc.)
+.env
+.env.local
+.env.prod
+.env.*.local
+scripts/release/push_ecr.local.env
+# scripts/local/*.ps1 contain hardcoded dev credentials (PG password, admin
+# secret, JWT secret) for one-shot local-stack bring-up — never commit.
+# .sh / .bat / README.md don't carry secrets (just a wrapper around
+# config/gateway.local.yaml) so those are allowed.
+scripts/local/*.ps1
+
+# Test outputs / bootstrapped agent worktrees
+/tmp/
+*.tmp.json
+*.bak
+
+# Root-level dev launcher scripts (contain hardcoded local URLs / credentials).
+/start_dev.cmd
+/start_local_dev_console.cmd
+/scripts/run_dev_server.cmd
+
+# AI commit marker (written by Claude at task completion; consumed by
+# claude-stop-hook.sh then deleted). Should never be committed.
+.next-commit-msg
+
+# Multi-agent coordination locks (written by ~/.claude/scripts/safe-start.sh
+# on each claude/codex session start; identifies which agent currently
+# "owns" a working directory). Per-session JSON file under .claude/agent-locks/.
+# Legacy single-file .agent-lock retained for back-compat with older sessions.
+.agent-lock
+.claude/agent-locks/
+
+# drawio editor backup files (auto-saved next to the .drawio file as
+# .$<name>.drawio.bkp). Never commit these — they're transient.
+.$*.drawio.bkp
+
+# Build / tool caches
+.cache/
+.tools/
+# codegraph 代码知识图谱索引(SQLite + WAL,~30MB)。由本地工具按 watcher
+# 重建,机器/分支相关,纯派生物,不入仓。
+.codegraph/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code 项目级 session 状态(historical session notes, locks, etc.).
+# 已存在 .claude/settings.* / .claude/worktrees/ / .claude/agent-locks/ 的精确
+# 规则,这条兜底剩余文件(CHANGES_*.md / MERGE_PLAN.md / SESSION_RESUME.md /
+# scheduled_tasks.lock 等)。
+.claude/
+
+# 嗅探/抓包工具产物 — 含真实请求头(API key、Authorization)与请求体。
+# 顶层和 cmd/sniff-proxy 子目录的 sniff-logs/ 都拦。
+sniff-logs/
+cmd/*/sniff-logs/
+
+# 本地复现 / 测试散脚本 — 通常含真 key + prod URL,不能入仓。
+scripts/local/repro/
+/cache_hit_test.py
+
+# Bug / 测试数据集 — 包含客户真实流量、API key、prod ALB URL 的报告与原始
+# JSON / JSONL。审阅类文档(test report / bug 分析)可单独提,但这些子目录
+# 含 raw 数据,默认整体排除。
+docs/fields-test/
+docs/long_text_*.txt
+docs/token-platform-bug-report-*/
+docs/token-platform-bug-report-*.zip
+docs/524*/
+docs/rpm-tpm*/

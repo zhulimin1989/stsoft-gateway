@@ -1,0 +1,26 @@
+{
+  "provider": "anthropic",
+  "model": "claude-3-7-sonnet",
+  "inbound_protocol": "openai",
+  "outbound_protocol": "anthropic",
+  "profiles": ["anthropic.messages.base"],
+  "scenario": "protocol_anthropic_metadata_user_id",
+  "official_sources": [
+    "https://docs.anthropic.com/en/api/messages"
+  ],
+  "litellm_reference": "Anthropic metadata is treated as the official metadata.user_id shape, not arbitrary metadata forwarding.",
+  "request": {
+    "client_body": {
+      "model": "gpt-4.1",
+      "messages": [
+        {"role": "user", "content": "hi"}
+      ],
+      "user": "user-123",
+      "metadata": {
+        "trace": "do-not-forward",
+        "user_id": "fallback"
+      }
+    },
+    "expected_present_fields": ["metadata"]
+  }
+}

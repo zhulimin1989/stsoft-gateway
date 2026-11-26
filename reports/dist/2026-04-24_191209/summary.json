@@ -1,0 +1,39 @@
+{
+  "results": [
+    {
+      "name": "shared_rpm",
+      "passed": true,
+      "duration": "328.579738ms"
+    },
+    {
+      "name": "shared_quota",
+      "passed": true,
+      "duration": "1.112655281s"
+    },
+    {
+      "name": "shared_tpm",
+      "passed": true,
+      "duration": "309.600929ms"
+    },
+    {
+      "name": "model_update_propagates_to_all_instances",
+      "passed": true,
+      "duration": "162.019124ms"
+    },
+    {
+      "name": "key_revoke_propagates_to_all_instances",
+      "passed": true,
+      "duration": "161.032732ms"
+    },
+    {
+      "name": "idempotency_across_instances",
+      "passed": true,
+      "duration": "858.261256ms"
+    },
+    {
+      "name": "cooling_across_instances",
+      "passed": true,
+      "duration": "933.193108ms"
+    }
+  ]
+}

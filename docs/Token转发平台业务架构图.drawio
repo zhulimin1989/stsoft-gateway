@@ -1,0 +1,575 @@
+<mxfile host="Electron" modified="2026-05-09T09:20:09.791Z" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/22.1.2 Chrome/114.0.5735.289 Electron/25.9.4 Safari/537.36" etag="-a73QArbv4pUcmtucOf_" version="22.1.2" type="device" pages="2">
+  <diagram name="Page-1" id="UZatCEojPrdBmdfhdWZ8">
+    <mxGraphModel dx="1023" dy="1700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="220an0r-XlVdbye7r315-1" value="" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="315" y="40" width="1390" height="810" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-2" value="" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="310" y="1030" width="2730" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-3" value="" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="1790" y="40" width="1250" height="810" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-4" value="企业级Token转发平台 — 用户侧平台" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1" parent="1" vertex="1">
+          <mxGeometry x="330" y="50" width="1560" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-5" value="① 多协议统一接入" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="2640" y="1079" width="250" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-6" value="② 鉴权与准入治理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="867.5" y="1082" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-7" value="③ 路由与供应方调度" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="1317.5" y="1082" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-8" value="④ 上游转发与响应" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="1797.5" y="1082" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeWidth=2;" parent="1" source="220an0r-XlVdbye7r315-6" target="220an0r-XlVdbye7r315-7" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeWidth=2;" parent="1" source="220an0r-XlVdbye7r315-7" target="220an0r-XlVdbye7r315-8" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeWidth=2;" parent="1" source="220an0r-XlVdbye7r315-8" target="220an0r-XlVdbye7r315-24" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-12" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="2620" y="1149" width="310" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-13" value="&lt;ul data-pm-slice=&quot;3 1 []&quot;&gt;&lt;li&gt;&lt;p&gt;OpenAI Chat Completions：&lt;code&gt;POST /v1/chat/completions&lt;/code&gt;&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;OpenAI Responses：&lt;code&gt;POST /v1/responses&lt;/code&gt;&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Anthropic Messages：&lt;code&gt;POST /v1/messages&lt;/code&gt;&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Gemini Generate / Stream Generate：&lt;code&gt;POST /v1beta/models/...&lt;/code&gt;&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Embeddings：&lt;code&gt;POST /v1/embeddings&lt;/code&gt;&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;智谱 GLM 原生兼容入口：&lt;code&gt;POST /api/paas/v4/chat/completions&lt;/code&gt; 与 embeddings&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;/p&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-12" vertex="1">
+          <mxGeometry x="9" y="24" width="292" height="206" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-14" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="850" y="1152" width="250" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-15" value="&lt;font color=&quot;#2e7d32&quot;&gt;• 预鉴权 IP 限流&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• 平台级限流&amp;nbsp;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• IP 黑名单&amp;nbsp;&lt;/font&gt;&lt;br&gt;&lt;u style=&quot;&quot;&gt;&lt;b style=&quot;&quot;&gt;&lt;font color=&quot;#666666&quot;&gt;• 滥用行为检测&lt;/font&gt;&lt;/b&gt;&lt;/u&gt;&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• Token校验器&amp;nbsp;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• 状态 / 有效期 / IP 白名单&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• 模型权限&amp;nbsp;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• 幂等&amp;nbsp;&lt;/font&gt;（接口）&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• 租户&amp;nbsp;&lt;/font&gt;（接口）&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• 组合限流&amp;nbsp;&amp;nbsp;&lt;/font&gt;（接口）&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• 并发 RPM&amp;nbsp; / 流式并发控制&amp;nbsp;&amp;nbsp;&lt;/font&gt;（接口）&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• 配额准入&amp;nbsp;&amp;nbsp;&lt;/font&gt;（接口 + 页面）&lt;br&gt;&lt;font color=&quot;#666666&quot; style=&quot;border-color: var(--border-color);&quot;&gt;•&lt;/font&gt;&lt;font color=&quot;#2f5e00&quot; style=&quot;border-color: var(--border-color);&quot;&gt; 账户余额&amp;nbsp; (接口)&lt;/font&gt;&lt;font color=&quot;#2e7d32&quot;&gt;&lt;br&gt;&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-14" vertex="1">
+          <mxGeometry x="8" y="8" width="232" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-16" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="1290" y="1152" width="280" height="238" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-17" value="&lt;font color=&quot;#2E7D32&quot;&gt;• 默认路由规划器。&lt;/font&gt;（接口 + 页面）&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;• 最空闲 / 低时延策略&amp;nbsp;&amp;nbsp;&lt;/font&gt;（接口 ）&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;• 请求级路由策略&amp;nbsp;&amp;nbsp;&lt;/font&gt;（接口 ）&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;• 模型降级链路&amp;nbsp;&amp;nbsp;&lt;/font&gt;（接口 ）&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;• 供应方预算门控&amp;nbsp; &amp;nbsp;&lt;/font&gt;（接口 +页面 ）&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;• 模型每分钟请求数与Token数门控&amp;nbsp;&lt;/font&gt;（接口 +页面 ）&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;• 供应方并发上限&amp;nbsp; &amp;nbsp;&lt;/font&gt;（接口 ）&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;• 作用域熔断器.&amp;nbsp;&amp;nbsp;&lt;/font&gt;（接口 ）&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;• 健康状态更新、密钥选择.&amp;nbsp;&lt;/font&gt;（接口 ）&amp;nbsp;&lt;br&gt;&lt;font color=&quot;#FF6600&quot;&gt;• 最低价路由（:floor）&lt;/font&gt;（待补充）&lt;br&gt;&lt;font color=&quot;#FF6600&quot;&gt;• 权重分发（weighted）&lt;/font&gt;（待补充）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-16" vertex="1">
+          <mxGeometry x="8" y="8" width="262" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-18" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="1800" y="1150" width="220" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-19" value="含运行时支撑" style="text;html=1;fontSize=10;fontColor=#666666;align=center" parent="220an0r-XlVdbye7r315-18" vertex="1">
+          <mxGeometry x="8" y="8" width="204" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-20" value="&lt;font color=&quot;#2E7D32&quot;&gt;• 多供应方协议适配.&amp;nbsp;&amp;nbsp;&lt;/font&gt;（接口 ）&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;• 标准化请求/响应转换.&amp;nbsp;&lt;/font&gt;（接口 ）&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;• 流式 / 非流式.&amp;nbsp;&amp;nbsp;&lt;/font&gt;（接口 ）&amp;nbsp;&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;• 转发至上游供应方.&amp;nbsp;&amp;nbsp;&lt;/font&gt;（接口 ）&amp;nbsp;&lt;font color=&quot;#2E7D32&quot;&gt;&lt;br&gt;&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-18" vertex="1">
+          <mxGeometry x="8" y="28" width="204" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-21" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="2270" y="1151" width="270" height="238" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-22" value="&lt;font color=&quot;#FF6600&quot;&gt;• 租户 / 工作区 / 应用 / 密钥（待补充）&lt;br&gt;• 入站协议 / 调用类型（待补充）&lt;br&gt;• 供应方 / 上游模型 / 密钥（待补充）&lt;br&gt;• Key / 路由 / 合规（待补充）&lt;br&gt;• 缓存令牌 / 配额预留与结算（待补充）&lt;br&gt;• 降级链 / 尝试次数 / 追踪（待补充）&lt;br&gt;• 请求方 / 用户代理 / 会话 / 终端用户（待补充）&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• 用量、错误.&amp;nbsp;&lt;/font&gt;（接口 + 页面）&lt;br&gt;&lt;font color=&quot;#2e7d32&quot;&gt;• &lt;/font&gt;&lt;font color=&quot;#FF6600&quot;&gt;经营级 / 治理级 / 排障级数据合同（待补充）&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-21" vertex="1">
+          <mxGeometry x="14" y="10" width="240.08" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-23" value="图例：蓝色=网关数据面主链路｜黄色=控制面｜&lt;font color=&quot;#2E7D32&quot;&gt;绿色字=能力矩阵「已具备」&lt;/font&gt;｜灰/黑字=部分具备或未产品化｜虚线=回流与策略闭环｜&lt;font color=&quot;#FF6600&quot;&gt;橙色=待补充规划项&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=11;fontColor=#555555;" parent="1" vertex="1">
+          <mxGeometry x="700" y="90" width="980" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-24" value="⑤ 事件采集与可观测" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;shadow=1;" parent="1" vertex="1">
+          <mxGeometry x="2295" y="1082" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-25" value="① 客户端" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="360" y="463" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-26" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="350" y="540" width="240" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-27" value="&lt;font color=&quot;#2f5e00&quot;&gt;•&amp;nbsp;API ：Rest API&lt;br&gt;• SDK: OpenAI&amp;nbsp;&amp;nbsp;SDK&lt;br&gt;•&amp;nbsp;Agent SDK / 编码智能体&lt;/font&gt;&lt;span style=&quot;font-variant-ligatures: no-common-ligatures;&quot; class=&quot;s2&quot;&gt;&lt;font color=&quot;#2f5e00&quot;&gt; : Claude Code&lt;br&gt;•&amp;nbsp;桌面: Openclow&lt;/font&gt;&lt;span style=&quot;font-variant-ligatures: no-common-ligatures;&quot; class=&quot;s1&quot;&gt;&lt;/span&gt;&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-26" vertex="1">
+          <mxGeometry x="9" y="8" width="221" height="182" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-28" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="1855" y="240" width="225" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-29" value="&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;1. 模型基础操作&lt;/div&gt;&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;&amp;nbsp; &amp;nbsp;-- 接入，删除，修改&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;&amp;nbsp;&lt;/div&gt;&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;&amp;nbsp; &amp;nbsp;-- 卡片查看&amp;nbsp;&lt;/div&gt;&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;2. 模型基础数据定义&lt;/div&gt;&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;&amp;nbsp; &amp;nbsp;-- 模型定价描述&lt;/div&gt;&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;&amp;nbsp; &amp;nbsp;-- 协议&lt;/div&gt;&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;&amp;nbsp; &amp;nbsp;-- 上下文规格&lt;/div&gt;&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;&amp;nbsp; &amp;nbsp;-- TPM/PTM 限制&lt;/div&gt;&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;&amp;nbsp; &amp;nbsp;-- 模型类型&lt;/div&gt;&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;&amp;nbsp; &amp;nbsp;-- 接入的Key&lt;/div&gt;&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;&amp;nbsp; &amp;nbsp;-- 模型健康状态&lt;/div&gt;&lt;div style=&quot;color: rgb(47, 94, 0);&quot;&gt;&amp;nbsp; &amp;nbsp;-- 合规与安全&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;font color=&quot;#0000ff&quot;&gt;3.模型启用，禁用&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;font color=&quot;#3333ff&quot;&gt;4.模型原价同步&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;font color=&quot;#0000ff&quot;&gt;5.原价变更监控&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;font color=&quot;#0000ff&quot;&gt;6.同步失败告警&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;font color=&quot;#0000ff&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;font color=&quot;#b3b3b3&quot;&gt;7.模型组&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;font color=&quot;#b3b3b3&quot;&gt;8.模型重试设置&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;font color=&quot;#b3b3b3&quot;&gt;9.模型健康状态&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;font color=&quot;#b3b3b3&quot;&gt;10.直连模式&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;font color=&quot;#0000ff&quot;&gt;11.厂商与Key关联&lt;/font&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-28" vertex="1">
+          <mxGeometry x="14" y="10" width="196" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-30" value="⑦ 定价引擎" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#d79b00;fontStyle=1;fontSize=13;fontColor=#FF6600;" parent="1" vertex="1">
+          <mxGeometry x="2120" y="140" width="260" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-31" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#fff9e6;strokeColor=#d79b00;" parent="1" vertex="1">
+          <mxGeometry x="2120" y="240" width="260" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-32" value="&lt;font color=&quot;#FF6600&quot;&gt;主流商业模式：&lt;br&gt;&lt;/font&gt;•&amp;nbsp;Token差价 (spread)&lt;br&gt;• 平台服务费&amp;nbsp;&lt;br&gt;&lt;br&gt;&lt;font color=&quot;#3333ff&quot;&gt;厂商原价 --&amp;nbsp; 折扣价 -- 实际计划 --发布&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#FF6600&quot;&gt;&lt;br&gt;1.定价基础操作&lt;br&gt;&amp;nbsp; &amp;nbsp; --新增，删除，修改&lt;br&gt;&amp;nbsp; &amp;nbsp; --定价关联模型&lt;br&gt;&amp;nbsp; &amp;nbsp; --定价规则配置&amp;nbsp;&lt;/font&gt;&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;自定义单价覆盖&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;加价率配置&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;固定单价配置&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;缓存 Token 独立定价&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;推理 Token 独立定价&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;分级定价（超长上下文）&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;多模态独立定价&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;增值功能按次计费&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;免费模型配置&lt;br&gt;&lt;font color=&quot;#ff8000&quot;&gt;•&lt;/font&gt;&lt;font style=&quot;color: rgb(255, 128, 0); border-color: var(--border-color);&quot;&gt;&amp;nbsp;&lt;/font&gt;&lt;font color=&quot;#ff8000&quot;&gt;收入侧计算引擎&lt;/font&gt;&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;cost_total_usd 计算&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;billed_usd 计算&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;markup_usd 计算&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;gross_margin 计算&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;-- 汇率换算&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;-- 请求前费用预估&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;-- 充值手续费计算&lt;br&gt;&lt;font style=&quot;border-color: var(--border-color);&quot; color=&quot;#ff8000&quot;&gt;•&lt;/font&gt;&lt;font style=&quot;border-color: var(--border-color); color: rgb(255, 128, 0);&quot;&gt;&amp;nbsp;历史版本与审计&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#ff8000&quot;&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;&lt;/font&gt;定价历史版本管理&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;历史价格回溯&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;价格变更操作日志&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;变更审批流程&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;对外账单与成本对账&lt;br&gt;&lt;font style=&quot;border-color: var(--border-color);&quot; color=&quot;#ff8000&quot;&gt;•&lt;/font&gt;&lt;font style=&quot;border-color: var(--border-color); color: rgb(255, 128, 0);&quot;&gt;&amp;nbsp;重置与余额管理&lt;/font&gt;&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;定价引擎计算完 billed_usd 后，通知充值与余额管理模块扣减余额" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#808080;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-31" vertex="1">
+          <mxGeometry x="8" y="8" width="242" height="522" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-33" value="⑧ 消费账本（SpendLogs）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#d79b00;fontStyle=1;fontSize=13;fontColor=#FF6600;" parent="1" vertex="1">
+          <mxGeometry x="2420" y="140" width="250" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-34" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#fff9e6;strokeColor=#d79b00;" parent="1" vertex="1">
+          <mxGeometry x="2420" y="240" width="250" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-35" value="&lt;font color=&quot;#2f5e00&quot;&gt;• 每次请求 spend 明细记录&lt;br&gt;•&amp;nbsp;实时 Spend 累加&lt;br&gt;•&amp;nbsp;查询与聚合&lt;br&gt;•&amp;nbsp;对账与导出&lt;br&gt;•&amp;nbsp;数据生命周期&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-34" vertex="1">
+          <mxGeometry x="8" y="8" width="232" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-36" value="⑨ 充值与余额管理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#d79b00;fontStyle=1;fontSize=13;fontColor=#FF6600;" parent="1" vertex="1">
+          <mxGeometry x="3580" y="774" width="260" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-37" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#fff9e6;strokeColor=#d79b00;" parent="1" vertex="1">
+          <mxGeometry x="3580" y="836" width="260" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-38" value="⑩ 滥用行为检测" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#d79b00;fontStyle=1;fontSize=13;fontColor=#FF6600;" parent="1" vertex="1">
+          <mxGeometry x="2730" y="140" width="260" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-39" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#fff9e6;strokeColor=#d79b00;" parent="1" vertex="1">
+          <mxGeometry x="2730" y="240" width="260" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-40" value="&lt;font color=&quot;#2f5e00&quot;&gt;&lt;br&gt;• 内容安全检测&lt;br&gt;• 请求体异常检测&lt;br&gt;•&amp;nbsp;频率与行为异常检测&lt;br&gt;•&amp;nbsp;IP行为异常检测&lt;br&gt;•&amp;nbsp;处置动作&lt;br&gt;•&amp;nbsp;封禁管理&lt;br&gt;•&amp;nbsp;滥用事件审计日志&lt;br&gt;•&amp;nbsp;规则管理&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-39" vertex="1">
+          <mxGeometry x="8" y="8" width="244" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-41" value="企业级Token转发平台 — 管理后台" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1" parent="1" vertex="1">
+          <mxGeometry x="1600" y="50" width="1560" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-42" value="图例：蓝色=网关数据面主链路｜黄色=控制面｜&lt;font color=&quot;#2E7D32&quot;&gt;绿色字=能力矩阵「已具备」&lt;/font&gt;｜灰/黑字=部分具备或未产品化｜虚线=回流与策略闭环｜&lt;font color=&quot;#FF6600&quot;&gt;橙色=待补充规划项&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=11;fontColor=#555555;" parent="1" vertex="1">
+          <mxGeometry x="1970" y="90" width="980" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-43" value="企业级Token转发平台 — 路由转发层功能" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1" parent="1" vertex="1">
+          <mxGeometry x="920" y="1030" width="1560" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-44" value="模型接入" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#d79b00;fontStyle=1;fontSize=13;fontColor=#FF6600;" parent="1" vertex="1">
+          <mxGeometry x="1855" y="140" width="225" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-45" value="运营模块" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#d79b00;fontStyle=1;fontSize=13;fontColor=#FF6600;" parent="1" vertex="1">
+          <mxGeometry x="2730" y="430" width="260" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-46" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#fff9e6;strokeColor=#d79b00;" parent="1" vertex="1">
+          <mxGeometry x="2730" y="508" width="260" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-47" value="&lt;font color=&quot;#2f5e00&quot;&gt;&lt;br&gt;•&amp;nbsp;&lt;/font&gt;&lt;font color=&quot;#2f5e00&quot;&gt;流量与用量看板&lt;br&gt;&lt;/font&gt;•&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;成本与收入看板&lt;br&gt;&lt;/font&gt;• provider 账号余额&lt;font color=&quot;#2f5e00&quot;&gt;&lt;br&gt;&lt;/font&gt;•&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;性能与可靠性看板&lt;br&gt;&lt;/font&gt;•&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;安全与滥用看板&lt;br&gt;&lt;/font&gt;•&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;余额与预算看板&lt;br&gt;&lt;/font&gt;•&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;告警与通知管理&lt;br&gt;&lt;/font&gt;•&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;报表与导出&lt;br&gt;&lt;/font&gt;• 告警通知&lt;font color=&quot;#2f5e00&quot;&gt;&lt;br&gt;&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-46" vertex="1">
+          <mxGeometry x="8" y="8" width="244" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-48" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6E6E6;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;shadow=1;" parent="1" vertex="1">
+          <mxGeometry x="315" y="870" width="2725" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-49" value="企业级Token转发平台 — 控制层" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1" parent="1" vertex="1">
+          <mxGeometry x="920" y="870" width="1560" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-50" value="① 客户端" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="462.5" y="1082" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-51" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="452.5" y="1176" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-52" value="&lt;font color=&quot;#2f5e00&quot;&gt;•&amp;nbsp;API ：Rest API&lt;br&gt;• SDK: OpenAI&amp;nbsp;&amp;nbsp;SDK&lt;br&gt;•&amp;nbsp;Agent SDK / 编码智能体&lt;/font&gt;&lt;span style=&quot;font-variant-ligatures: no-common-ligatures;&quot; class=&quot;s2&quot;&gt;&lt;font color=&quot;#2f5e00&quot;&gt; : Claude Code&lt;br&gt;•&amp;nbsp;桌面: Openclow&lt;/font&gt;&lt;span style=&quot;font-variant-ligatures: no-common-ligatures;&quot; class=&quot;s1&quot;&gt;&lt;/span&gt;&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-51" vertex="1">
+          <mxGeometry x="9" y="8" width="221" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-53" value="用户登录与注册" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="360" y="170" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-54" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="350" y="242" width="230" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-55" value="•&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;用户注册&lt;br&gt;&lt;/font&gt;•&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;用户登录&lt;br&gt;&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-54" vertex="1">
+          <mxGeometry x="9" y="8" width="211" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-56" value="首页Dashboard" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="639" y="168" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-57" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="640" y="240" width="220" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-58" value="&lt;font color=&quot;#2f5e00&quot;&gt;•&amp;nbsp;&lt;/font&gt;用量概览卡片&lt;br&gt;• 最近请求列表&lt;br&gt;• 余额不足横幅提示&lt;br&gt;• 本月花费趋势迷你图&lt;br&gt;• 本月 vs 上月对比&lt;br&gt;•&amp;nbsp;新用户onborading引导&lt;br&gt;•&amp;nbsp;模型用量排行(top3)&lt;br&gt;•&amp;nbsp;快速入口" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-57" vertex="1">
+          <mxGeometry x="9" y="8" width="201" height="182" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-59" value="API Key 管理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="900" y="168" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-60" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="895" y="240" width="230" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-61" value="• &lt;font color=&quot;#ff6600&quot;&gt;Key基础操作&lt;/font&gt;&lt;br&gt;&amp;nbsp; -- 创建Key、删除、修改&lt;font color=&quot;#2f5e00&quot;&gt;&lt;br&gt;&lt;/font&gt;&amp;nbsp; -- 查看Key列表&lt;br&gt;&amp;nbsp; --&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;注销Key&lt;br&gt;&lt;/font&gt;&amp;nbsp; --&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;Key 状态管理&lt;br&gt;&lt;/font&gt;&amp;nbsp; --&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;Key 分组/标签&lt;br&gt;&lt;/font&gt;&amp;nbsp; --&amp;nbsp;&lt;font color=&quot;#2f5e00&quot;&gt;Key复制一键操作&lt;br&gt;&lt;br&gt;&lt;/font&gt;• &lt;font color=&quot;#ff6600&quot;&gt;Key 权限配置&lt;/font&gt;&lt;br&gt;&amp;nbsp; -- Key与配额关联&lt;br&gt;&amp;nbsp; &amp;nbsp;&lt;font style=&quot;border-color: var(--border-color);&quot; color=&quot;#2f5e00&quot;&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;&lt;/font&gt;模型白名单&lt;br style=&quot;border-color: var(--border-color);&quot;&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;IP 白名单&lt;br style=&quot;border-color: var(--border-color);&quot;&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;有效期设置&lt;br style=&quot;border-color: var(--border-color);&quot;&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;RPM / TPM 限额&lt;br style=&quot;border-color: var(--border-color);&quot;&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;消费预算上限&lt;br style=&quot;border-color: var(--border-color);&quot;&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; --&amp;nbsp;预算重置周期&lt;br&gt;&lt;br&gt;•&amp;nbsp;&lt;font style=&quot;border-color: var(--border-color);&quot;&gt;&lt;font color=&quot;#ff6600&quot;&gt;Key 详情与统计&lt;/font&gt;&lt;br&gt;&amp;nbsp; --&amp;nbsp;&lt;/font&gt;Key 花费统计&lt;br&gt;&amp;nbsp; --&amp;nbsp;Key 请求趋势图&lt;br&gt;&amp;nbsp; --&amp;nbsp;Key 最近请求记录&lt;br&gt;&amp;nbsp; --&amp;nbsp;Key 按模型消耗明细&lt;br&gt;&amp;nbsp; --&amp;nbsp;BYOK 绑定自己的 Provider Key" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-60" vertex="1">
+          <mxGeometry x="9" y="8" width="211" height="312" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-62" value="模型目录" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="1450" y="560" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-63" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="1444.5" y="623" width="230" height="157" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-64" value="•&amp;nbsp;模型列表展示&lt;br&gt;•&amp;nbsp;模型搜索&lt;br&gt;•&amp;nbsp;模型过滤&lt;br&gt;•&amp;nbsp;模型排序&lt;br&gt;•&amp;nbsp;模型详情页&lt;br&gt;•&amp;nbsp;模型状态标注&lt;br&gt;•&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;模型对比&lt;br&gt;&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-63" vertex="1">
+          <mxGeometry x="10" y="15" width="211" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-65" value="用量与统计" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="1180" y="168" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-66" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="1170" y="239" width="230" height="211" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-67" value="•&amp;nbsp;请求列表&lt;br&gt;•&amp;nbsp;按状态筛选&lt;br&gt;•&amp;nbsp;按模型筛选&lt;br&gt;•&amp;nbsp;按Key筛选&lt;br&gt;•&amp;nbsp;时间范围筛选&lt;br&gt;•&amp;nbsp;请求ID搜索&lt;br&gt;•&amp;nbsp;请求详情页&lt;br&gt;•&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;导出请求记录&lt;br&gt;&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-66" vertex="1">
+          <mxGeometry x="9" y="8" width="211" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-68" value="运行报表" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="1175" y="470" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-69" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="1170" y="540" width="230" height="211" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-70" value="•&amp;nbsp;用量概览汇总&lt;br&gt;• 请求量趋势图&lt;br&gt;•&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;Token 用量趋势&lt;br&gt;&lt;/span&gt;•&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;花费趋势图&lt;br&gt;&lt;/span&gt;•&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;按模型分组统计&lt;br&gt;&lt;/span&gt;•&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;按 Key 分组统计&lt;br&gt;&lt;/span&gt;•&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;时间粒度切换&lt;br&gt;&lt;/span&gt;•&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;花费预测&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;&lt;br&gt;&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-69" vertex="1">
+          <mxGeometry x="9" y="8" width="211" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-71" value="账单与充值" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="1450" y="168" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-72" value="配额管理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="900" y="580" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-73" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="895" y="653" width="230" height="137" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-74" value="• 配额规则列表&lt;br&gt;•&amp;nbsp;配额使用进度&lt;br&gt;•&amp;nbsp;配额超限历史&lt;br&gt;•&amp;nbsp;配额扩容/重置&lt;br&gt;•&amp;nbsp;配额重置倒计时&lt;br&gt;•&amp;nbsp;配额与Key关联&lt;span style=&quot;background-color: initial;&quot;&gt;&lt;br&gt;&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-73" vertex="1">
+          <mxGeometry x="9" y="8" width="211" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-75" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="1445" y="240" width="230" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-76" value="•&amp;nbsp;&lt;font style=&quot;border-color: var(--border-color);&quot; color=&quot;#ff6600&quot;&gt;价格数据层&lt;/font&gt;&lt;br&gt;&amp;nbsp; &amp;nbsp;-- 当前余额展示&lt;br&gt;&amp;nbsp; &amp;nbsp;-- 手动充值&lt;br&gt;&amp;nbsp; &amp;nbsp;-- 绑定信用卡&lt;br&gt;&amp;nbsp; &amp;nbsp;-- 自动续费(Aoto Top-up)&lt;br&gt;&amp;nbsp; &amp;nbsp;-- 充值手续费说明&lt;br&gt;&lt;br&gt;• &lt;font color=&quot;#ff6600&quot;&gt;订阅套餐&lt;br&gt;&amp;nbsp; &amp;nbsp;--&amp;nbsp;&lt;/font&gt;套餐列表&lt;br&gt;&lt;font style=&quot;border-color: var(--border-color);&quot; color=&quot;#ff6600&quot;&gt;&amp;nbsp; &amp;nbsp;-- 套餐升级&lt;br&gt;&lt;/font&gt;&amp;nbsp; &amp;nbsp;-- 套餐降级/取消&lt;br&gt;&amp;nbsp; &amp;nbsp;-- 订阅到期提醒&lt;br&gt;&lt;br&gt;• 交易流水&lt;font style=&quot;border-color: var(--border-color);&quot; color=&quot;#ff6600&quot;&gt;&lt;br style=&quot;border-color: var(--border-color);&quot;&gt;&amp;nbsp; &amp;nbsp;-- 交易列表&lt;br&gt;&lt;/font&gt;&amp;nbsp; &amp;nbsp;-- 流水详情&lt;br&gt;&amp;nbsp; &amp;nbsp;-- 发票申请&lt;br&gt;&amp;nbsp; &amp;nbsp;-- 账单导出&lt;br&gt;&amp;nbsp; &amp;nbsp;-- 退款申请" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-75" vertex="1">
+          <mxGeometry x="9" y="8" width="211" height="282" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-77" value="工作区" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="640" y="463" width="220" height="57" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-78" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="634" y="539.5" width="230" height="137" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-79" value="•&amp;nbsp;工作区信息&lt;br&gt;•&amp;nbsp;成员列表&lt;br&gt;•&amp;nbsp;邀请成员&lt;br&gt;•&amp;nbsp;成员角色管理&lt;br&gt;•&amp;nbsp;移除成员&lt;span style=&quot;background-color: initial;&quot;&gt;&lt;br&gt;&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="220an0r-XlVdbye7r315-78" vertex="1">
+          <mxGeometry x="9" y="8" width="211" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-80" value="&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Helvetica; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 700; letter-spacing: normal; orphans: 2; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; background-color: rgb(251, 251, 251); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;&lt;font style=&quot;font-size: 48px;&quot;&gt;Token转发平台业务架构图&lt;/font&gt;&lt;/span&gt;" style="text;whiteSpace=wrap;html=1;align=center;" parent="1" vertex="1">
+          <mxGeometry x="1295" y="-50" width="780" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-81" value="⑩ 滥用行为检测" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#d79b00;fontStyle=1;fontSize=13;fontColor=#FF6600;" parent="1" vertex="1">
+          <mxGeometry x="2190" y="923.5" width="155" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-82" value="模型字典" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#d79b00;fontStyle=1;fontSize=13;fontColor=#FF6600;" parent="1" vertex="1">
+          <mxGeometry x="1790" y="922" width="225" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-83" value="账单与充值" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="1420" y="922" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-84" value="配额管理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="1070" y="922" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-85" value="API Key 管理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#2E7D32;" parent="1" vertex="1">
+          <mxGeometry x="720" y="922" width="220" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-86" value="运营模块" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#d79b00;fontStyle=1;fontSize=13;fontColor=#FF6600;" parent="1" vertex="1">
+          <mxGeometry x="2500" y="923.5" width="210" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="220an0r-XlVdbye7r315-87" value="&lt;font color=&quot;#2f5e00&quot;&gt;• 充值入账&lt;br&gt;• 余额账户&lt;br&gt;&lt;font style=&quot;border-color: var(--border-color);&quot;&gt;• 余额扣减&lt;br style=&quot;border-color: var(--border-color);&quot;&gt;&lt;/font&gt;• 预算控制&lt;br&gt;&lt;font style=&quot;border-color: var(--border-color);&quot;&gt;• 退款冲正&lt;br&gt;&lt;/font&gt;&lt;/font&gt;• 告警通知&lt;font color=&quot;#2f5e00&quot;&gt;&lt;br&gt;&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="3588" y="849" width="244" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="GcX_gMfkuCRCxunbplN2-1" value="模型Key管理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#d79b00;fontStyle=1;fontSize=13;fontColor=#FF6600;" parent="1" vertex="1">
+          <mxGeometry x="2420" y="377" width="250" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="GcX_gMfkuCRCxunbplN2-2" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry x="2420" y="445" width="250" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="GcX_gMfkuCRCxunbplN2-3" value="1.Key 基础管理&lt;br&gt;2.多 Key 轮询与负载均衡&lt;br&gt;3.配额配置（Provider 侧）&lt;br&gt;4.健康检测&lt;br&gt;&lt;font color=&quot;#3333ff&quot;&gt;5.用量监控(通过Key反查账号余额)&lt;/font&gt;&lt;br&gt;6.告警通知" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="GcX_gMfkuCRCxunbplN2-2" vertex="1">
+          <mxGeometry x="14" y="10" width="226" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="7qcjFycXRvZ9p0_Cp7XF-1" value="" style="swimlane;horizontal=0;startSize=0;fillColor=#fff9e6;strokeColor=#d79b00;" parent="1" vertex="1">
+          <mxGeometry x="3580" y="214" width="260" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="7qcjFycXRvZ9p0_Cp7XF-2" value="&lt;font color=&quot;#FF6600&quot;&gt;主流商业模式：&lt;br&gt;&lt;/font&gt;•&amp;nbsp;Token差价 (spread)&lt;br&gt;• 平台服务费&amp;nbsp;&lt;br&gt;• 固定单价&lt;font color=&quot;#FF6600&quot;&gt;&lt;br&gt;&lt;br&gt;&lt;/font&gt;• &lt;font color=&quot;#ff6600&quot;&gt;价格数据层&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;&lt;/font&gt;模型原价同步&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;原价变更监控&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;多货币支持&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;汇率管理&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;同步失败告警&lt;br&gt;•&lt;font color=&quot;#ffcc99&quot;&gt;&amp;nbsp;&lt;/font&gt;&lt;font color=&quot;#ff8000&quot;&gt;定价规则层&lt;/font&gt;&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;自定义单价覆盖&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;加价率配置&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;固定单价配置&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;缓存 Token 独立定价&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;推理 Token 独立定价&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;分级定价（超长上下文）&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;多模态独立定价&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;增值功能按次计费&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;免费模型配置&lt;br&gt;&lt;font color=&quot;#ff8000&quot;&gt;•&lt;/font&gt;&lt;font style=&quot;color: rgb(255, 128, 0); border-color: var(--border-color);&quot;&gt;&amp;nbsp;&lt;/font&gt;&lt;font color=&quot;#ff8000&quot;&gt;收入侧计算引擎&lt;/font&gt;&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;cost_total_usd 计算&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;billed_usd 计算&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;markup_usd 计算&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;gross_margin 计算&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;-- 汇率换算&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;-- 请求前费用预估&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;-- 充值手续费计算&lt;br&gt;&lt;font style=&quot;border-color: var(--border-color);&quot; color=&quot;#ff8000&quot;&gt;•&lt;/font&gt;&lt;font style=&quot;border-color: var(--border-color); color: rgb(255, 128, 0);&quot;&gt;&amp;nbsp;历史版本与审计&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#ff8000&quot;&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;&lt;/font&gt;定价历史版本管理&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;历史价格回溯&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;价格变更操作日志&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;变更审批流程&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;对外账单与成本对账&lt;br&gt;&lt;font style=&quot;border-color: var(--border-color);&quot; color=&quot;#ff8000&quot;&gt;•&lt;/font&gt;&lt;font style=&quot;border-color: var(--border-color); color: rgb(255, 128, 0);&quot;&gt;&amp;nbsp;重置与余额管理&lt;/font&gt;&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;--&amp;nbsp;定价引擎计算完 billed_usd 后，通知充值与余额管理模块扣减余额" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#808080;align=left;spacingLeft=8;spacingTop=6;fontSize=11;" parent="7qcjFycXRvZ9p0_Cp7XF-1" vertex="1">
+          <mxGeometry x="8" y="8" width="242" height="522" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Page-3" id="p3_userjourney">
+    <mxGraphModel dx="3143" dy="1480" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p3-title" value="企业级Token转发平台 — 用户旅程地图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=22;fontStyle=1" parent="1" vertex="1">
+          <mxGeometry y="8" width="2720" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-leg1" value="🖥 页面操作（用户/管理员在界面上操作）" style="rounded=1;fillColor=#fffde7;strokeColor=#f9a825;fontSize=11;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="180" y="64" width="310" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-leg2" value="⚙️ 后台逻辑（系统自动处理，用户不可见）" style="rounded=1;fillColor=#e8eaf6;strokeColor=#3949ab;fontSize=11;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="505" y="64" width="320" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-leg3" value="🔀 网关自动链路（Gateway逐层校验）" style="rounded=1;fillColor=#fff3e0;strokeColor=#e65100;fontSize=11;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="840" y="64" width="290" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-leg4" value="✅通过  ❌拒绝/报错（返回HTTP状态码）" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1145" y="64" width="320" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-hdr-bg" value="" style="rounded=0;fillColor=#f5f5f5;strokeColor=#999999;" parent="1" vertex="1">
+          <mxGeometry y="105" width="180" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-phdr-bg" value="" style="rounded=0;fillColor=#263238;strokeColor=#263238;" parent="1" vertex="1">
+          <mxGeometry x="180" y="105" width="2540" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r1-bg" value="" style="rounded=0;fillColor=#fffde7;strokeColor=#f9a825;opacity=60;" parent="1" vertex="1">
+          <mxGeometry x="180" y="153" width="2540" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r2-bg" value="" style="rounded=0;fillColor=#fce4ec;strokeColor=#e91e63;opacity=40;" parent="1" vertex="1">
+          <mxGeometry x="180" y="328" width="2540" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r3-bg" value="" style="rounded=0;fillColor=#e3f2fd;strokeColor=#1976d2;opacity=60;" parent="1" vertex="1">
+          <mxGeometry x="180" y="513" width="2540" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r4-bg" value="" style="rounded=0;fillColor=#e8eaf6;strokeColor=#3949ab;opacity=40;" parent="1" vertex="1">
+          <mxGeometry x="180" y="688" width="2540" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r5-bg" value="" style="rounded=0;fillColor=#fff3e0;strokeColor=#ef6c00;opacity=50;" parent="1" vertex="1">
+          <mxGeometry x="180" y="910" width="2540" height="282" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-l1" value="管理员&#xa;页面操作&#xa;🖥" style="text;html=1;strokeColor=#f9a825;fillColor=#fffde7;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry y="153" width="180" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-l2" value="管理员&#xa;后台逻辑&#xa;⚙️" style="text;html=1;strokeColor=#e91e63;fillColor=#fce4ec;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry y="328" width="180" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-l3" value="普通用户&#xa;页面操作&#xa;🖥" style="text;html=1;strokeColor=#1976d2;fillColor=#e3f2fd;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry y="513" width="180" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-l4" value="普通用户&#xa;后台逻辑&#xa;⚙️" style="text;html=1;strokeColor=#3949ab;fillColor=#e8eaf6;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry y="688" width="180" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-l5" value="网关核心&#xa;自动链路&#xa;🔀" style="text;html=1;strokeColor=#ef6c00;fillColor=#fff3e0;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry y="883" width="180" height="307" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-ph1" value="① 平台初始化" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="180" y="105" width="330" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-ph2" value="② 注册与登录" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="510" y="105" width="310" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-ph3" value="③ 创建虚拟Key" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="820" y="105" width="380" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-ph4" value="④ 配置权限与配额" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1200" y="105" width="380" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-ph5" value="⑤ API调用链路" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1580" y="105" width="430" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-ph6" value="⑥ 计费与扣费" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="2010" y="105" width="350" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-ph7" value="⑦ 监控与运营" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="2360" y="105" width="360" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-vd1" value="" style="strokeColor=#546e7a;strokeWidth=1;opacity=40;" parent="1" vertex="1">
+          <mxGeometry x="510" y="105" width="1" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-vd2" value="" style="strokeColor=#546e7a;strokeWidth=1;opacity=40;" parent="1" vertex="1">
+          <mxGeometry x="820" y="105" width="1" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-vd3" value="" style="strokeColor=#546e7a;strokeWidth=1;opacity=40;" parent="1" vertex="1">
+          <mxGeometry x="1200" y="105" width="1" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-vd4" value="" style="strokeColor=#546e7a;strokeWidth=1;opacity=40;" parent="1" vertex="1">
+          <mxGeometry x="1580" y="105" width="1" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-vd5" value="" style="strokeColor=#546e7a;strokeWidth=1;opacity=40;" parent="1" vertex="1">
+          <mxGeometry x="2010" y="105" width="1" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-vd6" value="" style="strokeColor=#546e7a;strokeWidth=1;opacity=40;" parent="1" vertex="1">
+          <mxGeometry x="2360" y="105" width="1" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r1p1a" value="🖥 接入模型（模型字典）&#xa;• 填写模型名称/协议类型&#xa;• 配置上下文规格&amp;Token上限&#xa;• 设置TPM/RPM门控参数&#xa;• 设置定价标签（输入/输出）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde7;strokeColor=#f9a825;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="190" y="162" width="155" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r1p1b" value="🖥 配置供应商Provider Key&lt;br&gt;• 添加上游API Key&lt;br&gt;• 关联对应模型&lt;br&gt;&lt;font color=&quot;#999999&quot;&gt;• 设置多Key负载均衡策略&lt;/font&gt;&lt;br&gt;• 配置供应商预算上限" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde7;strokeColor=#f9a825;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="355" y="162" width="150" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r1p7a" value="🖥 运营看板&lt;br&gt;• 查看流量&amp;amp;用量统计&lt;br&gt;• 收入看板&lt;br&gt;• Provider账号余额&lt;br&gt;• 性能与可靠性指标" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde7;strokeColor=#f9a825;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="2370" y="162" width="150" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r1p7b" value="🖥 安全&amp;告警管理&#xa;• 处理滥用告警&#xa;• IP黑名单管理&#xa;• 查看封禁记录&#xa;• 导出安全报表" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde7;strokeColor=#f9a825;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="2532" y="162" width="148" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r2p1" value="⚙️ 平台初始化后台&#xa;• Provider Key健康检测&#xa;• 模型可用性验证&#xa;• 写入模型字典缓存&#xa;• 初始化路由调度器&#xa;• 建立熔断器状态机" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce4ec;strokeColor=#e91e63;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="190" y="340" width="310" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r2p2" value="⚙️ 注册后台处理&#xa;• 邮箱唯一性校验&#xa;• 密码BCrypt加密存储&#xa;• 创建用户账户记录&#xa;• 初始化余额账户(¥0.00)&#xa;• 角色权限绑定(普通用户)&#xa;• 生成登录Session" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce4ec;strokeColor=#e91e63;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="520" y="338" width="285" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r2p7" value="⚙️ 系统自动监控后台&#xa;• 余额不足自动告警（阈值触发）&#xa;• 滥用行为自动检测（频率/内容）&#xa;• 异常IP行为识别&amp;自动封禁&#xa;• 供应方可用性探测&amp;熔断&#xa;• 日志聚合&amp;指标上报" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce4ec;strokeColor=#e91e63;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="2370" y="338" width="300" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r3p2a" value="🖥 用户注册&#xa;• 填写邮箱/密码&#xa;• 提交注册表单&#xa;• 点击验证邮件链接" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="520" y="523" width="145" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r3p2b" value="🖥 用户登录&#xa;• 输入邮箱/密码&#xa;• 点击登录&#xa;• 跳转到Dashboard&#xa;• 查看用量概览卡片" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="675" y="523" width="140" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r3p3" value="🖥 申请虚拟Key&#xa;• 点击「创建Key」按钮&#xa;• 填写Key名称/备注&#xa;• 点击确认提交&#xa;• 复制生成的Key字符串&#xa;  (sk-xxx，仅展示一次)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="830" y="523" width="180" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r3p4" value="🖥 配置Key权限&amp;配额&#xa;• ① 选择模型白名单&#xa;• ② 添加IP白名单&#xa;• ③ 设置RPM/TPM限额&#xa;• ④ 设置消费预算上限&#xa;• ⑤ 设置有效期&#xa;• ⑥ 设置预算重置周期" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1210" y="523" width="180" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r3p5" value="🖥 客户端发起API请求&#xa;• Header携带虚拟Key&#xa;  Authorization: Bearer sk-xxx&#xa;• 指定目标模型名称&#xa;• 构造messages请求体&#xa;• OpenAI/Anthropic格式均可&#xa;• SDK/REST API均可调用" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1590" y="523" width="195" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r3p7a" value="🖥 查看个人用量&#xa;• 请求量趋势图&#xa;• Token用量统计&#xa;• 花费趋势图&#xa;• 按模型/Key筛选&#xa;• 导出请求记录" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="2370" y="523" width="150" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r3p7b" value="🖥 账单&amp;充值&#xa;• 查看当前余额&#xa;• 手动充值&#xa;• 查看交易流水&#xa;• 申请发票" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="2530" y="523" width="140" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r4p2" value="⚙️ 账户创建后台&#xa;• Session生成&amp;存储(Redis)&#xa;• 余额账户初始化(¥0.00)&#xa;• 权限角色绑定&#xa;• 发送欢迎通知" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eaf6;strokeColor=#3949ab;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="520" y="700" width="290" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r4p3" value="⚙️ Key创建后台逻辑&#xa;• ① 生成唯一Key字符串(sk-xxx)&#xa;• ② 写入数据库(keys表)&#xa;• ③ 绑定用户账户ID&#xa;• ④ 默认状态: 启用(active)&#xa;• ⑤ 加密存储，明文仅返回一次" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eaf6;strokeColor=#3949ab;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="830" y="698" width="210" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r4p4" value="⚙️ 权限配置后台&#xa;• 更新配额策略记录&#xa;• 写入模型白名单规则&#xa;• 写入IP白名单规则&#xa;• 初始化RPM/TPM计数器&#xa;• 绑定预算控制器&#xa;• 配置变更立即生效" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eaf6;strokeColor=#3949ab;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1210" y="698" width="195" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r4p7" value="⚙️ 用量统计后台&#xa;• 聚合请求日志数据&#xa;• 计算Token消耗趋势&#xa;• 生成可视化报表数据&#xa;• 账单明细写入" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eaf6;strokeColor=#3949ab;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="2370" y="700" width="175" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r1p6-pricing" value="🖥 定价规则配置（管理员）&#xa;• 选择定价模式:&#xa;  -- Token差价(spread/加价率)&#xa;  -- 平台服务费(固定单价)&#xa;  -- 免费模型配置&#xa;• 配置加价率(markup %)&#xa;• 自定义单价覆盖（输入/输出）&#xa;• 缓存Token独立定价&#xa;• 推理Token独立定价&#xa;• 分级定价（超长上下文）&#xa;• 多模态Token独立定价&#xa;• 增值功能按次计费" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde7;strokeColor=#f9a825;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="2020" y="162" width="170" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r1p6-pricing2" value="🖥 定价历史&amp;审计&#xa;• 查看定价版本历史&#xa;• 历史价格回溯查询&#xa;• 价格变更操作日志&#xa;• 发起变更审批流程&#xa;• 对外账单&amp;成本对账" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde7;strokeColor=#f9a825;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="2200" y="162" width="150" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r2p6-pricing" value="⚙️ 定价引擎后台&#xa;• 模型原价自动同步（Provider）&#xa;• 原价变更监控&amp;告警推送&#xa;• 多货币&amp;汇率管理&#xa;• 同步失败自动告警&#xa;• 定价历史版本自动归档&#xa;• 变更审批流自动触发" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce4ec;strokeColor=#e91e63;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="2020" y="342" width="195" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-r2p6-calc" value="⚙️ 收入侧计算引擎（请求后触发）&#xa;• cost_total_usd = input×原价 + output×原价&#xa;• billed_usd = cost × (1 + markup率)&#xa;• markup_usd = billed - cost&#xa;• gross_margin = markup / billed&#xa;• 汇率换算（USD→CNY）&#xa;• 充值手续费计算" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce4ec;strokeColor=#e91e63;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="2225" y="342" width="125" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-pricing-note" value="【定价模块说明】管理员在「定价引擎」页面配置加价率/自定义单价后，每次API请求完成时，网关S11节点自动调用定价引擎，&#xa;根据实际Token用量×对应价格规则计算 cost_usd（成本）和 billed_usd（向用户收取金额），差值为平台利润 markup_usd。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#f57f17;align=left;spacingLeft=10;spacingTop=6;fontSize=11;fontColor=#e65100;" vertex="1" parent="1">
+          <mxGeometry x="2010" y="475" width="340" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw-note" value="以下为 Gateway 收到请求后自动执行的完整校验链路（用户无感知）" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=11;fontColor=#e65100;fontStyle=2;" parent="1" vertex="1">
+          <mxGeometry x="190" y="888" width="600" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw1" value="S1&#xa;Token校验&#xa;Key格式/存在性" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#e65100;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1590" y="912" width="120" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw2" value="S2&#xa;Key状态检查&#xa;启用/禁用/注销" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#e65100;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1720" y="905" width="115" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw3" value="S3&#xa;有效期验证&#xa;Key是否过期" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#e65100;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1845" y="905" width="110" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw4" value="S4&#xa;IP白名单&#xa;来源IP校验" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#e65100;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1965" y="905" width="110" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa12" value="✅" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;strokeColor=#2e7d32;fontColor=#2e7d32;" parent="1" source="p3-gw1" target="p3-gw2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa23" value="✅" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;strokeColor=#2e7d32;fontColor=#2e7d32;" parent="1" source="p3-gw2" target="p3-gw3" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa34" value="✅" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;strokeColor=#2e7d32;fontColor=#2e7d32;" parent="1" source="p3-gw3" target="p3-gw4" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-rej1" value="❌ 401 Unauthorized" style="text;html=1;fontSize=10;fontColor=#c62828;fontStyle=2;" parent="1" vertex="1">
+          <mxGeometry x="1590" y="980" width="125" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-rej2" value="❌ 401 Key无效/禁用" style="text;html=1;fontSize=10;fontColor=#c62828;fontStyle=2;" parent="1" vertex="1">
+          <mxGeometry x="1718" y="988" width="120" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-rej3" value="❌ 401 Key已过期" style="text;html=1;fontSize=10;fontColor=#c62828;fontStyle=2;" parent="1" vertex="1">
+          <mxGeometry x="1843" y="988" width="110" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-rej4" value="❌ 403 IP不在白名单" style="text;html=1;fontSize=10;fontColor=#c62828;fontStyle=2;" parent="1" vertex="1">
+          <mxGeometry x="1960" y="988" width="118" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw5" value="S5&#xa;模型权限校验&#xa;Key白名单过滤" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#e65100;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1590" y="1015" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw6" value="S6&#xa;RPM/TPM配额&#xa;当前计数是否超限" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#e65100;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1720" y="1015" width="125" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw7" value="S7&#xa;余额/预算准入&#xa;账户余额&amp;Key预算上限" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#e65100;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1855" y="1015" width="130" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw8" value="S8&#xa;路由调度&#xa;选择最优Provider/Key" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ef6c00;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="2010" y="1083.5" width="130" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa45" value="✅" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;strokeColor=#2e7d32;fontColor=#2e7d32;" parent="1" source="p3-gw4" target="p3-gw5" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa56" value="✅" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;strokeColor=#2e7d32;fontColor=#2e7d32;" parent="1" source="p3-gw5" target="p3-gw6" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa67" value="✅" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;strokeColor=#2e7d32;fontColor=#2e7d32;" parent="1" source="p3-gw6" target="p3-gw7" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa78" value="✅全部通过" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=10;strokeColor=#ef6c00;strokeWidth=2;fontColor=#e65100;" parent="1" source="p3-gw7" target="p3-gw8" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-rej5" value="❌ 403 无模型权限" style="text;html=1;fontSize=10;fontColor=#c62828;fontStyle=2;" parent="1" vertex="1">
+          <mxGeometry x="1588" y="1098" width="120" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-rej6" value="❌ 429 配额超限" style="text;html=1;fontSize=10;fontColor=#c62828;fontStyle=2;" parent="1" vertex="1">
+          <mxGeometry x="1718" y="1098" width="110" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-rej7" value="❌ 402 余额不足" style="text;html=1;fontSize=10;fontColor=#c62828;fontStyle=2;" parent="1" vertex="1">
+          <mxGeometry x="1853" y="1098" width="110" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw9" value="S9&#xa;协议转换&amp;转发&#xa;适配上游供应商格式" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ef6c00;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="2180" y="1083.5" width="140" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa89" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#ef6c00;strokeWidth=2;" parent="1" source="p3-gw8" target="p3-gw9" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw10" value="S10&#xa;统计Token用量&#xa;input/output/cache tokens" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ef6c00;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="2078" y="912" width="140" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw11" value="S11&#xa;定价引擎计算&#xa;管理员配置的加价率→&#xa;cost/billed/markup_usd" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ef6c00;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="2218" y="913" width="145" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa9-10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#ef6c00;" parent="1" source="p3-gw9" target="p3-gw10" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa10-11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#ef6c00;" parent="1" source="p3-gw10" target="p3-gw11" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw12" value="S12&#xa;扣减账户余额&#xa;通知余额管理模块" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ef6c00;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="2020" y="998" width="135" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw13" value="S13&#xa;写入消费账本&#xa;SpendLogs明细记录" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ef6c00;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="2270" y="991" width="135" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa11-12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#ef6c00;" parent="1" source="p3-gw11" target="p3-gw12" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa12-13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#ef6c00;" parent="1" source="p3-gw12" target="p3-gw13" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw14" value="S14&#xa;更新配额计数器&#xa;RPM/TPM/月度累计" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ef6c00;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="2230" y="1186" width="140" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa13-14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#ef6c00;" parent="1" source="p3-gw13" target="p3-gw14" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2338" y="1119" />
+              <mxPoint x="2330" y="1119" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3-gw15" value="S15&#xa;事件采集&amp;可观测&#xa;写请求日志/触发告警/指标上报" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ef6c00;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="2440" y="910" width="175" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gwa14-15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#ef6c00;" parent="1" source="p3-gw14" target="p3-gw15" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-gw-note2" value="【幂等保障】重复请求自动去重（基于request_id）｜【降级链路】供应方异常自动切换备用Provider" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;fontColor=#546e7a;fontStyle=2;" parent="1" vertex="1">
+          <mxGeometry x="1608" y="1148.5" width="580" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-note-key" value="【虚拟Key申请&amp;使用详细流程】&#xa;① 用户页面: 填写Key名称 → 点击「创建Key」（页面操作）&#xa;② 后台自动: 生成sk-xxx唯一字符串 → 写入keys表 → 绑定用户账户 → 默认启用（后台逻辑）&#xa;③ 用户页面: 配置模型白名单/IP白名单/RPM&amp;TPM限额/预算上限/有效期（页面操作）&#xa;④ 后台自动: 写入配额策略表 → 绑定到Key → 立即生效（后台逻辑）&#xa;⑤ 请求到达时，网关自动执行 S1→S7 校验链，全部通过才路由转发（网关自动链路）&#xa;⑥ 转发完成后，自动计费：统计用量→定价引擎→扣余额→写账本→更新配额计数器（网关自动链路）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#7b1fa2;align=left;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#4a148c;" parent="1" vertex="1">
+          <mxGeometry x="380" y="1166.5" width="920" height="125" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

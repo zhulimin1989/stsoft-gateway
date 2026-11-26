@@ -1,0 +1,339 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="880" viewBox="0 0 1480 880">
+  <defs>
+    <style>
+      .bg{fill:#f6f1e8}
+      .ent{stroke:#2f2a24;stroke-width:1.4;rx:8;ry:8}
+      .comm{fill:#dce9e2}.pol{fill:#e8f0fb}.prod{fill:#f3dfbf}.sup{fill:#d6e4f0}.glo{fill:#f5ecd7}
+      .redis{fill:#fff8ee}
+      .h{font:700 12px "Microsoft YaHei","PingFang SC",sans-serif;fill:#201c17}
+      .f{font:500 10px "Microsoft YaHei","PingFang SC",sans-serif;fill:#3f372e}
+      .pk{font:700 10px "Microsoft YaHei","PingFang SC",sans-serif;fill:#8b4513}
+      .fk{font:500 10px "Microsoft YaHei","PingFang SC",sans-serif;fill:#2e6da4}
+      .d{font:500 9px "Microsoft YaHei","PingFang SC",sans-serif;fill:#8b7f74}
+      .zone{fill:none;stroke-width:1.5;stroke-dasharray:8,4}
+      .z1{stroke:#4a8c6f}.z2{stroke:#4a7399}.z3{stroke:#b8883a}
+      .lb{font:600 13px "Microsoft YaHei","PingFang SC",sans-serif}
+      .r{stroke:#5a5148;stroke-width:1.1;fill:none;marker-end:url(#a1)}
+      .rc{stroke:#c0522e;stroke-width:1.5;fill:none;stroke-dasharray:5,3;marker-end:url(#a2)}
+      .rt{stroke:#4a8c6f;stroke-width:1.2;fill:none;stroke-dasharray:4,3;marker-end:url(#a3)}
+      .rt2{font:500 8.5px "Microsoft YaHei","PingFang SC",sans-serif;fill:#8b7f74}
+      .ann{font:500 10px "Microsoft YaHei","PingFang SC",sans-serif;fill:#c0522e}
+      .lann{font:600 11px "Microsoft YaHei","PingFang SC",sans-serif;fill:#4a7399}
+    </style>
+    <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5a5148"/></marker>
+    <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c0522e"/></marker>
+    <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a8c6f"/></marker>
+  </defs>
+
+  <rect class="bg" width="1480" height="880"/>
+
+  <!-- ===== TITLE ===== -->
+  <text class="lb" x="24" y="26" style="font-size:15px;fill:#201c17">控制面最小核心数据模型</text>
+  <text class="d" x="24" y="40">商业语言 → 执行语言的编译器 | 9个最小运行实体 + 4个商业翻译实体 | 网关只读Redis投影，不查此图任何表</text>
+
+  <!-- ============================================================ -->
+  <!-- LAYER 1: 商业层 Commercial                                    -->
+  <!-- ============================================================ -->
+  <rect class="zone z1" x="14" y="48" width="1452" height="214" rx="12" ry="12"/>
+  <text class="lb" x="30" y="68" fill="#4a8c6f">商业层 · 付费模式在这里定义（订阅/包月/买断/PAYG/混合/试用/企业合同）</text>
+  <text class="d" x="30" y="80">控制面支持任意付费模式的关键——Package 是模板，Entitlement 是实例，翻译触发点</text>
+
+  <!-- Package -->
+  <rect class="ent comm" x="28" y="88" width="210" height="120"/>
+  <text class="h" x="90" y="104">Package</text>
+  <text class="d" x="136" y="104">套餐模板</text>
+  <line x1="36" y1="110" x2="230" y2="110" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="36" y="124">PK package_id</text>
+  <text class="f" x="36" y="138">package_type</text>
+  <text class="d" x="36" y="150">subscription|monthly_pkg|onetime_pkg|payg|trial</text>
+  <text class="f" x="36" y="164">billing_cycle / base_price / currency</text>
+  <text class="f" x="36" y="178">status: draft|active|deprecated</text>
+
+  <!-- PackageQuotaTemplate -->
+  <rect class="ent comm" x="258" y="88" width="240" height="148"/>
+  <text class="h" x="288" y="104">PackageQuotaTemplate</text>
+  <text class="d" x="430" y="104">配额规则模板</text>
+  <line x1="266" y1="110" x2="490" y2="110" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="266" y="124">PK template_id</text>
+  <text class="fk" x="266" y="138">FK package_id</text>
+  <text class="f" x="266" y="152">scope_type</text>
+  <text class="d" x="266" y="164">model_specific | model_group | package_global</text>
+  <text class="f" x="266" y="178">metric: tokens|requests</text>
+  <text class="f" x="266" y="192">limit_value / period_type / on_exceed</text>
+  <text class="d" x="266" y="206">block|continue|downgrade ← 付费模式的基因</text>
+  <!-- Arrow Package -> Template -->
+  <line class="r" x1="238" y1="148" x2="258" y2="148"/>
+  <text class="rt2" x="241" y="142">1:N</text>
+
+  <!-- PackageLimitTemplate -->
+  <rect class="ent comm" x="518" y="88" width="200" height="110"/>
+  <text class="h" x="548" y="104">PackageLimitTemplate</text>
+  <text class="d" x="680" y="104">速率规则模板</text>
+  <line x1="526" y1="110" x2="710" y2="110" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="526" y="124">PK template_id</text>
+  <text class="fk" x="526" y="138">FK package_id</text>
+  <text class="f" x="526" y="152">scope_type / scope_model_ids</text>
+  <text class="f" x="526" y="166">limit_type: rpm|tpm|concurrency</text>
+  <text class="f" x="526" y="180">limit_value</text>
+  <!-- Arrow Package -> LimitTemplate -->
+  <line class="r" x1="238" y1="170" x2="518" y2="138"/>
+
+  <!-- Workspace -->
+  <rect class="ent comm" x="740" y="88" width="195" height="88"/>
+  <text class="h" x="796" y="104">Workspace</text>
+  <text class="d" x="848" y="104">★隔离单元</text>
+  <line x1="748" y1="110" x2="927" y2="110" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="748" y="124">PK workspace_id</text>
+  <text class="f" x="748" y="138">name / status</text>
+  <text class="d" x="748" y="152">配额/Key/预算以此为边界</text>
+  <text class="d" x="748" y="164">多Key共享同一配额池</text>
+
+  <!-- Entitlement -->
+  <rect class="ent comm" x="955" y="88" width="240" height="120"/>
+  <text class="h" x="1025" y="104">Entitlement</text>
+  <text class="d" x="1090" y="104">权益实例</text>
+  <line x1="963" y1="110" x2="1187" y2="110" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="963" y="124">PK entitlement_id</text>
+  <text class="fk" x="963" y="138">FK workspace_id</text>
+  <text class="fk" x="963" y="152">FK package_id  ← 来源套餐溯源</text>
+  <text class="f" x="963" y="166">effective_from / effective_to</text>
+  <text class="f" x="963" y="180">status: active|expired|suspended</text>
+  <!-- Arrow Workspace -> Entitlement -->
+  <line class="r" x1="935" y1="132" x2="955" y2="132"/>
+  <text class="rt2" x="938" y="126">1:N</text>
+
+  <!-- Translation annotation -->
+  <rect x="1215" y="92" width="236" height="60" rx="6" fill="#fff8dc" stroke="#4a8c6f" stroke-width="0.8"/>
+  <text class="d" x="1225" y="108" style="fill:#2e7d32;font-weight:600">Entitlement 创建时触发：</text>
+  <text class="d" x="1225" y="122">展开 PackageQuotaTemplate</text>
+  <text class="d" x="1225" y="136">→ QuotaPolicy(user) × N</text>
+  <text class="d" x="1225" y="150">展开 PackageLimitTemplate</text>
+
+  <!-- ============================================================ -->
+  <!-- SEPARATOR 1: Translation arrow                                -->
+  <!-- ============================================================ -->
+  <line x1="740" y1="264" x2="740" y2="280" stroke="#4a8c6f" stroke-width="2" marker-end="url(#a3)"/>
+  <text class="lann" x="630" y="275">Entitlement 创建时翻译 →</text>
+  <text class="d" x="630" y="287">Package模板 展开成 QuotaPolicy + LimitPolicy，挂载到 Workspace 或 APIKey scope</text>
+
+  <!-- ============================================================ -->
+  <!-- LAYER 2: 核心策略层 Core Policy                               -->
+  <!-- ============================================================ -->
+  <rect class="zone z2" x="14" y="294" width="1452" height="268" rx="12" ry="12"/>
+  <text class="lb" x="30" y="314" fill="#4a7399">核心策略层 · 9个最小实体（网关运行的直接数据源）</text>
+
+  <!-- ===== AUTH CLUSTER ===== -->
+  <!-- APIKey -->
+  <rect class="ent pol" x="28" y="324" width="225" height="160"/>
+  <text class="h" x="108" y="340">APIKey</text>
+  <text class="d" x="150" y="340">调用凭证</text>
+  <line x1="36" y1="346" x2="245" y2="346" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="36" y="360">PK api_key_id</text>
+  <text class="fk" x="36" y="374">FK workspace_id  ← 归属隔离单元</text>
+  <text class="pk" x="36" y="388">key_hash CHAR(64)  库内只存哈希</text>
+  <text class="f" x="36" y="402">status / expires_at</text>
+  <text class="f" x="36" y="416">rpm_limit / tpm_limit  Key级速率覆盖</text>
+  <text class="f" x="36" y="430">max_concurrency / ip_whitelist</text>
+  <text class="d" x="36" y="444">↓ 编译到 gw:keymeta:{key_hash}</text>
+
+  <!-- APIKeyModelGrant -->
+  <rect class="ent pol" x="28" y="496" width="225" height="58"/>
+  <text class="h" x="60" y="512">APIKeyModelGrant</text>
+  <text class="d" x="188" y="512">模型授权</text>
+  <line x1="36" y1="518" x2="245" y2="518" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="36" y="532">PK grant_id</text>
+  <text class="fk" x="36" y="546">FK api_key_id / logical_model_id / status</text>
+  <!-- APIKey -> Grant -->
+  <line class="r" x1="140" y1="484" x2="140" y2="496"/>
+  <text class="rt2" x="145" y="492">1:N</text>
+
+  <!-- ===== QUOTA CLUSTER ===== -->
+  <!-- QuotaPolicy -->
+  <rect class="ent pol" x="275" y="324" width="250" height="162"/>
+  <text class="h" x="350" y="340">QuotaPolicy</text>
+  <text class="d" x="410" y="340">配额约束</text>
+  <line x1="283" y1="346" x2="517" y2="346" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="283" y="360">PK quota_policy_id</text>
+  <text class="f" x="283" y="374">quota_side: user | supplier</text>
+  <text class="f" x="283" y="388">scope_type: workspace|api_key|...</text>
+  <text class="f" x="283" y="402">scope_id / metric: tokens|requests</text>
+  <text class="f" x="283" y="416">limit_value / period_type</text>
+  <text class="d" x="283" y="428">none|daily|monthly|contract</text>
+  <text class="f" x="283" y="442">on_exceed: block|continue|downgrade</text>
+  <text class="d" x="283" y="456">↓ 编译到 KeyMeta.QuotaRefs[]</text>
+  <text class="d" x="283" y="468">Redis: pending + settled 双桶</text>
+
+  <!-- LimitPolicy -->
+  <rect class="ent pol" x="275" y="498" width="250" height="58"/>
+  <text class="h" x="340" y="514">LimitPolicy</text>
+  <text class="d" x="407" y="514">速率/并发约束</text>
+  <line x1="283" y1="520" x2="517" y2="520" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="283" y="534">PK limit_policy_id</text>
+  <text class="fk" x="283" y="548">scope_type/scope_id  limit_type: rpm|tpm|cc  limit_value</text>
+
+  <!-- ===== PRODUCT CLUSTER ===== -->
+  <!-- LogicalModel -->
+  <rect class="ent prod" x="547" y="324" width="210" height="128"/>
+  <text class="h" x="608" y="340">LogicalModel</text>
+  <text class="d" x="678" y="340">逻辑模型</text>
+  <line x1="555" y1="346" x2="749" y2="346" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="555" y="360">PK logical_model_id</text>
+  <text class="pk" x="555" y="374">model_name UNIQUE  对外模型名</text>
+  <text class="f" x="555" y="388">category / capabilities[]</text>
+  <text class="f" x="555" y="402">context_window / max_output_tokens</text>
+  <text class="f" x="555" y="416">status / is_public</text>
+  <text class="d" x="555" y="430">↓ 编译到 gw:model_catalog</text>
+  <text class="d" x="555" y="444">↓ RouteConfig 的键（按model_name查路由）</text>
+
+  <!-- ModelPool ★ -->
+  <rect class="ent prod" x="547" y="464" width="210" height="94" rx="4" ry="4" style="stroke:#b8883a;stroke-width:2"/>
+  <text class="h" x="600" y="480">ModelPool ★</text>
+  <text class="d" x="680" y="480">路由执行单元</text>
+  <line x1="555" y1="486" x2="749" y2="486" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="555" y="500">PK model_pool_id</text>
+  <text class="fk" x="555" y="514">FK logical_model_id / provider_id</text>
+  <text class="fk" x="555" y="528">FK provider_credential_id</text>
+  <text class="f" x="555" y="542">upstream_model_name  routing_priority/weight  status</text>
+  <!-- LogicalModel -> ModelPool -->
+  <line class="r" x1="652" y1="452" x2="652" y2="464"/>
+  <text class="rt2" x="657" y="460">1:N</text>
+
+  <!-- ModelGrant -> LogicalModel ref arrow -->
+  <path class="r" d="M 253,525 L 547,452 L 547,410"/>
+  <text class="rt2" x="380" y="488">ref LogicalModel</text>
+
+  <!-- ===== SUPPLY CLUSTER ===== -->
+  <!-- Provider -->
+  <rect class="ent sup" x="779" y="324" width="200" height="100"/>
+  <text class="h" x="836" y="340">Provider</text>
+  <text class="d" x="876" y="340">上游厂商</text>
+  <line x1="787" y1="346" x2="971" y2="346" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="787" y="360">PK provider_id</text>
+  <text class="pk" x="787" y="374">provider_code UNIQUE</text>
+  <text class="f" x="787" y="388">api_style: openai|anthropic|gemini|custom</text>
+  <text class="f" x="787" y="402">base_url / status</text>
+  <text class="d" x="787" y="414">↓ 编译到 gw:providers</text>
+
+  <!-- ProviderCredential -->
+  <rect class="ent sup" x="779" y="436" width="200" height="120"/>
+  <text class="h" x="816" y="452">ProviderCredential</text>
+  <text class="d" x="930" y="452">执行凭证</text>
+  <line x1="787" y1="458" x2="971" y2="458" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="pk" x="787" y="472">PK provider_credential_id</text>
+  <text class="fk" x="787" y="486">FK provider_id</text>
+  <text class="pk" x="787" y="500">ciphertext  KMS加密，不存明文</text>
+  <text class="f" x="787" y="514">status: enabled|cooldown|revoked</text>
+  <text class="f" x="787" y="528">rpm_limit / weight / priority</text>
+  <text class="d" x="787" y="542">↓ 编译到 gw:keypool</text>
+  <!-- Provider -> Credential -->
+  <line class="r" x1="879" y1="424" x2="879" y2="436"/>
+  <text class="rt2" x="884" y="432">1:N</text>
+
+  <!-- ModelPool -> Provider ref -->
+  <line class="r" x1="757" y1="504" x2="779" y2="490"/>
+  <text class="rt2" x="758" y="500">ref</text>
+  <!-- ModelPool -> Credential ref -->
+  <line class="r" x1="757" y1="520" x2="779" y2="512"/>
+
+  <!-- ===== GLOBAL ===== -->
+  <!-- PlatformConfig -->
+  <rect class="ent glo" x="999" y="344" width="210" height="96"/>
+  <text class="h" x="1048" y="360">PlatformConfig</text>
+  <text class="d" x="1148" y="360">全局参数</text>
+  <line x1="1007" y1="366" x2="1201" y2="366" stroke="#2f2a24" stroke-width="0.4"/>
+  <text class="f" x="1007" y="380">config_key / config_value JSONB</text>
+  <text class="f" x="1007" y="394">timeout_ms / max_retries</text>
+  <text class="f" x="1007" y="408">circuit_breaker_threshold</text>
+  <text class="f" x="1007" y="422">default_fallback_action</text>
+  <text class="d" x="1007" y="436">↓ 编译到 gw:platform:config</text>
+
+  <!-- Compilation note -->
+  <rect x="1230" y="334" width="218" height="126" rx="6" fill="#fff8ee" stroke="#b8883a" stroke-width="0.8"/>
+  <text class="d" x="1240" y="352" style="fill:#8b4513;font-weight:600">编译器的职责：</text>
+  <text class="d" x="1240" y="368">任何实体变更 → 入编译队列</text>
+  <text class="d" x="1240" y="382">→ 重新计算对应投影</text>
+  <text class="d" x="1240" y="396">→ 写入Redis</text>
+  <text class="d" x="1240" y="410">→ Pub/Sub通知网关</text>
+  <text class="d" x="1240" y="424" style="fill:#c0522e">APIKey吊销走P0通道</text>
+  <text class="d" x="1240" y="438">不进编译队列，直接写</text>
+  <text class="d" x="1240" y="452">gw:security:policy 立即生效</text>
+
+  <!-- ============================================================ -->
+  <!-- SEPARATOR 2: Compilation arrow                                -->
+  <!-- ============================================================ -->
+  <line x1="740" y1="566" x2="740" y2="582" stroke="#c0522e" stroke-width="2" marker-end="url(#a2)"/>
+  <text class="ann" x="610" y="578">编译器 Compiler →</text>
+  <text class="d" x="610" y="590">策略层任意实体变更 → 触发对应Redis投影重新计算，网关 Pub/Sub 局部重载，不重启</text>
+
+  <!-- ============================================================ -->
+  <!-- LAYER 3: Redis 执行投影                                        -->
+  <!-- ============================================================ -->
+  <rect class="zone z3" x="14" y="596" width="1452" height="88" rx="10" ry="10"/>
+  <text class="lb" x="30" y="616" fill="#b8883a">执行投影层 · 7类 Redis 投影（网关热路径唯一读取来源，不查上面任何数据库表）</text>
+
+  <!-- 7 Redis boxes -->
+  <!-- gw:keymeta -->
+  <rect class="ent redis" x="28" y="624" width="185" height="50" rx="4"/>
+  <text class="h" x="52" y="640" style="font-size:10px">gw:keymeta</text>
+  <line x1="36" y1="644" x2="205" y2="644" stroke="#2f2a24" stroke-width="0.3"/>
+  <text class="d" x="36" y="658">身份+授权+QuotaRefs+LimitRefs</text>
+  <text class="d" x="36" y="668">← APIKey+Grant+QuotaPolicy+LimitPolicy</text>
+
+  <!-- gw:routes -->
+  <rect class="ent redis" x="223" y="624" width="185" height="50" rx="4"/>
+  <text class="h" x="263" y="640" style="font-size:10px">gw:routes</text>
+  <line x1="231" y1="644" x2="400" y2="644" stroke="#2f2a24" stroke-width="0.3"/>
+  <text class="d" x="231" y="658">候选ModelPool + 降级链</text>
+  <text class="d" x="231" y="668">← LogicalModel + ModelPool</text>
+
+  <!-- gw:keypool -->
+  <rect class="ent redis" x="418" y="624" width="185" height="50" rx="4"/>
+  <text class="h" x="455" y="640" style="font-size:10px">gw:keypool</text>
+  <line x1="426" y1="644" x2="595" y2="644" stroke="#2f2a24" stroke-width="0.3"/>
+  <text class="d" x="426" y="658">凭证池 + 供应商侧QuotaRefs</text>
+  <text class="d" x="426" y="668">← ModelPool + ProviderCredential</text>
+
+  <!-- gw:model_catalog -->
+  <rect class="ent redis" x="613" y="624" width="185" height="50" rx="4"/>
+  <text class="h" x="635" y="640" style="font-size:10px">gw:model_catalog</text>
+  <line x1="621" y1="644" x2="790" y2="644" stroke="#2f2a24" stroke-width="0.3"/>
+  <text class="d" x="621" y="658">模型目录 + 能力声明</text>
+  <text class="d" x="621" y="668">← LogicalModel</text>
+
+  <!-- gw:providers -->
+  <rect class="ent redis" x="808" y="624" width="185" height="50" rx="4"/>
+  <text class="h" x="848" y="640" style="font-size:10px">gw:providers</text>
+  <line x1="816" y1="644" x2="985" y2="644" stroke="#2f2a24" stroke-width="0.3"/>
+  <text class="d" x="816" y="658">端点 + 协议风格</text>
+  <text class="d" x="816" y="668">← Provider</text>
+
+  <!-- gw:platform:config -->
+  <rect class="ent redis" x="1003" y="624" width="185" height="50" rx="4"/>
+  <text class="h" x="1013" y="640" style="font-size:10px">gw:platform:config</text>
+  <line x1="1011" y1="644" x2="1180" y2="644" stroke="#2f2a24" stroke-width="0.3"/>
+  <text class="d" x="1011" y="658">超时/重试/熔断/全局限流</text>
+  <text class="d" x="1011" y="668">← PlatformConfig</text>
+
+  <!-- gw:security:policy -->
+  <rect class="ent redis" x="1198" y="624" width="185" height="50" rx="4" style="stroke:#c0522e"/>
+  <text class="h" x="1218" y="640" style="font-size:10px;fill:#c0522e">gw:security:policy</text>
+  <line x1="1206" y1="644" x2="1375" y2="644" stroke="#2f2a24" stroke-width="0.3"/>
+  <text class="d" x="1206" y="658">吊销列表 + 封禁</text>
+  <text class="d" x="1206" y="668">P0通道直写，不经编译队列</text>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER: 付费模式翻译表                                         -->
+  <!-- ============================================================ -->
+  <rect x="14" y="696" width="1452" height="170" rx="8" ry="8" fill="#fffdf9" stroke="#d0c8bc" stroke-width="0.8"/>
+  <text class="h" x="28" y="716" style="font-size:11px">付费模式 → 底层执行参数翻译表（控制面编译器的核心逻辑）</text>
+  <line x1="28" y1="722" x2="1452" y2="722" stroke="#e0d8cc" stroke-width="0.6"/>
+  <text class="f" x="28" y="738">时间订阅制：APIKey.expires_at=到期日  +  LimitPolicy(rpm/tpm 体现Tier)  →  QuotaPolicy 无需设置</text>
+  <text class="f" x="28" y="754">包月套餐：  QuotaPolicy(tokens, limit=N, period=monthly, on_exceed=block)  → 月初定时任务清零Redis settled</text>
+  <text class="f" x="28" y="770">买断包量：  QuotaPolicy(tokens, limit=N, period=none, on_exceed=block)   → 用完即止，不重置</text>
+  <text class="f" x="28" y="786">按量付费：  QuotaPolicy(tokens, limit=0, on_exceed=continue)            → 0=不限，continue=放行并计量入账</text>
+  <text class="f" x="28" y="802">混合模式：  QuotaPolicy(tokens, limit=N, period=monthly, on_exceed=continue) + expires_at  → 超额放行计费</text>
+  <text class="f" x="28" y="818">免费试用：  QuotaPolicy(tokens, limit=N, period=none, on_exceed=block)   + APIKey.expires_at  → 双重限制</text>
+  <text class="d" x="28" y="836">关键：on_exceed=block→预付停止 | continue→后付计量 | downgrade→套餐降级  网关永远不变，付费模式在这里翻译</text>
+  <text class="d" x="28" y="854">最小9实体（右上角无商业层）即可让网关运行；加入Workspace+Entitlement+Package族后，控制面升级为完整的商业语言→执行语言编译器</text>
+
+</svg>

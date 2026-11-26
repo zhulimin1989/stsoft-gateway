@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gateway Debug Console</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  pre.json { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; max-height: 60vh; overflow: auto; }
+  .tab-btn { padding: 8px 16px; border-bottom: 2px solid transparent; cursor: pointer; }
+  .tab-btn.active { border-color: #2563eb; color: #2563eb; font-weight: 600; }
+  .tab-btn:hover { background: #f3f4f6; }
+  table { font-size: 13px; }
+  th { background: #f9fafb; text-align: left; padding: 6px 10px; border-bottom: 1px solid #e5e7eb; }
+  td { padding: 6px 10px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge-ok { background: #d1fae5; color: #065f46; }
+  .badge-warn { background: #fef3c7; color: #92400e; }
+  .badge-err { background: #fee2e2; color: #991b1b; }
+  .badge-info { background: #dbeafe; color: #1e40af; }
+  .btn { padding: 4px 12px; border-radius: 4px; font-size: 13px; cursor: pointer; border: 1px solid #d1d5db; }
+  .btn-primary { background: #2563eb; color: white; border-color: #2563eb; }
+  .btn-danger { background: #dc2626; color: white; border-color: #dc2626; }
+  .btn:hover { opacity: 0.9; }
+  input[type=text], textarea, select { border: 1px solid #d1d5db; border-radius: 4px; padding: 4px 8px; font-size: 13px; }
+</style>
+</head>
+<body class="bg-gray-50">
+
+<div x-data="app()" x-init="init()" class="min-h-screen">
+
+  <!-- Token gate -->
+  <div x-show="!token" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded shadow w-96">
+      <h2 class="text-lg font-bold mb-3">🔐 Gateway Debug Console</h2>
+      <p class="text-sm text-gray-600 mb-3">Enter GATEWAY_ADMIN_SECRET to continue:</p>
+      <input type="password" x-model="tokenInput" class="w-full mb-3" @keyup.enter="saveToken()" placeholder="admin token">
+      <button class="btn btn-primary w-full" @click="saveToken()">Unlock</button>
+    </div>
+  </div>
+
+  <!-- Main UI -->
+  <div x-show="token">
+
+    <!-- Header -->
+    <div class="bg-white border-b shadow-sm sticky top-0 z-30">
+      <div class="px-6 py-3 flex items-center justify-between">
+        <h1 class="font-bold text-lg">🛠 Gateway Debug Console</h1>
+        <div class="text-xs text-gray-600">
+          writes_allowed = <span x-text="summary.writes_allowed ? 'YES ⚠️' : 'NO (read-only)'"
+                                 :class="summary.writes_allowed ? 'text-red-600 font-bold' : ''"></span>
+          | publisher_pg = <span x-text="summary.publisher_pg_configured ? '✓' : '✗'"></span>
+          | publisher_http = <span x-text="summary.publisher_http_configured ? '✓' : '✗'"></span>
+          | <button class="btn ml-2" @click="logout()">Logout</button>
+        </div>
+      </div>
+      <div class="px-6 flex gap-1 border-t">
+        <template x-for="t in tabs" :key="t">
+          <div class="tab-btn" :class="{active: tab === t}" @click="tab = t" x-text="t"></div>
+        </template>
+      </div>
+    </div>
+
+    <div class="p-6">
+
+      <!-- ─────── Overview ─────── -->
+      <div x-show="tab === '总览'" x-cloak>
+        <div class="grid grid-cols-4 gap-4 mb-4">
+          <div class="bg-white rounded shadow p-4">
+            <div class="text-xs text-gray-500">Providers</div>
+            <div class="text-2xl font-bold" x-text="summary.providers_count ?? '-'"></div>
+          </div>
+          <div class="bg-white rounded shadow p-4">
+            <div class="text-xs text-gray-500">Models</div>
+            <div class="text-2xl font-bold" x-text="summary.models_count ?? '-'"></div>
+          </div>
+          <div class="bg-white rounded shadow p-4">
+            <div class="text-xs text-gray-500">Routes</div>
+            <div class="text-2xl font-bold" x-text="summary.routes_count ?? '-'"></div>
+          </div>
+          <div class="bg-white rounded shadow p-4">
+            <div class="text-xs text-gray-500">KeyPool keys total</div>
+            <div class="text-2xl font-bold" x-text="summary.keypool_keys ?? '-'"></div>
+            <div class="text-xs text-gray-400 mt-1">
+              across <span x-text="summary.keypools_count ?? '-'"></span> provider(s)
+            </div>
+          </div>
+          <div class="bg-white rounded shadow p-4">
+            <div class="text-xs text-gray-500">Revoked Keys</div>
+            <div class="text-2xl font-bold" x-text="summary.revoked_keys_count ?? '-'"></div>
+          </div>
+          <div class="bg-white rounded shadow p-4">
+            <div class="text-xs text-gray-500">Blocked IPs</div>
+            <div class="text-2xl font-bold" x-text="summary.blocked_ips_count ?? '-'"></div>
+          </div>
+          <div class="bg-white rounded shadow p-4">
+            <div class="text-xs text-gray-500">Outbox pending</div>
+            <div class="text-2xl font-bold" x-text="outboxStats.pending ?? '-'"></div>
+          </div>
+          <div class="bg-white rounded shadow p-4">
+            <div class="text-xs text-gray-500">Outbox dead_letter</div>
+            <div class="text-2xl font-bold text-red-600" x-text="outboxStats.dead_letter ?? '-'"></div>
+          </div>
+        </div>
+        <div class="bg-white rounded shadow p-4 mb-4">
+          <h3 class="font-bold mb-2">Known api_types</h3>
+          <template x-for="t in summary.known_api_types || []" :key="t">
+            <span class="badge badge-info mr-2" x-text="t"></span>
+          </template>
+        </div>
+
+        <!-- Redis raw scoreboard: 让用户一眼对比 gateway 看到的 vs Redis 真实存在的 -->
+        <div class="bg-white rounded shadow p-4 mb-4">
+          <h3 class="font-bold mb-2">🗄 Redis 关键 key 概况</h3>
+          <table class="w-full text-sm">
+            <thead><tr><th>Redis key</th><th>type</th><th>size</th><th>gateway 内存对应</th></tr></thead>
+            <tbody>
+              <template x-for="row in overviewRedisKeys" :key="row.key">
+                <tr class="hover:bg-gray-50">
+                  <td class="font-mono" x-text="row.key"></td>
+                  <td><span class="badge badge-info" x-text="row.type"></span></td>
+                  <td x-text="row.size"></td>
+                  <td x-text="row.gateway"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+          <div class="text-xs text-gray-500 mt-2" x-text="overviewRedisErr ? '⚠ ' + overviewRedisErr : ''"></div>
+        </div>
+
+        <div class="flex gap-2">
+          <button class="btn btn-primary" @click="reloadAll()">🔄 Reload All Tabs</button>
+          <button class="btn" @click="triggerReloadConfig()">⚡ Force Reload from Redis</button>
+          <button class="btn btn-danger" @click="flushGW()">💀 Flush gw:* (DANGER)</button>
+        </div>
+      </div>
+
+      <!-- ─────── Providers ─────── -->
+      <div x-show="tab === 'Providers'" x-cloak>
+        <!-- Unified data table — union of memory + Redis keys, each row tagged with sync status -->
+        <div class="bg-white rounded shadow p-4 mb-4"
+             x-data="{ rows: unifyMapRows(providers, redisHash(rawProviders)) }"
+             x-effect="rows = unifyMapRows(providers, redisHash(rawProviders))">
+          <div class="flex justify-between mb-3">
+            <h3 class="font-bold">Providers (union: memory ∪ Redis)</h3>
+            <div class="flex gap-2">
+              <button class="btn" @click="loadProviders()">Refresh</button>
+            </div>
+          </div>
+          <div class="text-xs text-gray-500 mb-2">
+            点行查看详情；<code>protocol_bindings</code> 是当前 Gateway 实际用于协议选择的 Provider 配置。
+            状态:
+            <span class="badge badge-ok">match</span> 一致 ·
+            <span class="badge badge-err">diff</span> 值不一致 ·
+            <span class="badge badge-warn">mem_only</span> 内存有 Redis 无 ·
+            <span class="badge badge-warn">redis_only</span> Redis 有内存无
+          </div>
+          <table class="w-full">
+            <thead>
+              <tr><th>sync</th><th>ID</th><th>name</th><th>code</th><th>protocol_bindings</th><th>default_binding</th><th>base_url</th><th>key_strategy</th><th>status</th><th>revision</th></tr>
+            </thead>
+            <tbody>
+              <template x-for="row in rows" :key="row.id">
+                <tr class="hover:bg-gray-100"
+                    :class="rowClassForStatus(row.status)">
+                  <td @click="showRowDiff('Provider', row)" class="cursor-pointer"><span class="badge" :class="badgeClassForStatus(row.status)" x-text="row.status"></span></td>
+                  <td @click="showRowDiff('Provider', row)" class="cursor-pointer font-mono text-xs" x-text="row.id"></td>
+                  <td @click="showRowDiff('Provider', row)" class="cursor-pointer" x-text="row.data.name || '-'"></td>
+                  <td @click="showRowDiff('Provider', row)" class="cursor-pointer" x-text="row.data.code || '-'"></td>
+                  <td @click="showRowDiff('Provider', row)" class="cursor-pointer">
+                    <template x-for="(b, idx) in providerBindingLabels(row.data)" :key="idx + ':' + b">
+                      <span class="badge badge-info mr-1 mb-1" x-text="b"></span>
+                    </template>
+                    <span x-show="providerBindingLabels(row.data).length === 0" class="badge badge-warn">(empty)</span>
+                  </td>
+                  <td @click="showRowDiff('Provider', row)" class="cursor-pointer font-mono text-xs" x-text="row.data.default_protocol_binding || '-'"></td>
+                  <td @click="showRowDiff('Provider', row)" class="cursor-pointer font-mono text-xs" x-text="row.data.base_url || '-'"></td>
+                  <td @click="showRowDiff('Provider', row)" class="cursor-pointer font-mono text-xs" x-text="row.data.key_strategy || '-'"></td>
+                  <td @click="showRowDiff('Provider', row)" class="cursor-pointer" x-text="row.data.status || '-'"></td>
+                  <td @click="showRowDiff('Provider', row)" class="cursor-pointer font-mono text-xs" x-text="row.data.revision || '-'"></td>
+                </tr>
+              </template>
+              <tr x-show="rows.length === 0"><td colspan="10" class="text-center text-gray-400 py-4">no data</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─────── Models ─────── -->
+      <div x-show="tab === 'Models'" x-cloak>
+        <!-- Unified models table -->
+        <div class="bg-white rounded shadow p-4 mb-4"
+             x-data="{ rows: unifyMapRows(models, redisHash(rawModelCatalog)) }"
+             x-effect="rows = unifyMapRows(models, redisHash(rawModelCatalog))">
+          <div class="flex justify-between mb-3">
+            <h3 class="font-bold">Models Catalog (union: memory ∪ Redis)</h3>
+            <button class="btn" @click="loadModels()">Refresh</button>
+          </div>
+          <table class="w-full">
+            <thead>
+              <tr><th>sync</th><th>Model ID</th><th>display_name</th><th>capabilities</th><th>context</th><th>routes</th></tr>
+            </thead>
+            <tbody>
+              <template x-for="row in rows" :key="row.id">
+                <tr class="hover:bg-gray-100 cursor-pointer" :class="rowClassForStatus(row.status)"
+                    @click="showRowDiff('Model', row)">
+                  <td><span class="badge" :class="badgeClassForStatus(row.status)" x-text="row.status"></span></td>
+                  <td class="font-mono" x-text="row.id"></td>
+                  <td x-text="row.data.display_name || '-'"></td>
+                  <td class="text-xs" x-text="(row.data.capabilities || []).join(', ')"></td>
+                  <td x-text="row.data.context_window || '-'"></td>
+                  <td><span class="badge badge-info" x-text="(routes[row.id] && routes[row.id].providers && routes[row.id].providers.length) || 0"></span></td>
+                </tr>
+              </template>
+              <tr x-show="rows.length === 0"><td colspan="6" class="text-center text-gray-400 py-4">no data</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Unified routes table -->
+        <div class="bg-white rounded shadow p-4 mb-4"
+             x-data="{ rows: unifyMapRows(routes, redisHash(rawRoutes)) }"
+             x-effect="rows = unifyMapRows(routes, redisHash(rawRoutes))">
+          <h3 class="font-bold mb-3">Routes (union: memory ∪ Redis)</h3>
+          <table class="w-full">
+            <thead><tr><th>sync</th><th>Model ID</th><th>providers</th><th>fallback_model</th></tr></thead>
+            <tbody>
+              <template x-for="row in rows" :key="row.id">
+                <tr class="hover:bg-gray-100 cursor-pointer" :class="rowClassForStatus(row.status)"
+                    @click="showRowDiff('Route', row)">
+                  <td><span class="badge" :class="badgeClassForStatus(row.status)" x-text="row.status"></span></td>
+                  <td class="font-mono" x-text="row.id"></td>
+                  <td class="text-xs" x-text="((row.data.providers || []).map(p => p.provider_id).join(', '))"></td>
+                  <td x-text="row.data.fallback_model || '-'"></td>
+                </tr>
+              </template>
+              <tr x-show="rows.length === 0"><td colspan="4" class="text-center text-gray-400 py-4">no data</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─────── ModelMap (PR-22I: join + PR-22J: runtime resolve dry-run) ─────── -->
+      <div x-show="tab === 'RouteConfig'" x-cloak>
+        <!-- PR-22J: Runtime resolve dry-run -->
+        <div class="bg-white rounded shadow p-4 mb-4">
+          <div class="flex items-center gap-3 mb-3">
+            <h3 class="font-bold">🔍 Resolve a model — 跑一遍 normalize / alias / capability / compliance filter</h3>
+            <span class="badge badge-info">routing.ExplainRouting dry-run</span>
+          </div>
+          <p class="text-xs text-gray-500 mb-3">
+            输入客户端实际请求里 <code>model</code> 字段的字符串(比如 <code>openai/gpt-4o</code> 或 <code>gpt-4o</code>),gateway 会跑同一条 planner 路径告诉你:
+            normalize 后的 model id、alias 重定向到哪、候选 routes、每条 route 在 capability / compliance / required_params filter 上是否被拒、拒因是什么。
+            用于排查"静态 ModelMap 看着对但 /v1/chat/completions 仍返 no_available_provider"的情况。
+          </p>
+          <div class="flex gap-2 mb-3">
+            <input type="text" x-model="resolveModelName" placeholder="model name (e.g. gpt-4o or openai/gpt-4o)"
+                   class="flex-1" @keyup.enter="runResolveModel()">
+            <button class="btn btn-primary" @click="runResolveModel()">Resolve</button>
+            <button class="btn" @click="resolveResult = null">Clear</button>
+          </div>
+          <div x-show="resolveResult" class="bg-gray-50 p-3 rounded text-xs">
+            <div x-show="resolveResult?.alias_resolved_to" class="mb-2">
+              <span class="badge badge-info">alias</span>
+              <code x-text="resolveResult.input_model + ' → ' + resolveResult.alias_resolved_to"></code>
+            </div>
+            <div x-show="resolveResult?.error" class="bg-red-50 p-2 rounded mb-2">
+              <strong>❌ Rejected:</strong>
+              <code x-text="JSON.stringify(resolveResult.error)"></code>
+            </div>
+            <div x-show="resolveResult?.result">
+              <div class="mb-2">
+                <span class="badge badge-info" x-text="'strategy: ' + (resolveResult.result?.route_selection?.strategy || '-')"></span>
+                <span class="badge badge-info" x-text="'evaluated routes: ' + (resolveResult.result?.evaluations?.length || 0)"></span>
+              </div>
+              <table class="w-full text-xs bg-white">
+                <thead>
+                  <tr>
+                    <th class="text-left">provider</th>
+                    <th class="text-left">upstream_model</th>
+                    <th class="text-left">accepted</th>
+                    <th class="text-left">reject_stage</th>
+                    <th class="text-left">reject_reason</th>
+                    <th class="text-right">prio/wt</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="(ev, i) in (resolveResult.result?.evaluations || [])" :key="i">
+                    <tr class="border-t">
+                      <td class="font-mono py-1" x-text="ev.provider_id"></td>
+                      <td class="font-mono py-1" x-text="ev.upstream_model"></td>
+                      <td class="py-1">
+                        <span class="badge" :class="ev.accepted ? 'badge-ok' : 'badge-err'"
+                              x-text="ev.accepted ? 'accepted' : 'rejected'"></span>
+                      </td>
+                      <td class="py-1" x-text="ev.reject_stage || ''"></td>
+                      <td class="py-1" x-text="ev.reject_reason || ''"></td>
+                      <td class="text-right font-mono py-1"
+                          x-text="(ev.priority || 0) + ' / ' + (ev.weight || 0)"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+              <details class="mt-2">
+                <summary class="cursor-pointer text-gray-600">raw ExplainResult</summary>
+                <pre class="json bg-white p-2 rounded mt-1 max-h-96 overflow-auto" x-text="JSON.stringify(resolveResult.result, null, 2)"></pre>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        <!-- PR-22I: 静态 join table -->
+        <div class="bg-white rounded shadow p-4 mb-4">
+          <div class="flex items-center gap-3 mb-3">
+            <h3 class="font-bold">🧭 RouteConfig — 每个模型 × provider 的解析链路 + verdict</h3>
+            <span class="badge badge-info" x-text="'rows ' + (modelMapRows.length || 0)"></span>
+            <button class="btn ml-auto" @click="loadModelMap()">Refresh</button>
+          </div>
+
+          <!-- Top-line verdict summary cards -->
+          <div class="flex flex-wrap gap-2 mb-3 text-xs">
+            <template x-for="(count, v) in modelMapSummary" :key="v">
+              <span class="badge cursor-pointer" :class="verdictBadgeClass(v)"
+                    @click="modelMapVerdictFilter = (modelMapVerdictFilter === v ? '' : v)"
+                    x-text="v + ': ' + count"></span>
+            </template>
+          </div>
+
+          <p class="text-xs text-gray-500 mb-3">
+            数据来源:gateway in-memory snapshot (ModelCatalog × Routes × Providers × KeyPool 四源 join)。
+            verdict 取值含义:
+            <span class="font-mono">usable</span> = 链路完整可服务;
+            <span class="font-mono">degraded_cooling</span> = 所有启用 key 正在 cooling;
+            <span class="font-mono">no_active_keys</span> = 配置 OK 但 keypool 空 / 全 disabled;
+            <span class="font-mono">route_disabled / provider_disabled</span> = 配置被关;
+            <span class="font-mono">provider_not_found</span> = route 引用了不存在的 provider_id(典型配错);
+            <span class="font-mono">no_route_configured</span> = ModelCatalog 有但 Routes 没;
+            <span class="font-mono">orphan_route</span> = Routes 引用了不存在的 model_id。
+          </p>
+
+          <div class="flex gap-2 mb-3">
+            <input type="text" x-model="modelMapFilter" placeholder="filter by model / provider / upstream / reason (substring)"
+                   class="flex-1">
+            <select x-model="modelMapVerdictFilter" class="w-44">
+              <option value="">(any verdict)</option>
+              <option value="usable">usable</option>
+              <option value="degraded_cooling">degraded_cooling</option>
+              <option value="no_active_keys">no_active_keys</option>
+              <option value="route_disabled">route_disabled</option>
+              <option value="provider_disabled">provider_disabled</option>
+              <option value="provider_not_found">provider_not_found</option>
+              <option value="no_route_configured">no_route_configured</option>
+              <option value="orphan_route">orphan_route</option>
+            </select>
+          </div>
+
+          <table class="w-full text-xs">
+            <thead>
+              <tr>
+                <th class="text-left">verdict</th>
+                <th class="text-left">model_id</th>
+                <th class="text-left">provider_id</th>
+                <th class="text-left">upstream_model</th>
+                <th class="text-left">route</th>
+                <th class="text-left">provider</th>
+                <th class="text-right">keys (en / cool / dis)</th>
+                <th class="text-left">reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(row, idx) in filteredModelMap()" :key="row.model_id + '|' + (row.provider_id || idx)">
+                <tr class="border-t hover:bg-gray-50 cursor-pointer"
+                    @click="modelMapExpanded[row.model_id + '|' + row.provider_id] = !modelMapExpanded[row.model_id + '|' + row.provider_id]">
+                  <td class="py-1">
+                    <span class="badge" :class="verdictBadgeClass(row.verdict)" x-text="row.verdict"></span>
+                  </td>
+                  <td class="font-mono py-1" x-text="row.model_id"></td>
+                  <td class="font-mono py-1" x-text="row.provider_id || '-'"></td>
+                  <td class="font-mono py-1" x-text="row.upstream_model || '-'"></td>
+                  <td class="py-1">
+                    <span x-show="row.route_status"
+                          class="badge"
+                          :class="row.route_status === 'active' ? 'badge-ok' : 'badge-err'"
+                          x-text="row.route_status"></span>
+                    <span class="text-gray-400 text-xs ml-1"
+                          x-show="row.route_priority"
+                          x-text="'p=' + row.route_priority + ' w=' + (row.route_weight || 0)"></span>
+                  </td>
+                  <td class="py-1">
+                    <span x-show="row.provider_status"
+                          class="badge"
+                          :class="row.provider_status === 'active' ? 'badge-ok' : 'badge-err'"
+                          x-text="row.provider_status"></span>
+                  </td>
+                  <td class="text-right font-mono py-1"
+                      x-text="row.keypool_enabled + ' / ' + row.keypool_cooling + ' / ' + row.keypool_disabled"></td>
+                  <td class="py-1 text-gray-600">
+                    <span x-text="row.reason || ''" x-show="!modelMapExpanded[row.model_id + '|' + row.provider_id]"></span>
+                    <pre class="json bg-gray-50 p-2 rounded text-xs overflow-auto max-h-96 mt-1"
+                         x-show="modelMapExpanded[row.model_id + '|' + row.provider_id]"
+                         x-text="JSON.stringify(row, null, 2)"></pre>
+                  </td>
+                </tr>
+              </template>
+              <tr x-show="modelMapRows.length === 0">
+                <td colspan="8" class="text-center text-gray-400 py-3">no data — 检查 ModelCatalog / Routes 是否已加载</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─────── KeyPool ─────── -->
+      <div x-show="tab === 'ProviderKey'" x-cloak>
+        <div class="bg-white rounded shadow p-4 mb-4"
+             x-data="{ rows: unifyMapRows(keypool, redisKeyPoolsAsMap(rawKeyPools, rawKeyPoolMeta)) }"
+             x-effect="rows = unifyMapRows(keypool, redisKeyPoolsAsMap(rawKeyPools, rawKeyPoolMeta))">
+          <div class="flex justify-between mb-3 items-baseline">
+            <div>
+              <h3 class="font-bold inline">KeyPools (union: memory ∪ Redis)</h3>
+              <span class="text-xs text-gray-500 ml-2">
+                <span x-text="Object.keys(keypool || {}).length"></span> provider(s) ·
+                <span x-text="summary.keypool_keys ?? '-'"></span> keys total
+              </span>
+            </div>
+            <button class="btn" @click="loadKeyPool()">Refresh</button>
+          </div>
+          <table class="w-full">
+            <thead><tr><th>sync</th><th>provider_id</th><th>entries</th><th>runtime</th></tr></thead>
+            <tbody>
+              <template x-for="row in rows" :key="row.id">
+                <tr class="hover:bg-gray-100 cursor-pointer" :class="rowClassForStatus(row.status)"
+                    @click="showRowDiff('KeyPool', row)">
+                  <td><span class="badge" :class="badgeClassForStatus(row.status)" x-text="row.status"></span></td>
+                  <td class="font-mono text-xs" x-text="row.id"></td>
+                  <td x-text="(row.data && row.data.entries) ? (Array.isArray(row.data.entries) ? row.data.entries.length : Object.keys(row.data.entries).length) : '-'"></td>
+                  <td>
+                    <!-- Surface KMS decrypt failures at the row level so
+                         ops doesn't have to drill into the diff popup to
+                         see which providers have broken keys. Counts come
+                         from the in-memory side only — that's the runtime
+                         view where Status="decrypt_failed" is applied. -->
+                    <template x-if="countDecryptFailed(row.memory) > 0">
+                      <span class="badge badge-err"
+                            x-text="'⚠ ' + countDecryptFailed(row.memory) + ' decrypt_failed'"></span>
+                    </template>
+                    <template x-if="countDecryptFailed(row.memory) === 0">
+                      <span class="text-gray-400 text-xs">-</span>
+                    </template>
+                  </td>
+                </tr>
+              </template>
+              <tr x-show="rows.length === 0"><td colspan="4" class="text-center text-gray-400 py-4">no data</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─────── UserKey (用户调用 key — 平台发给客户的 tk-xxx) ─────── -->
+      <div x-show="tab === 'UserKey'" x-cloak>
+        <div class="bg-white rounded shadow p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <h3 class="font-bold">🔑 UserKey — gw:keymeta Hash (Redis 全表)</h3>
+            <span class="badge badge-info" x-text="'count ' + (userKeyList.length || 0)"></span>
+            <input type="text" x-model="userKeyFilter" placeholder="filter by hash / scope_attrs / status (substring)"
+                   class="flex-1 ml-2">
+            <button class="btn" @click="loadUserKeys()">Refresh</button>
+          </div>
+          <p class="text-xs text-gray-500 mb-3">
+            数据来源:<code>HGETALL gw:keymeta</code>。
+            field = HMAC-SHA256(raw_key, hmac_secret) 64-hex;
+            value = KeyMeta JSON。gateway 不在内存缓存全表(只有 LRU
+            按需缓存),所以这里只展示 Redis 端真值,不做 mem-vs-redis 对账。
+          </p>
+          <table class="w-full text-xs">
+            <thead>
+              <tr>
+                <th class="text-left">hash (前 16 字符)</th>
+                <th class="text-left">key_id</th>
+                <th class="text-left">status</th>
+                <th class="text-left">scope_attrs</th>
+                <th class="text-left">expires_at</th>
+                <th class="text-right">policies</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="row in filteredUserKeys()" :key="row.hash">
+                <tr class="border-t hover:bg-gray-50 cursor-pointer"
+                    @click="userKeyExpanded[row.hash] = !userKeyExpanded[row.hash]">
+                  <td class="font-mono py-1" x-text="row.hash.substring(0, 16) + '…'"></td>
+                  <td class="font-mono py-1" x-text="row.meta?.key_id || '-'"></td>
+                  <td class="py-1">
+                    <span class="badge"
+                          :class="(row.meta?.status === 'active') ? 'badge-ok' : 'badge-warn'"
+                          x-text="row.meta?.status || '-'"></span>
+                  </td>
+                  <td class="py-1 font-mono" x-text="JSON.stringify(row.meta?.scope_attrs || {})"></td>
+                  <td class="py-1" x-text="row.meta?.expires_at || '0 (never)'"></td>
+                  <td class="text-right py-1">
+                    <span x-show="!userKeyExpanded[row.hash]" x-text="(row.meta?.policies?.length || 0)"></span>
+                    <pre class="json bg-gray-50 p-2 rounded text-xs overflow-auto max-h-96 mt-1 text-left"
+                         x-show="userKeyExpanded[row.hash]"
+                         x-text="JSON.stringify(row.meta, null, 2)"></pre>
+                  </td>
+                </tr>
+              </template>
+              <tr x-show="userKeyList.length === 0">
+                <td colspan="6" class="text-center text-gray-400 py-3">no keymetas in Redis (publisher hasn't pushed any keys yet)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─────── Platform ─────── -->
+      <div x-show="tab === 'Platform'" x-cloak>
+        <!-- Diff summary -->
+        <div class="bg-white rounded shadow p-4 mb-4" x-data="{ diff: diffObject(platform, redisString(rawPlatform)) }"
+             x-effect="diff = diffObject(platform, redisString(rawPlatform))">
+          <h3 class="font-bold mb-3">📊 Diff: PlatformConfig in-memory ↔ Redis raw</h3>
+          <div class="flex gap-3 mb-2">
+            <span class="badge" :class="diff.valueDiff.length === 0 && diff.onlyMemory.length === 0 && diff.onlyRedis.length === 0 ? 'badge-ok' : 'badge-err'"
+                  x-text="diff.valueDiff.length + diff.onlyMemory.length + diff.onlyRedis.length === 0 ? '✅ Consistent' : '⚠ ' + (diff.valueDiff.length + diff.onlyMemory.length + diff.onlyRedis.length) + ' diff(s)'"></span>
+            <span class="badge badge-info" x-text="'fields compared: ' + diff.totalFields"></span>
+          </div>
+          <template x-for="vd in diff.valueDiff" :key="vd.path">
+            <div class="border rounded my-1 p-2 bg-red-50 text-xs">
+              <div class="font-mono font-bold" x-text="'⚠ ' + vd.path"></div>
+              <div class="grid grid-cols-2 gap-2 mt-1">
+                <div><span class="text-gray-500">memory:</span> <code x-text="JSON.stringify(vd.memory)"></code></div>
+                <div><span class="text-gray-500">redis:</span> <code x-text="JSON.stringify(vd.redis)"></code></div>
+              </div>
+            </div>
+          </template>
+          <template x-for="k in diff.onlyMemory" :key="'pm_' + k">
+            <div class="text-xs"><span class="badge badge-warn">➕memory only</span> <span class="font-mono ml-1" x-text="k"></span></div>
+          </template>
+          <template x-for="k in diff.onlyRedis" :key="'pr_' + k">
+            <div class="text-xs"><span class="badge badge-warn">➖redis only</span> <span class="font-mono ml-1" x-text="k"></span></div>
+          </template>
+        </div>
+
+        <!-- Top: Gateway in-memory -->
+        <div class="bg-white rounded shadow p-4 mb-4">
+          <div class="flex justify-between mb-3">
+            <h3 class="font-bold">📦 Gateway in-memory · PlatformConfig (HMAC fields masked)</h3>
+            <button class="btn" @click="loadPlatform()">Refresh</button>
+          </div>
+          <pre class="json bg-gray-50 p-3 rounded" x-text="JSON.stringify(platform, null, 2)"></pre>
+        </div>
+      </div>
+
+      <!-- ─────── Redis ─────── -->
+      <div x-show="tab === 'Redis'" x-cloak>
+        <div class="bg-white rounded shadow p-4">
+          <div class="flex gap-2 mb-3">
+            <input type="text" x-model="redisPrefix" placeholder="prefix (default: gw:)" class="flex-1">
+            <input type="number" x-model.number="redisLimit" placeholder="limit" class="w-20">
+            <button class="btn btn-primary" @click="redisScan()">Scan</button>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <h4 class="font-bold mb-2">Keys (<span x-text="redisKeys.length"></span>)</h4>
+              <div class="bg-gray-50 rounded p-2 max-h-96 overflow-auto">
+                <template x-for="k in redisKeys" :key="k">
+                  <div class="font-mono text-xs py-1 cursor-pointer hover:bg-white px-2 rounded flex justify-between"
+                       @click="redisInspect(k)">
+                    <span x-text="k"></span>
+                    <button class="text-red-500 hover:text-red-700" @click.stop="redisDel(k)">×</button>
+                  </div>
+                </template>
+              </div>
+            </div>
+            <div>
+              <h4 class="font-bold mb-2">Value <span x-text="redisInspected.key ? ' — ' + redisInspected.key : ''"></span></h4>
+              <div class="text-xs mb-1">type: <span class="badge badge-info" x-text="redisInspected.type || ''"></span></div>
+              <pre class="json bg-gray-50 p-3 rounded" x-text="JSON.stringify(redisInspected.value, null, 2)"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─────── Outbox ─────── -->
+      <div x-show="tab === 'Outbox'" x-cloak>
+        <div class="bg-white rounded shadow p-4 mb-4">
+          <h3 class="font-bold mb-2">Outbox Stats</h3>
+          <div class="flex gap-6">
+            <div><span class="text-gray-600">pending:</span> <span class="text-2xl font-bold" x-text="outboxStats.pending ?? 0"></span></div>
+            <div><span class="text-gray-600">delivered:</span> <span class="text-2xl font-bold text-green-600" x-text="outboxStats.delivered ?? 0"></span></div>
+            <div><span class="text-gray-600">failed:</span> <span class="text-2xl font-bold text-yellow-600" x-text="outboxStats.failed ?? 0"></span></div>
+            <div><span class="text-gray-600">dead_letter:</span> <span class="text-2xl font-bold text-red-600" x-text="outboxStats.dead_letter ?? 0"></span></div>
+            <button class="btn ml-auto" @click="loadOutboxStats()">Refresh</button>
+          </div>
+        </div>
+        <div class="bg-white rounded shadow p-4">
+          <div class="flex justify-between mb-3">
+            <h3 class="font-bold">Rows</h3>
+            <select x-model="outboxStatus" @change="loadOutboxList()">
+              <option value="">all</option>
+              <option value="pending">pending</option>
+              <option value="delivered">delivered</option>
+              <option value="failed">failed</option>
+              <option value="dead_letter">dead_letter</option>
+            </select>
+          </div>
+          <table class="w-full">
+            <thead>
+              <tr><th></th><th>ID</th><th>batch_id</th><th>actor_id</th><th>op</th><th>method</th><th>redis_key</th><th>status</th><th>attempts</th><th>created</th><th>actions</th></tr>
+            </thead>
+            <template x-for="row in outboxRows" :key="row.id">
+              <tbody>
+                <tr class="hover:bg-gray-50 cursor-pointer" @click="toggleOutboxRow(row.id)">
+                  <td class="text-xs text-gray-500" x-text="outboxExpanded[row.id] ? '▼' : '▶'"></td>
+                  <td class="font-mono" x-text="row.id"></td>
+                  <td class="font-mono text-xs truncate max-w-xs" x-text="row.batch_id"></td>
+                  <td class="font-mono text-xs truncate max-w-xs" x-text="row.actor_id || '-'"></td>
+                  <td x-text="row.op"></td>
+                  <td class="text-xs" x-text="row.method_name"></td>
+                  <td class="font-mono text-xs truncate max-w-xs" x-text="row.redis_key"></td>
+                  <td><span class="badge" :class="badgeForStatus(row.status)" x-text="row.status"></span></td>
+                  <td x-text="row.attempt_count"></td>
+                  <td class="text-xs text-gray-500" x-text="new Date(row.created_at).toLocaleString()"></td>
+                  <td @click.stop>
+                    <template x-if="row.status === 'dead_letter' || row.status === 'failed'">
+                      <button class="btn" @click="outboxRetry(row.id)">↻</button>
+                    </template>
+                    <button class="btn btn-danger" @click="outboxDelete(row.id)">×</button>
+                  </td>
+                </tr>
+                <tr x-show="outboxExpanded[row.id]" x-cloak class="bg-yellow-50">
+                  <td colspan="11" class="p-3">
+                    <template x-if="outboxDetails[row.id] === 'loading'">
+                      <div class="text-gray-500 text-sm">loading…</div>
+                    </template>
+                    <template x-if="outboxDetails[row.id] && outboxDetails[row.id] !== 'loading'">
+                      <div class="space-y-2">
+                        <!-- caller 信息一行紧凑展示 -->
+                        <div class="text-xs text-gray-600 grid grid-cols-3 gap-2">
+                          <div><span class="text-gray-400">method:</span> <span class="font-mono" x-text="outboxDetails[row.id].method_name || '-'"></span></div>
+                          <div><span class="text-gray-400">caller_service:</span> <span class="font-mono" x-text="outboxDetails[row.id].caller_service || '-'"></span></div>
+                          <div><span class="text-gray-400">caller_trace_id:</span> <span class="font-mono" x-text="outboxDetails[row.id].caller_trace_id || '-'"></span></div>
+                          <div><span class="text-gray-400">redis:</span> <span class="font-mono" x-text="(outboxDetails[row.id].redis_key || '') + (outboxDetails[row.id].redis_field ? ' field=' + outboxDetails[row.id].redis_field : '') + (outboxDetails[row.id].redis_member ? ' member=' + outboxDetails[row.id].redis_member : '')"></span></div>
+                          <div><span class="text-gray-400">delivered:</span> <span class="font-mono" x-text="outboxDetails[row.id].delivered_at ? new Date(outboxDetails[row.id].delivered_at).toLocaleString() : '(not delivered)'"></span></div>
+                          <template x-if="outboxDetails[row.id].last_error">
+                            <div class="text-red-600"><span class="text-gray-400">last_error:</span> <span x-text="outboxDetails[row.id].last_error"></span></div>
+                          </template>
+                        </div>
+                        <!-- payload 放大置顶 — caller 真正传过来的字段长这样 -->
+                        <div>
+                          <div class="font-bold text-sm mb-1">📦 Payload (caller 推过来的实际字段,排查"字段对不对"看这里)</div>
+                          <pre class="json bg-white border-2 border-yellow-300 p-3 rounded text-xs max-h-96 overflow-auto" x-text="JSON.stringify(outboxDetails[row.id].payload, null, 2)"></pre>
+                        </div>
+                        <!-- 其他字段折叠 -->
+                        <details class="text-xs">
+                          <summary class="cursor-pointer text-gray-500">▶ 完整 outbox row(含 status / attempt_count / timestamps 等元数据)</summary>
+                          <pre class="json bg-gray-50 p-2 rounded mt-1 max-h-64 overflow-auto" x-text="JSON.stringify(outboxDetails[row.id], null, 2)"></pre>
+                        </details>
+                      </div>
+                    </template>
+                  </td>
+                </tr>
+              </tbody>
+            </template>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─────── Event (PR-22G: debug-only emit recorder) ─────── -->
+      <!-- This whole block is paired with internal/observe/emit_recorder.go +
+           internal/admindebug/handlers_emit.go — remove all three at once when
+           the emit observation surface is no longer needed. -->
+      <div x-show="tab === 'Event'" x-cloak>
+        <div class="bg-white rounded shadow p-4 mb-4">
+          <div class="flex items-center gap-3 mb-3">
+            <h3 class="font-bold">📤 Event Emitter — recent emit outcomes</h3>
+            <span class="badge badge-info" x-show="emitStats.enabled" x-text="'buffered ' + emitStats.buffered + ' / total ' + emitStats.total_seen"></span>
+            <span class="badge badge-warn" x-show="emitStats.enabled === false">recorder disabled</span>
+            <button class="btn ml-auto" @click="loadEmit()">Refresh</button>
+          </div>
+          <p class="text-xs text-gray-500 mb-3">
+            Source: gateway in-process ring buffer (cap configurable via
+            GATEWAY_EMIT_RECORDER_CAP, default 1000). Counts are lifetime-monotonic.
+            <span class="font-mono">ok</span> = sent to Kafka / log;
+            <span class="font-mono">fallback_outbox</span> = Kafka failed → outbox L2;
+            <span class="font-mono">fail_l2</span> = Kafka + outbox both failed (event lost);
+            <span class="font-mono">marshal_error</span> = payload couldn't be JSON-marshaled.
+          </p>
+          <!-- Counts table: kind × result matrix -->
+          <table class="w-full text-xs mb-4">
+            <thead>
+              <tr><th class="text-left">kind:result</th><th class="text-right">count</th></tr>
+            </thead>
+            <tbody>
+              <template x-for="(v, k) in (emitStats.counts || {})" :key="k">
+                <tr class="border-t">
+                  <td class="font-mono py-1" x-text="k"></td>
+                  <td class="text-right font-mono py-1" x-text="v"></td>
+                </tr>
+              </template>
+              <tr x-show="Object.keys(emitStats.counts || {}).length === 0">
+                <td colspan="2" class="text-center text-gray-400 py-3">no events recorded yet</td>
+              </tr>
+            </tbody>
+          </table>
+          <!-- Filter row -->
+          <div class="flex gap-2 mb-3">
+            <label class="text-xs">kind
+              <select x-model="emitFilter.kind" @change="loadEmit()" class="ml-1">
+                <option value="">(any)</option>
+                <option value="usage">usage</option>
+                <option value="error">error</option>
+                <option value="process">process</option>
+                <option value="request">request</option>
+                <option value="ops">ops</option>
+              </select>
+            </label>
+            <label class="text-xs">result
+              <select x-model="emitFilter.result" @change="loadEmit()" class="ml-1">
+                <option value="">(any)</option>
+                <option value="ok">ok</option>
+                <option value="fallback_outbox">fallback_outbox</option>
+                <option value="fail_l2">fail_l2</option>
+                <option value="marshal_error">marshal_error</option>
+              </select>
+            </label>
+            <label class="text-xs">limit
+              <input type="number" x-model.number="emitFilter.limit" @change="loadEmit()" class="w-20 ml-1" />
+            </label>
+          </div>
+          <!-- Event list with expandable payload -->
+          <table class="w-full text-xs">
+            <thead>
+              <tr>
+                <th class="text-left">seq</th><th class="text-left">time</th>
+                <th class="text-left">kind</th><th class="text-left">topic</th>
+                <th class="text-left">result</th><th class="text-left">request_id</th>
+                <th class="text-right">size</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="ev in emitEvents" :key="ev.seq">
+                <tr class="border-t hover:bg-gray-50 cursor-pointer"
+                    :class="ev.result === 'ok' ? '' : (ev.result === 'fallback_outbox' ? 'bg-yellow-50' : 'bg-red-50')"
+                    @click="emitExpanded[ev.seq] = !emitExpanded[ev.seq]">
+                  <td class="font-mono py-1" x-text="ev.seq"></td>
+                  <td class="py-1" x-text="(ev.timestamp || '').replace('T', ' ').substring(0, 19)"></td>
+                  <td class="py-1" x-text="ev.kind"></td>
+                  <td class="font-mono py-1" x-text="ev.topic"></td>
+                  <td class="py-1">
+                    <span class="badge"
+                          :class="ev.result === 'ok' ? 'badge-ok' : (ev.result === 'fallback_outbox' ? 'badge-warn' : 'badge-err')"
+                          x-text="ev.result"></span>
+                  </td>
+                  <td class="font-mono py-1" x-text="ev.request_id || '-'"></td>
+                  <td class="text-right font-mono py-1">
+                    <span x-show="!emitExpanded[ev.seq]" x-text="ev.payload_size"></span>
+                    <div x-show="emitExpanded[ev.seq]" class="text-left">
+                      <div x-show="ev.err_msg" class="text-red-600 text-xs mb-1"><strong>error:</strong> <span x-text="ev.err_msg"></span></div>
+                      <pre class="json bg-gray-50 p-2 rounded text-xs overflow-auto max-h-96"
+                           x-text="JSON.stringify(ev.payload, null, 2)"></pre>
+                    </div>
+                  </td>
+                </tr>
+              </template>
+              <tr x-show="emitEvents.length === 0">
+                <td colspan="7" class="text-center text-gray-400 py-3">no events in buffer</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─────── SRE ─────── -->
+      <div x-show="tab === 'SRE'" x-cloak>
+        <div class="bg-white rounded shadow p-4 mb-4">
+          <h3 class="font-bold mb-2">Security state</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <h4 class="font-bold text-sm">Revoked Keys (<span x-text="security.revoked_keys?.length || 0"></span>)</h4>
+              <ul class="text-xs font-mono max-h-48 overflow-auto bg-gray-50 p-2 rounded">
+                <template x-for="k in security.revoked_keys || []" :key="k"><li x-text="k"></li></template>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm">Blocked IPs (<span x-text="security.blocked_ips?.length || 0"></span>)</h4>
+              <ul class="text-xs font-mono max-h-48 overflow-auto bg-gray-50 p-2 rounded">
+                <template x-for="ip in security.blocked_ips || []" :key="ip"><li x-text="ip"></li></template>
+              </ul>
+            </div>
+          </div>
+          <div class="mt-3 text-xs text-gray-500">
+            To add/remove entries: use publisher SRE namespace via proxy
+            (POST /admindebug/proxy/publisher/sre/api/v1/keys/{hash}/disable etc.)
+          </div>
+        </div>
+      </div>
+
+      <!-- ─────── CB (PR-22AQ: 4 层 scoped_cb 当前不健康 entries) ─────── -->
+      <div x-show="tab === 'CB'" x-cloak>
+        <div class="bg-white rounded shadow p-4 mb-4">
+          <div class="flex items-center mb-3">
+            <h3 class="font-bold">Scoped circuit breaker — non-healthy entries</h3>
+            <span class="ml-auto text-xs text-gray-500">
+              kr=<span x-text="cbTotals.kr"></span> ·
+              pm=<span x-text="cbTotals.pm"></span> ·
+              pe=<span x-text="cbTotals.pe"></span>
+            </span>
+            <button class="btn ml-2" @click="loadCB()">Refresh</button>
+          </div>
+          <div class="text-xs text-gray-600 mb-2">
+            只列出 quarantined 或非 Closed 的 entry(其余 healthy 不显示)。
+            kr=keyRoute / pm=providerModel / pe=providerEndpoint(am 已在 PR-22AU 删除)。
+            点 Unquarantine 立即清除单条 quarantine(PR-22AP);非 quarantine 的 Open 等 TTL 自动恢复即可。
+            <br>
+            <strong>reason 列(BUG-5 2026-05-21)</strong>:failure_threshold=失败累计触发,看 failures 列 / auth_quarantine=401/403 直接 quarantine,counts=0 是正常的 / promotion=ScopedCB 跨层 promotion 触发,counts=0 是正常的。
+          </div>
+          <div class="mb-2 text-xs">
+            <label class="cursor-pointer">
+              <input type="checkbox" x-model="showDiagCBEntries">
+              显示诊断/探针 scope key(<code>-diag-*</code>,默认隐藏避免污染 ops 视图)
+            </label>
+          </div>
+          <div x-show="cbErr" x-cloak class="text-red-600 text-sm mb-2" x-text="cbErr"></div>
+
+          <template x-for="layer in ['kr','pm','pe']" :key="layer">
+            <div class="mb-4" x-show="cbSnapshot[layer]?.length">
+              <h4 class="font-bold text-sm mb-1">
+                Layer: <span class="badge badge-info" x-text="layer"></span>
+                <span class="text-gray-500 ml-2" x-text="'(' + cbSnapshot[layer].length + ' entries)'"></span>
+              </h4>
+              <table class="w-full text-xs">
+                <thead>
+                  <tr>
+                    <th class="text-left">scope key</th>
+                    <th>state</th>
+                    <th>reason</th>
+                    <th>quarantined</th>
+                    <th>age</th>
+                    <th>failures</th>
+                    <th>probes</th>
+                    <th>action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- BUG-5 (2026-05-21): hide diagnostic/probe scope keys
+                       (they carry a -diag-<timestamp> suffix on the key_id
+                       portion of the scope) from the operator view unless
+                       a debug toggle is explicitly enabled. They pollute the
+                       list and aren't actionable for routine ops. -->
+                  <template x-for="row in cbSnapshot[layer].filter(r => showDiagCBEntries || !r.key.match(/-diag-\\d+:/))" :key="layer + ':' + row.key">
+                    <tr class="hover:bg-gray-50">
+                      <td class="font-mono break-all" x-text="row.key"></td>
+                      <td>
+                        <span class="badge"
+                              :class="row.state === 'open' ? 'badge-err' : (row.state === 'half_open' ? 'badge-warn' : 'badge-ok')"
+                              x-text="row.state"></span>
+                      </td>
+                      <td>
+                        <!-- BUG-5: open_reason classifies WHY this entry is
+                             in open state. Without this column, counts=0/0
+                             + state=open (which is normal for Quarantine /
+                             ForceOpen paths that bypass results[]) looks
+                             like broken counters. -->
+                        <span x-show="row.open_reason" class="badge text-xs"
+                              :class="row.open_reason === 'auth_quarantine' ? 'badge-err' : (row.open_reason === 'promotion' ? 'badge-warn' : 'badge-info')"
+                              x-text="row.open_reason"
+                              :title="row.open_reason === 'failure_threshold' ? '失败累计触发,看 failures 列' : (row.open_reason === 'auth_quarantine' ? '401/403 直接 quarantine,counts=0 是正常的' : 'ScopedCB 跨层 promotion 触发,counts=0 是正常的')"></span>
+                        <span x-show="!row.open_reason" class="text-gray-400">—</span>
+                      </td>
+                      <td>
+                        <span x-show="row.quarantined" class="badge badge-err">YES</span>
+                        <span x-show="!row.quarantined" class="text-gray-400">no</span>
+                      </td>
+                      <td x-text="formatAge(row.last_change_unix_ms)"></td>
+                      <td x-text="row.failure_count || 0"></td>
+                      <td x-text="(row.active_probes || 0) + '/' + (row.probe_success || 0)"></td>
+                      <td>
+                        <button x-show="row.quarantined" class="btn btn-warn text-xs mr-1"
+                                @click="unquarantine(layer, row.key)">Unquarantine</button>
+                        <button class="btn text-xs text-red-600 hover:bg-red-50"
+                                @click="removeCBEntry(layer, row.key)"
+                                title="从本节点内存里删掉这条 entry,下次请求重新打卡">🗑 Remove</button>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </template>
+
+          <div x-show="!cbSnapshot.kr.length && !cbSnapshot.am.length && !cbSnapshot.pm.length && !cbSnapshot.pe.length"
+               class="text-center text-gray-500 py-8">
+            ✅ 所有 CB 层目前都是 Closed/healthy 状态
+          </div>
+        </div>
+      </div>
+
+      <!-- ─────── Diff ─────── -->
+      <div x-show="tab === 'Diff'" x-cloak>
+        <div class="bg-white rounded shadow p-4">
+          <h3 class="font-bold mb-3">Gateway in-memory ↔ Redis raw consistency</h3>
+          <button class="btn btn-primary mb-3" @click="runDiff()">Run Diff</button>
+          <pre class="json bg-gray-50 p-3 rounded" x-text="JSON.stringify(diffReport, null, 2)"></pre>
+        </div>
+      </div>
+
+    </div> <!-- main container -->
+  </div> <!-- token gate -->
+
+  <!-- JSON popup -->
+  <div x-show="jsonPopup.open" x-cloak class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-40 p-6"
+       @click.self="jsonPopup.open = false">
+    <div class="bg-white rounded shadow w-full max-w-6xl max-h-[80vh] overflow-auto">
+      <div class="p-4 border-b flex justify-between items-center">
+        <h3 class="font-bold" x-text="jsonPopup.title"></h3>
+        <button class="btn" @click="jsonPopup.open = false">Close</button>
+      </div>
+
+      <!-- Diff mode: two side-by-side tables (memory | redis), row-aligned
+           by path so the operator scans each side independently and any
+           non-match row is highlighted red on BOTH halves. -->
+      <div x-show="jsonPopup.kind === 'diff'" class="p-4">
+        <div class="text-xs text-gray-600 mb-2">
+          📋 字段级对比 — 同一行在 memory / redis 两表对齐;非 match 行整行
+          <span class="bg-red-100 px-1">红高亮</span>,可以一眼看到差在哪个字段。
+          <span class="text-gray-400">灰</span>行 = 一致(已折叠到子树根)。
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <!-- memory side -->
+          <table class="w-full text-xs border">
+            <thead class="sticky top-0 bg-gray-50">
+              <tr>
+                <th class="text-left p-2 w-2/5">path</th>
+                <th class="text-left p-2 w-3/5">memory</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="r in (jsonPopup.rows || [])" :key="'m::'+r.path">
+                <tr :class="r.status === 'match' ? 'text-gray-400' : 'bg-red-50'">
+                  <td class="font-mono p-2 align-top border-t" x-text="r.path"></td>
+                  <td class="font-mono p-2 align-top border-t"
+                      :class="r.status !== 'match' ? 'text-red-700 font-semibold' : ''">
+                    <pre class="json" x-text="formatDiffValue(r.memory)"></pre>
+                  </td>
+                </tr>
+              </template>
+              <tr x-show="!jsonPopup.rows || jsonPopup.rows.length === 0">
+                <td colspan="2" class="p-4 text-center text-gray-400">no rows</td>
+              </tr>
+            </tbody>
+          </table>
+          <!-- redis side -->
+          <table class="w-full text-xs border">
+            <thead class="sticky top-0 bg-gray-50">
+              <tr>
+                <th class="text-left p-2 w-2/5">path</th>
+                <th class="text-left p-2 w-3/5">redis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="r in (jsonPopup.rows || [])" :key="'r::'+r.path">
+                <tr :class="r.status === 'match' ? 'text-gray-400' : 'bg-red-50'">
+                  <td class="font-mono p-2 align-top border-t" x-text="r.path"></td>
+                  <td class="font-mono p-2 align-top border-t"
+                      :class="r.status !== 'match' ? 'text-red-700 font-semibold' : ''">
+                    <pre class="json" x-text="formatDiffValue(r.redis)"></pre>
+                  </td>
+                </tr>
+              </template>
+              <tr x-show="!jsonPopup.rows || jsonPopup.rows.length === 0">
+                <td colspan="2" class="p-4 text-center text-gray-400">no rows</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Default JSON dump (for match rows / free-form views) -->
+      <pre x-show="jsonPopup.kind !== 'diff'" class="json p-4" x-text="JSON.stringify(jsonPopup.data, null, 2)"></pre>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// deepEqual: structural equality for JSON-compatible values. Used by the
+// diff helpers. Order-insensitive for objects, order-sensitive for arrays
+// (matching JSON's normal semantics).
+function deepEqual(a, b) {
+  if (a === b) return true;
+  if (a === null || b === null) return false;
+  if (typeof a !== 'object' || typeof b !== 'object') return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!deepEqual(a[i], b[i])) return false;
+    return true;
+  }
+  const ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  for (const k of ka) if (!deepEqual(a[k], b[k])) return false;
+  return true;
+}
+
+// flattenDiff walks two JSON-compatible values in parallel and returns a
+// flat list of {path, memory, redis, status} rows. status is:
+//   'match'     — both sides equal at this leaf
+//   'diff'      — both present but values differ
+//   'mem_only'  — only memory has this path (redis missing the key)
+//   'redis_only'— only redis has this path
+// Arrays compared positionally with the same path scheme:
+//   foo[0].bar / foo[1].bar / ...
+// Objects walked key by key.
+function flattenDiff(mem, redis, path = '') {
+  const rows = [];
+  const memMissing = mem === undefined;
+  const redisMissing = redis === undefined;
+  if (memMissing && redisMissing) return rows;
+  if (memMissing) { rows.push({path: path || '<root>', memory: undefined, redis, status: 'redis_only'}); return rows; }
+  if (redisMissing) { rows.push({path: path || '<root>', memory: mem, redis: undefined, status: 'mem_only'}); return rows; }
+  if (deepEqual(mem, redis)) {
+    // Equal subtree — collapse into one match row
+    rows.push({path: path || '<root>', memory: mem, redis, status: 'match'});
+    return rows;
+  }
+  // Different. Decide if we descend or print this level.
+  const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const isArr = Array.isArray;
+  if (isObj(mem) && isObj(redis)) {
+    const keys = Array.from(new Set([...Object.keys(mem), ...Object.keys(redis)])).sort();
+    for (const k of keys) {
+      const childPath = path ? `${path}.${k}` : k;
+      rows.push(...flattenDiff(mem[k], redis[k], childPath));
+    }
+    return rows;
+  }
+  if (isArr(mem) && isArr(redis)) {
+    const n = Math.max(mem.length, redis.length);
+    for (let i = 0; i < n; i++) {
+      const childPath = `${path || ''}[${i}]`;
+      rows.push(...flattenDiff(mem[i], redis[i], childPath));
+    }
+    return rows;
+  }
+  // Type mismatch or primitive vs primitive — surface as a diff leaf.
+  rows.push({path: path || '<root>', memory: mem, redis, status: 'diff'});
+  return rows;
+}
+
+function formatDiffValue(v) {
+  if (v === undefined) return '(absent)';
+  if (v === null) return 'null';
+  if (typeof v === 'string') return '"' + v + '"';
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+
+function app() {
+  return {
+    token: localStorage.getItem('gw_admin_token') || '',
+    tokenInput: '',
+    tab: '总览',
+    tabs: ['总览','Providers','Models','RouteConfig','ProviderKey','UserKey','Platform','Redis','Outbox','Event','SRE','CB','Diff'],
+
+    summary: {},
+    providers: {},
+    models: {},
+    routes: {},
+    keypool: {},
+    platform: {},
+    keymeta: {},
+    keymetaHash: '',
+    // PR-22F: UserKey tab全表展示状态
+    userKeyList: [],         // [{hash, meta}, ...]
+    userKeyFilter: '',
+    userKeyExpanded: {},
+    // PR-22I: ModelMap tab — join视图状态
+    modelMapRows: [],
+    modelMapSummary: {},
+    modelMapFilter: '',
+    modelMapVerdictFilter: '',
+    modelMapExpanded: {},
+    // PR-22J: 模型 dry-run resolve
+    resolveModelName: '',
+    resolveResult: null,
+    security: {},
+
+    // Redis raw mirrors (lower panel of each tab)
+    rawProviders: {},
+    rawModelCatalog: {},
+    rawRoutes: {},
+    rawKeyPools: [],
+    rawKeyPoolMeta: {},
+    rawPlatform: {},
+    overviewRedisKeys: [],
+    overviewRedisErr: '',
+
+    redisPrefix: 'gw:',
+    redisLimit: 200,
+    redisKeys: [],
+    redisInspected: {},
+
+    outboxStats: {},
+    outboxStatus: '',
+    outboxRows: [],
+    outboxDetails: {},   // id -> detail object (or "loading" sentinel)
+    outboxExpanded: {},  // id -> true when row is expanded inline
+
+    // PR-22G emit recorder state (debug-only; tied to /admindebug/state/emit_*).
+    // Remove this block + the loadEmit() method + the Event tab template together.
+    emitStats: {enabled: false, counts: {}, buffered: 0, total_seen: 0},
+    emitEvents: [],
+    emitFilter: {kind: '', result: '', limit: 100},
+    emitExpanded: {},
+
+    diffReport: null,
+    jsonPopup: {open: false, title: '', data: null},
+
+    // PR-22AQ: CB introspection tab state
+    cbSnapshot: {kr: [], am: [], pm: [], pe: []},
+    cbTotals: {kr: 0, am: 0, pm: 0, pe: 0},
+    cbErr: '',
+    // BUG-5 (2026-05-21): toggle to surface diagnostic/probe scope keys
+    // (those carry a -diag-<timestamp> suffix). Default off so normal
+    // ops view is clean; flip on when debugging the prober itself.
+    showDiagCBEntries: false,
+
+    init() {
+      if (this.token) {
+        this.reloadAll();
+      }
+    },
+    saveToken() {
+      if (!this.tokenInput) return;
+      this.token = this.tokenInput;
+      localStorage.setItem('gw_admin_token', this.token);
+      this.reloadAll();
+    },
+    logout() {
+      localStorage.removeItem('gw_admin_token');
+      this.token = '';
+      this.tokenInput = '';
+    },
+    async fetch(path, opts = {}) {
+      opts.headers = Object.assign({Authorization: 'Bearer ' + this.token, 'Content-Type': 'application/json'}, opts.headers || {});
+      const r = await fetch(path, opts);
+      const ct = r.headers.get('content-type') || '';
+      if (!r.ok) {
+        const errBody = ct.includes('json') ? await r.json() : await r.text();
+        throw new Error(typeof errBody === 'string' ? errBody : JSON.stringify(errBody));
+      }
+      if (ct.includes('json')) return r.json();
+      return r.text();
+    },
+    showJSON(title, data) {
+      this.jsonPopup = {open: true, title, data};
+    },
+    badgeForStatus(s) {
+      return ({
+        pending: 'badge-info', delivered: 'badge-ok',
+        failed: 'badge-warn', dead_letter: 'badge-err'
+      })[s] || '';
+    },
+    async reloadAll() {
+      try {
+        await Promise.all([this.loadSummary(), this.loadProviders(), this.loadModels(),
+          this.loadRoutes(), this.loadKeyPool(), this.loadPlatform(),
+          this.loadSecurity(), this.loadOutboxStats(), this.loadOutboxList(),
+          this.loadOverviewRedis(),
+          // PR-22G debug-only — included in batch reload so the Event tab
+          // is populated on first paint without waiting for tab click.
+          this.loadEmit(),
+          // PR-22F: UserKey 全表预加载
+          this.loadUserKeys(),
+          // PR-22I: ModelMap join 视图预加载
+          this.loadModelMap(),
+          // PR-22AQ: CB introspection 预加载,让 CB tab 首打开有数据
+          this.loadCB()]);
+      } catch(e) { alert('reload failed: ' + e.message); }
+    },
+    async loadSummary() { this.summary = await this.fetch('/admindebug/state/summary'); },
+
+    // each load* method fires gateway in-memory + Redis raw in parallel
+    async loadProviders() {
+      const [mem, raw] = await Promise.all([
+        this.fetch('/admindebug/state/providers'),
+        this.fetchRedisInspect('gw:providers'),
+      ]);
+      this.providers = mem.providers || {};
+      this.rawProviders = raw;
+    },
+    async loadModels() {
+      const [mem, rawCat, rawR] = await Promise.all([
+        this.fetch('/admindebug/state/models'),
+        this.fetchRedisInspect('gw:model_catalog'),
+        this.fetchRedisInspect('gw:routes'),
+      ]);
+      this.models = mem.catalog || {};
+      this.rawModelCatalog = rawCat;
+      this.rawRoutes = rawR;
+    },
+    async loadRoutes() {
+      const r = await this.fetch('/admindebug/state/routes');
+      this.routes = r.routes || {};
+    },
+    async loadKeyPool() {
+      const [mem, scanRes, metaRes] = await Promise.all([
+        this.fetch('/admindebug/state/keypool'),
+        this.fetch('/admindebug/redis/scan?prefix=' + encodeURIComponent('gw:keypool:') + '&limit=200'),
+        // gw:keypool_meta is a SINGLE Hash (one field per provider). Fetch
+        // alongside the per-provider gw:keypool:* hashes so the redis-side
+        // KeyPoolConfig view can carry both meta and entries — matching the
+        // memory-side {meta, entries[]} shape for clean field-level diff.
+        this.fetchRedisInspect('gw:keypool_meta').catch(() => ({type: 'missing', value: {}})),
+      ]);
+      this.keypool = mem.keypools || {};
+      // gw:keypool* prefix scan also returns gw:keypool_meta — drop it from
+      // the per-provider list so we only iterate provider keypool hashes.
+      const providerKeys = (scanRes.keys || []).filter(k => k !== 'gw:keypool_meta');
+      const pools = [];
+      for (const k of providerKeys) {
+        try {
+          const v = await this.fetchRedisInspect(k);
+          pools.push({key: k, ...v});
+        } catch(e) {
+          pools.push({key: k, error: e.message});
+        }
+      }
+      this.rawKeyPools = pools;
+      this.rawKeyPoolMeta = (metaRes && metaRes.value) || {};
+    },
+    async loadPlatform() {
+      const [mem, raw] = await Promise.all([
+        this.fetch('/admindebug/state/platform'),
+        this.fetchRedisInspect('gw:platform:config'),
+      ]);
+      this.platform = mem.platform || {};
+      this.rawPlatform = raw;
+    },
+
+    // Overview: 5 关键 Redis key 简要列表
+    async loadOverviewRedis() {
+      const keys = [
+        {key: 'gw:providers',      gateway: 'cfg.Providers'},
+        {key: 'gw:model_catalog',  gateway: 'cfg.ModelCatalog'},
+        {key: 'gw:routes',         gateway: 'cfg.Routes'},
+        {key: 'gw:platform:config', gateway: 'cfg.Platform'},
+        {key: 'gw:revoked_keys',   gateway: 'cfg.Security.RevokedKeys'},
+        {key: 'gw:ip_blocklist',   gateway: 'cfg.Security.BlockedIPs'},
+      ];
+      const rows = [];
+      try {
+        for (const k of keys) {
+          const v = await this.fetchRedisInspect(k.key);
+          rows.push({
+            key: k.key,
+            type: v.type || 'missing',
+            size: v.field_count ?? v.member_count ?? v.raw_len ?? '-',
+            gateway: k.gateway,
+          });
+        }
+        this.overviewRedisKeys = rows;
+        this.overviewRedisErr = '';
+      } catch(e) {
+        this.overviewRedisErr = e.message;
+      }
+    },
+
+    async fetchRedisInspect(key) {
+      try {
+        return await this.fetch('/admindebug/redis/inspect?redis_key=' + encodeURIComponent(key));
+      } catch(e) {
+        return {key, error: e.message};
+      }
+    },
+
+    // ── Diff helpers ──
+    // redisHash extracts the parsed map from a /admindebug/redis/inspect
+    // response whose underlying Redis type is Hash.
+    redisHash(r) {
+      if (!r || r.type !== 'hash') return {};
+      return r.value || {};
+    },
+    // redisString extracts the parsed object from a Redis "string"
+    // inspect response (which already tries JSON-parse).
+    redisString(r) {
+      if (!r || r.type !== 'string') return {};
+      return r.value || {};
+    },
+    // providerBindingLabels projects current ProviderInfo.protocol_bindings
+    // into compact badges. Legacy api_type/api_types fallbacks are shown only
+    // when present so old Redis rows are still diagnosable, but current main
+    // should render from protocol_bindings.
+    providerBindingLabels(provider) {
+      const p = provider || {};
+      const bindings = Array.isArray(p.protocol_bindings) ? p.protocol_bindings : [];
+      const labels = bindings.map((b, idx) => {
+        b = b || {};
+        const name = b.name || b.outbound_protocol || b.compat_api_type || ('binding#' + (idx + 1));
+        const details = [];
+        if (b.outbound_protocol && b.outbound_protocol !== name) details.push(b.outbound_protocol);
+        if (b.compat_api_type) details.push('compat=' + b.compat_api_type);
+        if (b.auth_scheme) details.push('auth=' + b.auth_scheme);
+        return details.length ? name + ' [' + details.join(', ') + ']' : name;
+      });
+      if (labels.length) return labels;
+      if (Array.isArray(p.api_types)) return p.api_types.map(t => 'legacy:' + t);
+      if (p.api_type) return ['legacy:' + p.api_type];
+      return [];
+    },
+    // redisKeyPoolsAsMap turns the [{key:"gw:keypool:openai", value:{...}, ...}]
+    // list returned by loadKeyPool scan+inspect calls into a
+    // {provider_id → {meta, entries[]}} map that matches the in-memory
+    // KeyPool shape so unifyMapRows + flattenDiff compare apples-to-apples.
+    //
+    // Wire reality: gw:keypool:<provider> is a Redis HASH with one field
+    // per key_id (value = entry JSON). gw:keypool_meta is a SINGLE hash
+    // with one field per provider. The memory loader assembles these into
+    // {provider → KeyPoolConfig{Meta, Entries[]}}. Without normalization,
+    // memory shows {meta, entries[]} and redis shows {78bf...: {...}, ...}
+    // — they're disjoint and field-level diff degenerates to "everything
+    // differs" with no specifics. After 2026-05-20 KMS resilience: memory
+    // entries carry status="decrypt_failed" + status_reason; redis ones
+    // carry status="enabled" (publisher's view). Per-entry diff is exactly
+    // what surfaces the desync.
+    // countDecryptFailed counts entries in a KeyPoolConfig whose Status
+    // is the runtime-set "decrypt_failed" (catalog_loader inserts this
+    // for any key whose KMS decrypt fails — see PoolKeyStatusDecryptFailed).
+    // Drives the per-row "⚠ N decrypt_failed" badge so ops sees broken
+    // providers without opening the diff popup.
+    countDecryptFailed(kpc) {
+      if (!kpc) return 0;
+      const entries = Array.isArray(kpc.entries) ? kpc.entries : Object.values(kpc.entries || {});
+      let n = 0;
+      for (const e of entries) {
+        if (e && e.status === 'decrypt_failed') n++;
+      }
+      return n;
+    },
+    redisKeyPoolsAsMap(arr, metaHash) {
+      const out = {};
+      const meta = metaHash || {};
+      for (const item of (arr || [])) {
+        if (!item || !item.key) continue;
+        const providerID = item.key.replace(/^gw:keypool:/, '');
+        // item.value is a parsed Redis HASH: {key_id: parsed_entry, ...}.
+        // Convert to entries[] sorted by key_id so order matches memory's
+        // deterministic ordering, then attach the provider's meta.
+        const rawEntries = item.value || {};
+        const entries = Object.entries(rawEntries)
+          .map(([k, v]) => (v && typeof v === 'object' ? v : {key_id: k, _raw: v}))
+          .sort((a, b) => String(a.key_id || '').localeCompare(String(b.key_id || '')));
+        const providerMeta = meta[providerID];
+        out[providerID] = {
+          meta: providerMeta || undefined,
+          entries: entries,
+        };
+      }
+      return out;
+    },
+    // diffMap compares two maps (key → object). Returns
+    //   { match: [keys], valueDiff: [{key, memory, redis}], onlyMemory: [keys],
+    //     onlyRedis: [keys], total: number }
+    diffMap(mem, red) {
+      mem = mem || {}; red = red || {};
+      const out = {match: [], valueDiff: [], onlyMemory: [], onlyRedis: [], total: 0};
+      const all = new Set([...Object.keys(mem), ...Object.keys(red)]);
+      out.total = all.size;
+      for (const k of all) {
+        const inM = k in mem, inR = k in red;
+        if (inM && !inR) out.onlyMemory.push(k);
+        else if (!inM && inR) out.onlyRedis.push(k);
+        else if (deepEqual(mem[k], red[k])) out.match.push(k);
+        else out.valueDiff.push({key: k, memory: mem[k], redis: red[k]});
+      }
+      out.onlyMemory.sort(); out.onlyRedis.sort();
+      return out;
+    },
+    // diffObject compares two single-level objects field by field.
+    diffObject(mem, red) {
+      mem = mem || {}; red = red || {};
+      const out = {valueDiff: [], onlyMemory: [], onlyRedis: [], totalFields: 0};
+      const all = new Set([...Object.keys(mem), ...Object.keys(red)]);
+      out.totalFields = all.size;
+      for (const k of all) {
+        const inM = k in mem, inR = k in red;
+        if (inM && !inR) out.onlyMemory.push(k);
+        else if (!inM && inR) out.onlyRedis.push(k);
+        else if (!deepEqual(mem[k], red[k])) out.valueDiff.push({path: k, memory: mem[k], redis: red[k]});
+      }
+      out.onlyMemory.sort(); out.onlyRedis.sort();
+      return out;
+    },
+    // statusFor returns a status badge label for a key based on diff
+    // categories. Used inline in table rows.
+    statusFor(diff, key) {
+      if (!diff) return '';
+      if (diff.match.includes(key)) return 'match';
+      if (diff.onlyMemory.includes(key)) return 'mem_only';
+      if (diff.onlyRedis.includes(key)) return 'redis_only';
+      if (diff.valueDiff.find(v => v.key === key)) return 'diff';
+      return '';
+    },
+    badgeClassForStatus(s) {
+      return ({match: 'badge-ok', diff: 'badge-err',
+        mem_only: 'badge-warn', redis_only: 'badge-warn'})[s] || 'badge-info';
+    },
+    rowClassForStatus(s) {
+      return ({
+        diff: 'bg-red-50',
+        mem_only: 'bg-yellow-50',
+        redis_only: 'bg-purple-50',
+      })[s] || '';
+    },
+    // unifyMapRows merges memory + redis maps into one ordered row list.
+    // Each row has: {id, status, data, memory, redis}. data is whichever
+    // side is present (preferring memory when both exist; for redis_only
+    // rows data falls back to the redis value so the table can still
+    // render the row's columns).
+    unifyMapRows(mem, red) {
+      mem = mem || {}; red = red || {};
+      const ids = Array.from(new Set([...Object.keys(mem), ...Object.keys(red)])).sort();
+      return ids.map(id => {
+        const m = mem[id], r = red[id];
+        let status;
+        if (m !== undefined && r !== undefined) {
+          status = deepEqual(m, r) ? 'match' : 'diff';
+        } else if (m !== undefined) {
+          status = 'mem_only';
+        } else {
+          status = 'redis_only';
+        }
+        return {id, status, data: (m !== undefined ? m : r) || {}, memory: m, redis: r};
+      });
+    },
+    showRowDiff(label, row) {
+      // 'match' rows show a single JSON dump.
+      // Non-match rows compute a field-level flatten diff so the operator
+      // sees exactly which leaves disagree, with the diff path highlighted.
+      if (row.status === 'match') {
+        this.jsonPopup = {
+          open: true, kind: 'json',
+          title: `${label}: ${row.id} (match)`,
+          data: row.memory,
+        };
+        return;
+      }
+      this.jsonPopup = {
+        open: true, kind: 'diff',
+        title: `${label}: ${row.id} (${row.status})`,
+        rows: flattenDiff(row.memory, row.redis),
+      };
+    },
+    async loadSecurity() {
+      this.security = await this.fetch('/admindebug/state/security');
+    },
+    async lookupKeyMeta() {
+      if (!this.keymetaHash) return;
+      this.keymeta = await this.fetch('/admindebug/state/keymeta?hash=' + encodeURIComponent(this.keymetaHash));
+    },
+    // PR-22J: 跑一遍 routing.ExplainRouting dry-run.
+    async runResolveModel() {
+      const name = (this.resolveModelName || '').trim();
+      if (!name) return;
+      try {
+        this.resolveResult = await this.fetch('/admindebug/state/resolve_model?model=' + encodeURIComponent(name));
+      } catch(e) {
+        this.resolveResult = {input_model: name, error: e.message};
+      }
+    },
+    // PR-22I: ModelMap tab — join 4 个源,标记每条路由的 verdict.
+    async loadModelMap() {
+      try {
+        const r = await this.fetch('/admindebug/state/model_map');
+        this.modelMapRows = r.rows || [];
+        this.modelMapSummary = r.summary || {};
+      } catch(e) {
+        this.modelMapRows = [];
+        this.modelMapSummary = {error: e.message};
+      }
+    },
+    filteredModelMap() {
+      const f = (this.modelMapFilter || '').toLowerCase().trim();
+      const v = this.modelMapVerdictFilter || '';
+      return this.modelMapRows.filter(row => {
+        if (v && row.verdict !== v) return false;
+        if (!f) return true;
+        const blob = (row.model_id + ' ' + (row.provider_id || '') + ' ' + (row.upstream_model || '') + ' ' + (row.reason || '')).toLowerCase();
+        return blob.includes(f);
+      });
+    },
+    verdictBadgeClass(v) {
+      switch (v) {
+        case 'usable': return 'badge-ok';
+        case 'degraded_cooling': return 'badge-warn';
+        case 'no_route_configured':
+        case 'no_active_keys':
+        case 'route_disabled':
+        case 'provider_disabled':
+        case 'provider_not_found':
+        case 'orphan_route':
+          return 'badge-err';
+        default: return 'badge-info';
+      }
+    },
+    // PR-22F: UserKey tab 全表加载.
+    async loadUserKeys() {
+      try {
+        const r = await this.fetch('/admindebug/state/keymeta');
+        const keymetas = r.keymetas || {};
+        this.userKeyList = Object.keys(keymetas).sort().map(h => ({hash: h, meta: keymetas[h]}));
+      } catch(e) {
+        this.userKeyList = [];
+      }
+    },
+    filteredUserKeys() {
+      const f = (this.userKeyFilter || '').toLowerCase().trim();
+      if (!f) return this.userKeyList;
+      return this.userKeyList.filter(row => {
+        if (row.hash.toLowerCase().includes(f)) return true;
+        const blob = JSON.stringify(row.meta || {}).toLowerCase();
+        return blob.includes(f);
+      });
+    },
+    async redisScan() {
+      const r = await this.fetch(`/admindebug/redis/scan?prefix=${encodeURIComponent(this.redisPrefix)}&limit=${this.redisLimit}`);
+      this.redisKeys = r.keys || [];
+    },
+    async redisInspect(key) {
+      this.redisInspected = await this.fetch('/admindebug/redis/inspect?redis_key=' + encodeURIComponent(key));
+    },
+    async redisDel(key) {
+      if (!confirm('Delete Redis key: ' + key + '?')) return;
+      try {
+        await this.fetch('/admindebug/redis/del?redis_key=' + encodeURIComponent(key), {method: 'DELETE'});
+        await this.redisScan();
+      } catch(e) { alert('delete failed: ' + e.message); }
+    },
+    // PR-22AQ: CB introspection tab.
+    async loadCB() {
+      try {
+        this.cbErr = '';
+        const r = await this.fetch('/admindebug/state/cb');
+        this.cbSnapshot = r.layers || {kr: [], am: [], pm: [], pe: []};
+        this.cbTotals = r.totals || {kr: 0, am: 0, pm: 0, pe: 0};
+      } catch(e) {
+        this.cbErr = 'load failed: ' + e.message;
+      }
+    },
+    async unquarantine(scope, key) {
+      if (!confirm('Unquarantine ' + scope + ':' + key + ' ?\n这会立刻把该 entry 置回 Closed,只在本节点生效。')) return;
+      try {
+        await this.fetch('/admindebug/cb/unquarantine', {
+          method: 'POST',
+          body: JSON.stringify({scope, key}),
+        });
+        await this.loadCB();
+      } catch(e) { alert('unquarantine failed: ' + e.message); }
+    },
+    async removeCBEntry(scope, key) {
+      if (!confirm('Remove entry from CB ' + scope + ' layer:\n' + key + '\n\n下次请求会重新打卡(从 Closed 开始)。只在本节点内存生效,其他节点的 entry 不受影响。')) return;
+      try {
+        await this.fetch('/admindebug/cb/remove', {
+          method: 'POST',
+          body: JSON.stringify({scope, key}),
+        });
+        await this.loadCB();
+      } catch(e) { alert('remove failed: ' + e.message); }
+    },
+    formatAge(unixMs) {
+      if (!unixMs) return '-';
+      const sec = Math.max(0, Math.floor((Date.now() - unixMs) / 1000));
+      if (sec < 60) return sec + 's';
+      if (sec < 3600) return Math.floor(sec / 60) + 'm ' + (sec % 60) + 's';
+      return Math.floor(sec / 3600) + 'h ' + Math.floor((sec % 3600) / 60) + 'm';
+    },
+    // PR-22G: refresh the Event tab.
+    // Pulls counts + filtered event list in two concurrent fetches.
+    async loadEmit() {
+      const q = new URLSearchParams();
+      if (this.emitFilter.kind)   q.set('kind',   this.emitFilter.kind);
+      if (this.emitFilter.result) q.set('result', this.emitFilter.result);
+      if (this.emitFilter.limit)  q.set('limit',  this.emitFilter.limit);
+      try {
+        const [s, e] = await Promise.all([
+          this.fetch('/admindebug/state/emit_stats'),
+          this.fetch('/admindebug/state/emit_events?' + q.toString()),
+        ]);
+        this.emitStats  = s || {enabled: false, counts: {}, buffered: 0, total_seen: 0};
+        this.emitEvents = e.events || [];
+      } catch(err) {
+        this.emitStats  = {enabled: false, counts: {}, buffered: 0, total_seen: 0, error: err.message};
+        this.emitEvents = [];
+      }
+    },
+    async loadOutboxStats() {
+      try {
+        const r = await this.fetch('/admindebug/publisher/outbox/stats');
+        this.outboxStats = r.stats || {};
+      } catch(e) {
+        this.outboxStats = {error: e.message};
+      }
+    },
+    async loadOutboxList() {
+      try {
+        const path = this.outboxStatus ? `/admindebug/publisher/outbox/list?status=${this.outboxStatus}` : '/admindebug/publisher/outbox/list';
+        const r = await this.fetch(path);
+        this.outboxRows = r.rows || [];
+      } catch(e) {
+        this.outboxRows = [];
+      }
+    },
+    // Toggle inline expansion of an outbox row. First click fetches the
+    // detail (caches in outboxDetails so re-expand doesn't re-fetch);
+    // subsequent clicks just collapse/expand. The fetched object contains
+    // `payload` already JSON-decoded by the backend (handleOutboxGet) so
+    // the UI can render it directly without re-parsing.
+    async toggleOutboxRow(id) {
+      if (this.outboxExpanded[id]) {
+        delete this.outboxExpanded[id];
+        return;
+      }
+      this.outboxExpanded[id] = true;
+      if (this.outboxDetails[id] && this.outboxDetails[id] !== 'loading') return;
+      this.outboxDetails[id] = 'loading';
+      try {
+        const detail = await this.fetch('/admindebug/publisher/outbox/' + id);
+        this.outboxDetails[id] = detail;
+      } catch (e) {
+        this.outboxDetails[id] = { _error: e.message || String(e) };
+      }
+    },
+    async outboxRetry(id) {
+      if (!confirm('Retry outbox row #' + id + '? (resets to pending, worker will pick it up)')) return;
+      try {
+        await this.fetch('/admindebug/publisher/outbox/' + id + '/retry', {method: 'POST'});
+        await this.loadOutboxList();
+        await this.loadOutboxStats();
+      } catch(e) { alert('retry failed: ' + e.message); }
+    },
+    async outboxDelete(id) {
+      if (!confirm('Permanently DELETE outbox row #' + id + '? This bypasses the worker entirely.')) return;
+      try {
+        await this.fetch('/admindebug/publisher/outbox/' + id, {method: 'DELETE'});
+        await this.loadOutboxList();
+        await this.loadOutboxStats();
+      } catch(e) { alert('delete failed: ' + e.message); }
+    },
+    async triggerReloadConfig() {
+      if (!confirm('Force gateway to re-read all config from Redis?')) return;
+      try {
+        await this.fetch('/admindebug/ops/reload-config', {method: 'POST'});
+        alert('reload triggered');
+        await this.reloadAll();
+      } catch(e) { alert('reload failed: ' + e.message); }
+    },
+    async flushGW() {
+      if (!confirm('💀 FLUSH all gw:* keys?\n\nThis wipes ALL gateway data plane state (catalog, keypool, keymeta, platform).\n\nGateway will be not-ready until publisher re-pushes data.')) return;
+      if (!confirm('Confirm AGAIN: are you sure?')) return;
+      try {
+        await this.fetch('/admindebug/ops/flush-gw-keys?confirm=YES', {method: 'POST'});
+        alert('flush done — gateway will be not-ready until data re-pushes');
+        await this.reloadAll();
+      } catch(e) { alert('flush failed: ' + e.message); }
+    },
+    async runDiff() {
+      // Compare gateway in-memory vs Redis raw for providers / models / keypool.
+      try {
+        const [memProviders, redisProvidersRaw] = await Promise.all([
+          this.fetch('/admindebug/state/providers'),
+          this.fetch('/admindebug/redis/inspect?redis_key=gw:providers'),
+        ]);
+        const memCount = Object.keys(memProviders.providers || {}).length;
+        const redisCount = Object.keys(redisProvidersRaw.value || {}).length;
+        this.diffReport = {
+          providers: {memory: memCount, redis: redisCount, consistent: memCount === redisCount},
+          note: 'Extended diff (per-field) coming in v2. For now compares counts only.',
+        };
+      } catch(e) { this.diffReport = {error: e.message}; }
+    },
+  };
+}
+</script>
+</body>
+</html>

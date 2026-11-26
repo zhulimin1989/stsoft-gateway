@@ -1,0 +1,25 @@
+{
+  "provider": "minimax",
+  "model": "MiniMax-M2.7",
+  "outbound_protocol": "openai",
+  "profiles": ["minimax.openai_chat.m3_m27"],
+  "scenario": "admission_param_reject",
+  "admission": {
+    "binding": {
+      "name": "minimax-m27-openai-chat",
+      "outbound_protocol": "openai",
+      "translator_key": "standard_to_openai",
+      "capability_profiles": ["minimax.openai_chat.m3_m27"]
+    },
+    "requirement": {
+      "required_params": ["stream", "stream_options"],
+      "param_values": {
+        "stream": "true",
+        "stream_options.include_usage": "true"
+      }
+    },
+    "expected_decision": "reject",
+    "expected_reason": "binding_param_unsupported",
+    "expected_param": "stream_options"
+  }
+}

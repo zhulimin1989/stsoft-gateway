@@ -1,0 +1,28 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.tools"],
+  "scenario": "admission_value_reject",
+  "admission": {
+    "binding": {
+      "name": "openai-tools-restricted",
+      "outbound_protocol": "openai",
+      "translator_key": "standard_to_openai",
+      "capability_profiles": ["openai.chat_completions.tools"],
+      "param_constraints": {
+        "tool_choice": ["auto", "none"]
+      }
+    },
+    "requirement": {
+      "required_features": ["function_tools"],
+      "required_params": ["tool_choice"],
+      "param_values": {
+        "tool_choice": "required"
+      }
+    },
+    "expected_decision": "reject",
+    "expected_reason": "param_value_not_supported",
+    "expected_param": "tool_choice"
+  }
+}

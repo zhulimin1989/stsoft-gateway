@@ -1,0 +1,14 @@
+
+=== Seeding Redis at 127.0.0.1:6379 ===
+[OK]   Platform config
+[OK]   Security policy
+[OK]   Gateway test key (integration-test-key -> tk-test-001)
+[OK]   Provider: openai (3 models)
+[OK]   Provider: deepseek (2 models)
+[OK]   Provider: anthropic (2 models)
+[OK]   Provider: gemini (3 models)
+[OK]   Provider: kimi (3 models)
+[OK]   Provider: qwen (3 models)
+
+=== Summary: 9 passed, 0 failed ===
+

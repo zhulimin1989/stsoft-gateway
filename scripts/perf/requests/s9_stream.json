@@ -1,0 +1,11 @@
+{
+  "model": "gpt-4o",
+  "stream": true,
+  "messages": [
+    {
+      "role": "user",
+      "content": "请分段输出发布摘流场景下的长文本响应。"
+    }
+  ],
+  "max_tokens": 1024
+}

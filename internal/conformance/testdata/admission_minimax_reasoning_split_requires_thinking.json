@@ -1,0 +1,25 @@
+{
+  "provider": "minimax",
+  "model": "MiniMax-M2.5",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full", "minimax.openai_chat.thinking"],
+  "scenario": "admission_combination_reject",
+  "admission": {
+    "binding": {
+      "name": "minimax-thinking",
+      "outbound_protocol": "openai",
+      "translator_key": "standard_to_openai",
+      "capability_profiles": ["openai.chat_completions.full", "minimax.openai_chat.thinking"]
+    },
+    "requirement": {
+      "required_features": ["reasoning", "reasoning_split"],
+      "required_params": ["reasoning_split"],
+      "param_values": {
+        "reasoning_split": "true"
+      }
+    },
+    "expected_decision": "reject",
+    "expected_reason": "feature_combination_not_supported",
+    "expected_param": "thinking"
+  }
+}

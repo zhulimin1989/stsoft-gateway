@@ -1,0 +1,39 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o-real",
+  "inbound_protocol": "responses",
+  "outbound_protocol": "openai_responses",
+  "scenario": "protocol_openai_responses_rewrite_shape",
+  "request": {
+    "client_body": {
+      "model": "gpt-4o-alias",
+      "max_tokens": 256,
+      "previous_response_id": "resp_prior",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Keep it short."
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "hi"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "hello"
+            }
+          ]
+        }
+      ]
+    },
+    "expected_present_fields": ["input", "instructions", "max_output_tokens", "previous_response_id"]
+  }
+}

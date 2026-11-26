@@ -1,0 +1,41 @@
+{
+  "provider": "qwen",
+  "model": "qwen-plus",
+  "outbound_protocol": "openai",
+  "profiles": [
+    "openai.chat_completions.full"
+  ],
+  "scenario": "usage",
+  "response": {
+    "raw_body": {
+      "id": "chatcmpl-qwen",
+      "object": "chat.completion",
+      "model": "qwen-plus",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "hi"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 100,
+        "completion_tokens": 20,
+        "total_tokens": 120,
+        "prompt_cache_hit_tokens": 40,
+        "prompt_cache_miss_tokens": 60,
+        "prompt_tokens_details": {
+          "cached_tokens": 40
+        }
+      }
+    },
+    "expected_token_extras": {
+      "cached_tokens": 40,
+      "prompt_cache_hit_tokens": 40,
+      "prompt_cache_miss_tokens": 60
+    }
+  }
+}

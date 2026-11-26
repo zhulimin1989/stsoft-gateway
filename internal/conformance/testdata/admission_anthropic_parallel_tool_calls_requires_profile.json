@@ -1,0 +1,24 @@
+{
+  "provider": "anthropic",
+  "model": "claude-3-7-sonnet",
+  "outbound_protocol": "anthropic",
+  "profiles": ["anthropic.messages.base"],
+  "scenario": "admission_param_reject",
+  "admission": {
+    "binding": {
+      "name": "anthropic-base-no-tools",
+      "outbound_protocol": "anthropic",
+      "translator_key": "standard_to_anthropic",
+      "capability_profiles": ["anthropic.messages.base"]
+    },
+    "requirement": {
+      "required_params": ["parallel_tool_calls"],
+      "param_values": {
+        "parallel_tool_calls": "false"
+      }
+    },
+    "expected_decision": "reject",
+    "expected_reason": "binding_param_unsupported",
+    "expected_param": "parallel_tool_calls"
+  }
+}

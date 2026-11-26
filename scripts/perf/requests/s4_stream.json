@@ -1,0 +1,11 @@
+{
+  "model": "gpt-4o",
+  "stream": true,
+  "messages": [
+    {
+      "role": "user",
+      "content": "请连续输出一份较长的网关技术说明，用于 SSE 长连接压测。"
+    }
+  ],
+  "max_tokens": 1024
+}

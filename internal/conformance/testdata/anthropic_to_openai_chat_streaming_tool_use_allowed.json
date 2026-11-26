@@ -1,0 +1,25 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "inbound_protocol": "anthropic",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "anthropic_to_openai_chat_streaming_tool_use_allowed",
+  "stream": {
+    "raw_events": [
+      "data: {\"id\":\"chatcmpl-bridge-tool-stream\",\"object\":\"chat.completion.chunk\",\"model\":\"gpt-4o\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"lookup\",\"arguments\":\"{\\\"q\\\":\\\"weather\\\"}\"}}]}}]}",
+      "data: {\"id\":\"chatcmpl-bridge-tool-stream\",\"object\":\"chat.completion.chunk\",\"model\":\"gpt-4o\",\"choices\":[{\"index\":0,\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":6,\"completion_tokens\":3,\"total_tokens\":9}}",
+      "data: [DONE]"
+    ],
+    "expected_tool_call_deltas": [
+      {
+        "index": 0,
+        "id": "call_1",
+        "type": "function",
+        "name": "lookup",
+        "arguments": "{\"q\":\"weather\"}"
+      }
+    ],
+    "expect_done": true
+  }
+}

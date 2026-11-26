@@ -1,0 +1,20 @@
+{
+  "results": [
+    {
+      "name": "shared_rpm",
+      "passed": true,
+      "duration": "20.289671ms"
+    },
+    {
+      "name": "shared_quota",
+      "passed": true,
+      "duration": "808.691959ms"
+    },
+    {
+      "name": "idempotency_across_instances",
+      "passed": false,
+      "duration": "4.867563ms",
+      "error": "first request failed: 429"
+    }
+  ]
+}

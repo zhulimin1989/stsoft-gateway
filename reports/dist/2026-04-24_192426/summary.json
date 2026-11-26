@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "name": "quota_rollback_across_instances",
+      "passed": true,
+      "duration": "1.26669096s"
+    },
+    {
+      "name": "idempotent_replay_across_instances",
+      "passed": true,
+      "duration": "160.754807ms"
+    },
+    {
+      "name": "fallback_after_primary_cooling_across_instances",
+      "passed": true,
+      "duration": "1.069957259s"
+    },
+    {
+      "name": "mock_override_survives_periodic_refresh",
+      "passed": true,
+      "duration": "31.185964972s"
+    }
+  ]
+}

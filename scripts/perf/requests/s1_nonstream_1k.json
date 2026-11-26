@@ -1,0 +1,11 @@
+{
+  "model": "gpt-4o",
+  "stream": false,
+  "messages": [
+    {
+      "role": "user",
+      "content": "请用 200 字解释什么是 Token 转发网关。"
+    }
+  ],
+  "max_tokens": 1024
+}

@@ -1,0 +1,11 @@
+{
+  "model": "gpt-4o",
+  "stream": true,
+  "messages": [
+    {
+      "role": "user",
+      "content": "请逐段输出一份关于网关架构的说明。"
+    }
+  ],
+  "max_tokens": 1024
+}

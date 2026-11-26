@@ -1,0 +1,21 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "outbound_protocol": "openai",
+  "profiles": [],
+  "scenario": "admission_translator_reject",
+  "admission": {
+    "binding": {
+      "name": "openai-chat-web-search-over-converter",
+      "outbound_protocol": "openai",
+      "translator_key": "standard_to_openai",
+      "supported_features": ["web_search"]
+    },
+    "requirement": {
+      "required_features": ["web_search"]
+    },
+    "expected_decision": "reject",
+    "expected_reason": "adapter_feature_not_implemented",
+    "expected_feature": "web_search"
+  }
+}

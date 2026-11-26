@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1200" font-family="Microsoft YaHei,PingFang SC,Hiragino Sans GB,sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5347B5"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2F8F58"/>
+    </marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#F4A261"/>
+    </marker>
+  </defs>
+  <rect width="1500" height="1200" fill="#FAFAFA"/>
+
+  <text x="750" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">Event 系统架构 · 事实出口与可靠投递</text>
+  <text x="750" y="65" text-anchor="middle" font-size="14" fill="#666">网关只发事实事件,不算钱不审计;计费/审计/告警由下游消费方做</text>
+
+  <!-- Producers / sources -->
+  <text x="40" y="105" font-size="18" font-weight="bold" fill="#5347B5">① 事件产出点(同步构建)</text>
+  <line x1="40" y1="115" x2="1460" y2="115" stroke="#7B68EE" stroke-dasharray="6,3"/>
+
+  <g font-size="12">
+    <rect x="40" y="130" width="340" height="110" rx="8" fill="#F3F0FB" stroke="#7B68EE"/>
+    <text x="55" y="152" font-weight="bold" fill="#5347B5">dispatch.postProcess</text>
+    <text x="55" y="171" fill="#444">每请求结束唯一终态发送点</text>
+    <text x="55" y="188" font-family="monospace" font-size="11" fill="#666">EmitTerminalFacts(emitter, rc, settlement)</text>
+    <text x="55" y="210" fill="#444">→ RequestEvent (必发)</text>
+    <text x="55" y="227" fill="#444">→ UsageEvent (有 token 时发) / ErrorEvent (失败时)</text>
+
+    <rect x="395" y="130" width="340" height="110" rx="8" fill="#F3F0FB" stroke="#7B68EE"/>
+    <text x="410" y="152" font-weight="bold" fill="#5347B5">runtime · OpsEvent 触发点</text>
+    <text x="410" y="171" fill="#444">状态转变时按需发出, 不是每请求</text>
+    <text x="410" y="190" fill="#444">· KMS decrypt 失败 / 重试</text>
+    <text x="410" y="207" fill="#444">· upstream_key_auth_degraded</text>
+    <text x="410" y="224" fill="#444">· operation_mode_change (degraded/disaster)</text>
+
+    <rect x="750" y="130" width="340" height="110" rx="8" fill="#F3F0FB" stroke="#7B68EE"/>
+    <text x="765" y="152" font-weight="bold" fill="#5347B5">SSE Transport · RawBodyEvent</text>
+    <text x="765" y="171" fill="#444">SSE 帧 / 请求 raw 字节采样</text>
+    <text x="765" y="190" fill="#444">用途:对账 / 排障 / tokenizer 校准</text>
+    <text x="765" y="207" fill="#444">采样率可调; 失败可降级</text>
+    <text x="765" y="224" fill="#888" font-style="italic">独立子系统 RawBodyEmitter</text>
+
+    <rect x="1105" y="130" width="355" height="110" rx="8" fill="#F3F0FB" stroke="#7B68EE"/>
+    <text x="1120" y="152" font-weight="bold" fill="#5347B5">decision step / observability</text>
+    <text x="1120" y="171" fill="#444">每步决策追加到 RequestEvent.Steps[]</text>
+    <text x="1120" y="190" font-family="monospace" font-size="11" fill="#666">observe.RecordDecision(rc, stage, ...)</text>
+    <text x="1120" y="210" fill="#444">在 RequestEvent 内最终一次性 emit</text>
+    <text x="1120" y="227" fill="#888" font-style="italic">不单独 emit, 不增加 sink 压力</text>
+  </g>
+
+  <!-- arrows down -->
+  <line x1="210" y1="245" x2="210" y2="275" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="565" y1="245" x2="565" y2="275" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="920" y1="245" x2="920" y2="275" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="1280" y1="245" x2="1280" y2="275" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 4 Event types -->
+  <text x="40" y="295" font-size="18" font-weight="bold" fill="#444">② 4 种事件类型 · model.UsageEvent / RequestEvent / OpsEvent / RawBodyEvent</text>
+  <line x1="40" y1="305" x2="1460" y2="305" stroke="#888" stroke-dasharray="6,3"/>
+
+  <g font-size="12">
+    <rect x="40" y="320" width="340" height="155" rx="8" fill="#FFF" stroke="#888"/>
+    <text x="55" y="343" font-weight="bold" fill="#444">UsageEvent (计费事实)</text>
+    <text x="55" y="362" fill="#444">关键字段:</text>
+    <text x="55" y="380" font-family="monospace" font-size="11" fill="#666">request_id · key_id · provider_id</text>
+    <text x="55" y="395" font-family="monospace" font-size="11" fill="#666">model · upstream_model · is_fallback</text>
+    <text x="55" y="410" font-family="monospace" font-size="11" fill="#666">input/output/cache_hit/write tokens</text>
+    <text x="55" y="425" font-family="monospace" font-size="11" fill="#666">token_source · finish_reason · ttfb_ms</text>
+    <text x="55" y="440" font-family="monospace" font-size="11" fill="#666">token_extras · vendor_extras</text>
+    <text x="55" y="455" font-family="monospace" font-size="11" fill="#666">scope_attrs (tenant/workspace/...)</text>
+    <text x="55" y="470" font-size="11" fill="#E74C3C" font-style="italic">不可丢; 关键性最高</text>
+
+    <rect x="395" y="320" width="340" height="155" rx="8" fill="#FFF" stroke="#888"/>
+    <text x="410" y="343" font-weight="bold" fill="#444">RequestEvent (审计 + 决策)</text>
+    <text x="410" y="362" fill="#444">关键字段:</text>
+    <text x="410" y="380" font-family="monospace" font-size="11" fill="#666">request_id · status_code · error</text>
+    <text x="410" y="395" font-family="monospace" font-size="11" fill="#666">attempts []Attempt</text>
+    <text x="410" y="410" font-family="monospace" font-size="11" fill="#666">steps []DecisionStep</text>
+    <text x="410" y="425" font-family="monospace" font-size="11" fill="#666">fallback_chain · reroute_chain</text>
+    <text x="410" y="440" font-family="monospace" font-size="11" fill="#666">disconnect_stage · plans_exhausted</text>
+    <text x="410" y="455" font-family="monospace" font-size="11" fill="#666">labels (trace_id ...)</text>
+    <text x="410" y="470" font-size="11" fill="#888" font-style="italic">高基数; 不进 PG; sink → Kafka</text>
+
+    <rect x="750" y="320" width="340" height="155" rx="8" fill="#FFF" stroke="#888"/>
+    <text x="765" y="343" font-weight="bold" fill="#444">OpsEvent (平台告警)</text>
+    <text x="765" y="362" fill="#444">关键字段:</text>
+    <text x="765" y="380" font-family="monospace" font-size="11" fill="#666">event_id · event_type · timestamp</text>
+    <text x="765" y="395" font-family="monospace" font-size="11" fill="#666">component · severity</text>
+    <text x="765" y="410" font-family="monospace" font-size="11" fill="#666">subject (key_id/provider/...)</text>
+    <text x="765" y="425" font-family="monospace" font-size="11" fill="#666">attrs (cause/before/after/...)</text>
+    <text x="765" y="445" fill="#444">独立 overflow channel</text>
+    <text x="765" y="465" font-size="11" fill="#E74C3C" font-style="italic">不能 silent drop</text>
+
+    <rect x="1105" y="320" width="355" height="155" rx="8" fill="#FFF" stroke="#888"/>
+    <text x="1120" y="343" font-weight="bold" fill="#444">RawBodyEvent (对账采样)</text>
+    <text x="1120" y="362" fill="#444">关键字段:</text>
+    <text x="1120" y="380" font-family="monospace" font-size="11" fill="#666">request_id · sample_kind</text>
+    <text x="1120" y="395" font-family="monospace" font-size="11" fill="#666">body []byte · sse_frames []bytes</text>
+    <text x="1120" y="410" font-family="monospace" font-size="11" fill="#666">disclosure_filter_applied · ttl</text>
+    <text x="1120" y="430" fill="#444">高频 + 大载荷</text>
+    <text x="1120" y="450" font-size="11" fill="#888" font-style="italic">独立子系统; 与计费 ring 隔离</text>
+    <text x="1120" y="466" font-size="11" fill="#888" font-style="italic">采样率 / 体积上限可调</text>
+  </g>
+
+  <!-- arrows down -->
+  <line x1="210" y1="480" x2="210" y2="515" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="565" y1="480" x2="565" y2="515" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="920" y1="480" x2="920" y2="515" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="1280" y1="480" x2="1280" y2="515" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- BufferedEmitter -->
+  <text x="40" y="535" font-size="18" font-weight="bold" fill="#2F8F58">③ BufferedEmitter · 异步 ring buffer + sink panic guard</text>
+  <line x1="40" y1="545" x2="1460" y2="545" stroke="#50C878" stroke-dasharray="6,3"/>
+
+  <rect x="40" y="560" width="1050" height="195" rx="10" fill="#E8F8EE" stroke="#50C878" stroke-width="1.5"/>
+  <text x="55" y="585" font-size="14" font-weight="bold" fill="#2F8F58">BufferedEmitter (internal/observe/emitter.go)</text>
+
+  <g font-size="12">
+    <rect x="55" y="600" width="220" height="50" rx="6" fill="#FFF" stroke="#50C878"/>
+    <text x="68" y="620" font-weight="bold" fill="#2F8F58">usageCh</text>
+    <text x="68" y="638" font-size="11" fill="#666">cap=N (主 ring)</text>
+
+    <rect x="285" y="600" width="220" height="50" rx="6" fill="#FFF" stroke="#50C878"/>
+    <text x="298" y="620" font-weight="bold" fill="#2F8F58">requestCh</text>
+    <text x="298" y="638" font-size="11" fill="#666">cap=N</text>
+
+    <rect x="515" y="600" width="220" height="50" rx="6" fill="#FFF" stroke="#50C878"/>
+    <text x="528" y="620" font-weight="bold" fill="#2F8F58">opsCh</text>
+    <text x="528" y="638" font-size="11" fill="#666">cap=N</text>
+
+    <rect x="745" y="600" width="330" height="50" rx="6" fill="#FFF8E8" stroke="#E4B53A"/>
+    <text x="758" y="620" font-weight="bold" fill="#7A5A0A">RawBodyEmitter (独立子系统)</text>
+    <text x="758" y="638" font-size="11" fill="#666">独立 ring + 独立 worker · 不挤占主 ring</text>
+
+    <rect x="55" y="660" width="220" height="50" rx="6" fill="#FCE4E2" stroke="#E74C3C"/>
+    <text x="68" y="680" font-weight="bold" fill="#B83626">usageOverflowCh</text>
+    <text x="68" y="698" font-size="11" fill="#666">cap=2N (主满时 reroute)</text>
+
+    <rect x="285" y="660" width="220" height="50" rx="6" fill="#FCE4E2" stroke="#E74C3C"/>
+    <text x="298" y="680" font-weight="bold" fill="#B83626">requestOverflowCh</text>
+    <text x="298" y="698" font-size="11" fill="#666">cap=2N</text>
+
+    <rect x="515" y="660" width="220" height="50" rx="6" fill="#FCE4E2" stroke="#E74C3C"/>
+    <text x="528" y="680" font-weight="bold" fill="#B83626">opsOverflowCh</text>
+    <text x="528" y="698" font-size="11" fill="#666">cap=2N · 不能 silent drop</text>
+  </g>
+
+  <text x="55" y="730" font-size="12" font-family="monospace" fill="#444">6 fixed drain workers (usage/request/ops + overflow) · 每 worker `defer recoverDrainPanic("kind")`</text>
+  <text x="55" y="747" font-size="11" font-style="italic" fill="#666">主 ring 满 → 转 overflow ring; 仍满 → drop (counter +1, slog 限流 warn 1/s)</text>
+
+  <!-- Sinks panel right -->
+  <rect x="1110" y="560" width="350" height="195" rx="10" fill="#E8F1FB" stroke="#4A90E2" stroke-width="1.5"/>
+  <text x="1125" y="585" font-size="14" font-weight="bold" fill="#2B6AA8">投递 Sink (可换)</text>
+  <g font-size="12">
+    <text x="1125" y="610" font-weight="bold" fill="#444">v0.1 默认</text>
+    <text x="1125" y="628" font-family="monospace" font-size="11" fill="#666">LogEmitter → slog.Info(json)</text>
+
+    <text x="1125" y="655" font-weight="bold" fill="#444">未来切换</text>
+    <text x="1125" y="673" font-family="monospace" font-size="11" fill="#666">KafkaEmitter → topic per kind</text>
+    <text x="1125" y="688" font-family="monospace" font-size="11" fill="#666">OutboxWorker → PG outbox table</text>
+
+    <text x="1125" y="715" font-weight="bold" fill="#444">侧通道</text>
+    <text x="1125" y="733" font-family="monospace" font-size="11" fill="#666">DropCounter, PanicSkipped 暴露</text>
+    <text x="1125" y="748" font-family="monospace" font-size="11" fill="#666">Prometheus /metrics</text>
+  </g>
+
+  <!-- arrows -->
+  <line x1="565" y1="760" x2="565" y2="790" stroke="#2F8F58" stroke-width="2" marker-end="url(#arrG)"/>
+
+  <!-- Consumers -->
+  <text x="40" y="810" font-size="18" font-weight="bold" fill="#4A90E2">④ 消费方 (出网关之后)</text>
+  <line x1="40" y1="820" x2="1460" y2="820" stroke="#4A90E2" stroke-dasharray="6,3"/>
+
+  <g font-size="12">
+    <rect x="40" y="835" width="340" height="125" rx="8" fill="#E8F1FB" stroke="#4A90E2"/>
+    <text x="55" y="858" font-weight="bold" fill="#2B6AA8">billing consumer (控制面)</text>
+    <text x="55" y="878" fill="#444">消费 UsageEvent → 累积租户/用户余额</text>
+    <text x="55" y="895" fill="#444">余额扣完 → SetKeyBalance(0)</text>
+    <text x="55" y="912" fill="#444">→ publisher 写 gw:key_balance Hash</text>
+    <text x="55" y="929" fill="#444">→ 网关 BalanceGate HGet 拿到 "0" → 拒绝</text>
+    <text x="55" y="950" font-size="11" fill="#888" font-style="italic">扣减真正发生在这里, 网关只是观察者</text>
+
+    <rect x="395" y="835" width="340" height="125" rx="8" fill="#E8F1FB" stroke="#4A90E2"/>
+    <text x="410" y="858" font-weight="bold" fill="#2B6AA8">audit pipeline</text>
+    <text x="410" y="878" fill="#444">消费 RequestEvent</text>
+    <text x="410" y="895" fill="#444">→ 决策链 / fallback 链 / error 全留存</text>
+    <text x="410" y="912" fill="#444">→ ES / ClickHouse / OLAP</text>
+    <text x="410" y="929" fill="#444">支持 trace_id 跨系统 join</text>
+    <text x="410" y="950" font-size="11" fill="#888" font-style="italic">网关不持久, 没有再审计</text>
+
+    <rect x="750" y="835" width="340" height="125" rx="8" fill="#E8F1FB" stroke="#4A90E2"/>
+    <text x="765" y="858" font-weight="bold" fill="#2B6AA8">alert pipeline</text>
+    <text x="765" y="878" fill="#444">消费 OpsEvent</text>
+    <text x="765" y="895" fill="#444">→ KMS / 健康 / mode 变更 → PagerDuty</text>
+    <text x="765" y="912" fill="#444">配合 PanicSkipped/DropCounter Prom 指标</text>
+    <text x="765" y="929" fill="#444">独立 overflow 保证不丢</text>
+    <text x="765" y="950" font-size="11" fill="#888" font-style="italic">网关不发告警, 只发事实</text>
+
+    <rect x="1105" y="835" width="355" height="125" rx="8" fill="#E8F1FB" stroke="#4A90E2"/>
+    <text x="1120" y="858" font-weight="bold" fill="#2B6AA8">offline / 对账</text>
+    <text x="1120" y="878" fill="#444">消费 RawBodyEvent · 慢路径</text>
+    <text x="1120" y="895" fill="#444">→ tokenizer 校准</text>
+    <text x="1120" y="912" fill="#444">→ vendor 体差异审计 / 排障取证</text>
+    <text x="1120" y="929" fill="#444">允许采样 / TTL 截断</text>
+    <text x="1120" y="950" font-size="11" fill="#888" font-style="italic">独立载体, 与计费链路解耦</text>
+  </g>
+
+  <!-- bottom principles -->
+  <rect x="40" y="985" width="1420" height="190" rx="10" fill="#F5F5F5" stroke="#888"/>
+  <text x="55" y="1008" font-size="16" font-weight="bold" fill="#444">设计纪律</text>
+  <text x="55" y="1030" font-size="13" fill="#444">· <tspan font-weight="bold">网关只发事实</tspan>:不算钱不告警不审计;计费/审计/告警/对账由对应消费方做</text>
+  <text x="55" y="1050" font-size="13" fill="#444">· <tspan font-weight="bold">同步构建</tspan> RequestEvent / UsageEvent 内容 → <tspan font-weight="bold">异步</tspan> ring buffer 投递,sink 失败不阻塞主请求</text>
+  <text x="55" y="1070" font-size="13" fill="#444">· <tspan font-weight="bold">overflow 二级 ring</tspan>:主 ring 满优先降级到 overflow,而不是 silent drop(关键性事件不能丢)</text>
+  <text x="55" y="1090" font-size="13" fill="#444">· <tspan font-weight="bold">panic guard</tspan>:每条事件 sink 失败/panic 被 recover,wg.Done 仍跑;PanicSkipped counter 监控</text>
+  <text x="55" y="1110" font-size="13" fill="#444">· <tspan font-weight="bold">事件 schema 版本化</tspan>:scope_attrs / token_extras / vendor_extras 都是 map,前向兼容,不挤占字段</text>
+  <text x="55" y="1130" font-size="13" fill="#444">· <tspan font-weight="bold">RawBodyEvent 隔离</tspan>:独立子系统,与计费 ring 完全分离,不让 SSE 帧采样把 UsageEvent 挤出去</text>
+  <text x="55" y="1155" font-size="12" fill="#888" font-style="italic">事件就是网关的 API:控制面/计费/告警/审计/数仓全部通过 event 接入,不需要直连网关进程</text>
+</svg>

@@ -1,0 +1,69 @@
+{
+  "results": [
+    {
+      "name": "shared_rpm",
+      "passed": true,
+      "duration": "325.698855ms"
+    },
+    {
+      "name": "shared_quota",
+      "passed": true,
+      "duration": "1.118169532s"
+    },
+    {
+      "name": "shared_tpm",
+      "passed": true,
+      "duration": "310.655942ms"
+    },
+    {
+      "name": "model_update_propagates_to_all_instances",
+      "passed": true,
+      "duration": "164.440022ms"
+    },
+    {
+      "name": "key_revoke_propagates_to_all_instances",
+      "passed": true,
+      "duration": "161.658587ms"
+    },
+    {
+      "name": "idempotency_across_instances",
+      "passed": true,
+      "duration": "859.456801ms"
+    },
+    {
+      "name": "cooling_across_instances",
+      "passed": true,
+      "duration": "1.183650448s"
+    },
+    {
+      "name": "quota_rollback_across_instances",
+      "passed": true,
+      "duration": "1.398598166s"
+    },
+    {
+      "name": "idempotent_replay_across_instances",
+      "passed": true,
+      "duration": "161.296845ms"
+    },
+    {
+      "name": "fallback_after_primary_cooling_across_instances",
+      "passed": true,
+      "duration": "1.180504544s"
+    },
+    {
+      "name": "mock_override_survives_periodic_refresh",
+      "passed": true,
+      "duration": "31.180997382s"
+    },
+    {
+      "name": "idempotency_failure_allows_retry_across_instances",
+      "passed": true,
+      "duration": "1.03855985s"
+    },
+    {
+      "name": "fallback_model_across_instances",
+      "passed": true,
+      "duration": "1.678799086s"
+    }
+  ]
+}

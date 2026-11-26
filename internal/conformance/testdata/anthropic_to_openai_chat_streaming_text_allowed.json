@@ -1,0 +1,17 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "inbound_protocol": "anthropic",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "anthropic_to_openai_chat_streaming_text_allowed",
+  "stream": {
+    "raw_events": [
+      "data: {\"id\":\"chatcmpl-bridge-stream\",\"object\":\"chat.completion.chunk\",\"model\":\"gpt-4o\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"hello\"}}]}",
+      "data: {\"id\":\"chatcmpl-bridge-stream\",\"object\":\"chat.completion.chunk\",\"model\":\"gpt-4o\",\"choices\":[{\"index\":0,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":4,\"completion_tokens\":1,\"total_tokens\":5}}",
+      "data: [DONE]"
+    ],
+    "expected_text_deltas": ["hello"],
+    "expect_done": true
+  }
+}

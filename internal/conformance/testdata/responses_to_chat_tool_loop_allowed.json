@@ -1,0 +1,39 @@
+{
+  "provider": "openai",
+  "model": "gpt-4o",
+  "inbound_protocol": "responses",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "responses_to_chat_tool_loop_allowed",
+  "request": {
+    "client_body": {
+      "model": "gpt-4o",
+      "max_output_tokens": 256,
+      "store": true,
+      "stream": true,
+      "input": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": "weather in SF?"
+        },
+        {
+          "type": "function_call",
+          "call_id": "call_1",
+          "name": "get_weather",
+          "arguments": "{\"city\":\"SF\"}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "call_1",
+          "output": "sunny"
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "content": "now NYC"
+        }
+      ]
+    }
+  }
+}

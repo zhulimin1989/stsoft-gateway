@@ -1,0 +1,26 @@
+{
+  "provider": "moonshot",
+  "model": "kimi-k2.6",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.tools"],
+  "scenario": "admission_allow",
+  "admission": {
+    "binding": {
+      "name": "moonshot-openai-streaming-tools",
+      "outbound_protocol": "openai",
+      "translator_key": "standard_to_openai",
+      "capability_profiles": ["openai.chat_completions.tools"]
+    },
+    "requirement": {
+      "required_features": ["function_tools", "streaming_tools"],
+      "required_params": ["stream", "tools"],
+      "param_values": {
+        "stream": "true"
+      },
+      "feature_constraints": {
+        "streaming_tools": "required"
+      }
+    },
+    "expected_decision": "allow"
+  }
+}

@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1200" font-family="Microsoft YaHei,PingFang SC,Hiragino Sans GB,sans-serif">
+  <defs>
+    <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4A90E2"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#50C878"/>
+    </marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#E74C3C"/>
+    </marker>
+  </defs>
+  <rect width="1500" height="1200" fill="#FAFAFA"/>
+
+  <text x="750" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">Publisher · Redis · Gateway 三方协作</text>
+  <text x="750" y="65" text-anchor="middle" font-size="14" fill="#666">控制面 publisher 是唯一写者; Redis 是热数据镜像; gateway 只读 + Pub/Sub 增量;真值留在 PG</text>
+
+  <!-- Legend -->
+  <rect x="40" y="85" width="540" height="50" rx="6" fill="#FFF" stroke="#AAA"/>
+  <line x1="55" y1="100" x2="85" y2="100" stroke="#4A90E2" stroke-width="2" marker-end="url(#arrW)"/>
+  <text x="92" y="104" font-size="12" fill="#444">publisher 写 Redis</text>
+  <line x1="240" y1="100" x2="270" y2="100" stroke="#50C878" stroke-width="2" marker-end="url(#arrR)"/>
+  <text x="277" y="104" font-size="12" fill="#444">gateway 读 Redis</text>
+  <line x1="420" y1="100" x2="450" y2="100" stroke="#E74C3C" stroke-width="2" marker-end="url(#arrP)" stroke-dasharray="5,3"/>
+  <text x="457" y="104" font-size="12" fill="#444">Pub/Sub 通知</text>
+  <text x="55" y="124" font-size="11" fill="#666" font-style="italic">网关产出的健康数据(CB/cooling/auth_degraded)由 gateway 写 Redis,与 publisher 完全独立</text>
+
+  <!-- Top: Publisher (control plane) -->
+  <rect x="40" y="155" width="1420" height="170" rx="12" fill="#E8F1FB" stroke="#4A90E2" stroke-width="2"/>
+  <text x="60" y="183" font-size="18" font-weight="bold" fill="#2B6AA8">Publisher · Control Plane(唯一写者)</text>
+  <text x="60" y="203" font-size="12" font-family="monospace" fill="#666">tokenplatform-publisher · 监听 PG → 转换 → 写 Redis + 发 Pub/Sub</text>
+
+  <g font-size="12">
+    <rect x="60" y="220" width="220" height="95" rx="6" fill="#FFF" stroke="#4A90E2"/>
+    <text x="75" y="240" font-weight="bold" fill="#2B6AA8">配置发布</text>
+    <text x="75" y="259" fill="#444">PublishModel / PublishRoute</text>
+    <text x="75" y="276" fill="#444">PublishProvider / PublishKeyPool</text>
+    <text x="75" y="293" fill="#444">PublishPlatformConfig</text>
+    <text x="75" y="310" fill="#666" font-size="11">每 publish 写 Redis + bump revision</text>
+
+    <rect x="290" y="220" width="220" height="95" rx="6" fill="#FFF" stroke="#4A90E2"/>
+    <text x="305" y="240" font-weight="bold" fill="#2B6AA8">身份/客户端 key</text>
+    <text x="305" y="259" fill="#444">PublishKey (创建)</text>
+    <text x="305" y="276" fill="#444">SetKeyBalance (1/0)</text>
+    <text x="305" y="293" fill="#444">RevokeKey (SADD 黑名单)</text>
+    <text x="305" y="310" fill="#666" font-size="11">余额扣减由 billing consumer 触发</text>
+
+    <rect x="520" y="220" width="220" height="95" rx="6" fill="#FFF" stroke="#4A90E2"/>
+    <text x="535" y="240" font-weight="bold" fill="#2B6AA8">安全策略</text>
+    <text x="535" y="259" fill="#444">SADD/SREM gw:revoked_keys</text>
+    <text x="535" y="276" fill="#444">SADD/SREM gw:ip_blocklist</text>
+    <text x="535" y="293" fill="#444">发 gw:security:update 通知</text>
+    <text x="535" y="310" fill="#666" font-size="11">P0 高优通道</text>
+
+    <rect x="750" y="220" width="220" height="95" rx="6" fill="#FFF" stroke="#4A90E2"/>
+    <text x="765" y="240" font-weight="bold" fill="#2B6AA8">运行时覆盖</text>
+    <text x="765" y="259" fill="#444">PublishRoutingOverride</text>
+    <text x="765" y="276" fill="#444">控制面短时下发</text>
+    <text x="765" y="293" fill="#444">不入 PG 配置真值</text>
+    <text x="765" y="310" fill="#666" font-size="11">通道 kind=override</text>
+
+    <rect x="980" y="220" width="220" height="95" rx="6" fill="#FFF" stroke="#4A90E2"/>
+    <text x="995" y="240" font-weight="bold" fill="#2B6AA8">billing consumer</text>
+    <text x="995" y="259" fill="#444">订阅 gateway UsageEvent</text>
+    <text x="995" y="276" fill="#444">→ 累积租户/用户余额</text>
+    <text x="995" y="293" fill="#444">→ 余额扣完调 SetKeyBalance(0)</text>
+    <text x="995" y="310" fill="#666" font-size="11">扣减真正发生在这里</text>
+
+    <rect x="1210" y="220" width="240" height="95" rx="6" fill="#FFF" stroke="#4A90E2"/>
+    <text x="1225" y="240" font-weight="bold" fill="#2B6AA8">PG (真值)</text>
+    <text x="1225" y="259" fill="#444">配置/账户/用户/订单</text>
+    <text x="1225" y="276" fill="#444">tenants / keys / models / routes</text>
+    <text x="1225" y="293" fill="#444">网关不直连</text>
+    <text x="1225" y="310" fill="#666" font-size="11">publisher 单源</text>
+  </g>
+
+  <!-- Arrows publisher → redis -->
+  <line x1="170" y1="330" x2="170" y2="365" stroke="#4A90E2" stroke-width="2" marker-end="url(#arrW)"/>
+  <line x1="400" y1="330" x2="400" y2="365" stroke="#4A90E2" stroke-width="2" marker-end="url(#arrW)"/>
+  <line x1="630" y1="330" x2="630" y2="365" stroke="#4A90E2" stroke-width="2" marker-end="url(#arrW)"/>
+  <line x1="860" y1="330" x2="860" y2="365" stroke="#4A90E2" stroke-width="2" marker-end="url(#arrW)"/>
+
+  <!-- Middle: Redis (key storage shapes) -->
+  <rect x="40" y="370" width="1420" height="290" rx="12" fill="#FFF8E8" stroke="#E4B53A" stroke-width="2"/>
+  <text x="60" y="398" font-size="18" font-weight="bold" fill="#7A5A0A">Redis · 热数据镜像层</text>
+  <text x="60" y="418" font-size="12" font-family="monospace" fill="#666">所有 Hash 启动 HGETALL + 增量 HGET/HSET/HDEL · String 启动 GET + SET · Set 启动 SMEMBERS + SADD/SREM</text>
+
+  <g font-size="11" font-family="monospace">
+    <rect x="60" y="435" width="290" height="100" rx="6" fill="#FFF" stroke="#E4B53A"/>
+    <text x="75" y="453" font-weight="bold" font-family="sans-serif" fill="#7A5A0A">慢变配置 (Hash/String)</text>
+    <text x="75" y="471" fill="#444">gw:model_catalog (Hash)</text>
+    <text x="75" y="486" fill="#444">gw:routes (Hash)</text>
+    <text x="75" y="501" fill="#444">gw:providers (Hash)</text>
+    <text x="75" y="516" fill="#444">gw:platform:config (String)</text>
+    <text x="75" y="531" fill="#666" font-size="10" font-style="italic">+ gw:config:rev:{topology|platform}</text>
+
+    <rect x="360" y="435" width="290" height="100" rx="6" fill="#FFF" stroke="#E4B53A"/>
+    <text x="375" y="453" font-weight="bold" font-family="sans-serif" fill="#7A5A0A">上游凭证 (Hash, KMS 加密)</text>
+    <text x="375" y="471" fill="#444">gw:keypool:{provider_id} (Hash)</text>
+    <text x="375" y="486" fill="#444">  field=key_id value=ciphertext+meta</text>
+    <text x="375" y="501" fill="#444">gw:keypool_meta (Hash)</text>
+    <text x="375" y="516" fill="#444">  field=provider_id value=策略+revision</text>
+    <text x="375" y="531" fill="#E74C3C" font-size="10" font-style="italic">敏感:gateway KMS 解密入内存</text>
+
+    <rect x="660" y="435" width="290" height="100" rx="6" fill="#FFF" stroke="#E4B53A"/>
+    <text x="675" y="453" font-weight="bold" font-family="sans-serif" fill="#7A5A0A">身份权限 (Hash + Set)</text>
+    <text x="675" y="471" fill="#444">gw:keymeta (Hash, field=64-hex hash)</text>
+    <text x="675" y="486" fill="#444">gw:key_balance (Hash 1/0)</text>
+    <text x="675" y="501" fill="#444">gw:key_balance_reason (Hash)</text>
+    <text x="675" y="516" fill="#444">gw:revoked_keys (Set)</text>
+    <text x="675" y="531" fill="#444">gw:ip_blocklist (Set)</text>
+
+    <rect x="960" y="435" width="240" height="100" rx="6" fill="#FFF" stroke="#E4B53A"/>
+    <text x="975" y="453" font-weight="bold" font-family="sans-serif" fill="#7A5A0A">运行时健康 (per-key)</text>
+    <text x="975" y="471" fill="#444">gw:health:state:{scope}:{key}</text>
+    <text x="975" y="486" fill="#444">  scope ∈ {kr, pm, pe}</text>
+    <text x="975" y="501" fill="#444">gw2:key_health:auth_degraded</text>
+    <text x="975" y="516" fill="#444">  (Hash + per-key TTL)</text>
+    <text x="975" y="531" fill="#666" font-size="10" font-style="italic">网关写;publisher 不动</text>
+
+    <rect x="1210" y="435" width="240" height="100" rx="6" fill="#FFF" stroke="#E4B53A"/>
+    <text x="1225" y="453" font-weight="bold" font-family="sans-serif" fill="#7A5A0A">实时计数 (Lua 原子)</text>
+    <text x="1225" y="471" fill="#444">gw2:limit:{key}:{window}</text>
+    <text x="1225" y="486" fill="#444">gw2:cc:{scope}:count + :lease:</text>
+    <text x="1225" y="501" fill="#444">gw:idem:{key}</text>
+    <text x="1225" y="516" fill="#444">所有 counter 必带 TTL</text>
+    <text x="1225" y="531" fill="#666" font-size="10" font-style="italic">每请求 INCR/SETNX</text>
+  </g>
+
+  <!-- Pub/Sub channels -->
+  <rect x="60" y="550" width="1390" height="95" rx="6" fill="#FCE4E2" stroke="#E74C3C"/>
+  <text x="75" y="572" font-size="14" font-weight="bold" fill="#B83626">Pub/Sub 通道(增量更新)</text>
+
+  <g font-size="12">
+    <text x="75" y="595" fill="#444"><tspan font-family="monospace" font-weight="bold">gw:config:update</tspan>     <tspan font-style="italic" fill="#666">常规配置/keypool/platform 更新, 含 model_update / provider_update / keypool_* / platform_update / kind=override</tspan></text>
+    <text x="75" y="613" fill="#444"><tspan font-family="monospace" font-weight="bold">gw:security:update</tspan>   <tspan font-style="italic" fill="#666">P0 高优:revoked_key_added/removed_*, blocked_ip_*_bulk, key_revoke</tspan></text>
+    <text x="75" y="631" fill="#444"><tspan font-family="monospace" font-weight="bold">gw:health:update</tspan>     <tspan font-style="italic" fill="#666">网关之间 CB 状态广播 (kr / pm / pe scope:key:state) · 跨实例同步</tspan></text>
+  </g>
+
+  <!-- Arrows Redis → Gateway -->
+  <line x1="170" y1="665" x2="170" y2="700" stroke="#50C878" stroke-width="2" marker-end="url(#arrR)"/>
+  <line x1="400" y1="665" x2="400" y2="700" stroke="#50C878" stroke-width="2" marker-end="url(#arrR)"/>
+  <line x1="630" y1="665" x2="630" y2="700" stroke="#50C878" stroke-width="2" marker-end="url(#arrR)"/>
+  <line x1="860" y1="665" x2="860" y2="700" stroke="#50C878" stroke-width="2" marker-end="url(#arrR)"/>
+  <line x1="1090" y1="665" x2="1090" y2="700" stroke="#50C878" stroke-width="2" marker-end="url(#arrR)"/>
+  <line x1="1290" y1="665" x2="1290" y2="700" stroke="#50C878" stroke-width="2" marker-end="url(#arrR)"/>
+
+  <!-- Pub/Sub dashed arrow -->
+  <line x1="755" y1="615" x2="755" y2="700" stroke="#E74C3C" stroke-width="2" marker-end="url(#arrP)" stroke-dasharray="6,4"/>
+
+  <!-- Bottom: Gateway -->
+  <rect x="40" y="705" width="1420" height="320" rx="12" fill="#F3F0FB" stroke="#7B68EE" stroke-width="2"/>
+  <text x="60" y="733" font-size="18" font-weight="bold" fill="#5347B5">Gateway · 数据面(只读 + 健康产出)</text>
+  <text x="60" y="753" font-size="12" font-family="monospace" fill="#666">internal/configsync (ConfigLoader + ConfigSubscriber) · internal/auth · internal/runtime</text>
+
+  <g font-size="12">
+    <rect x="60" y="770" width="290" height="240" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="75" y="792" font-weight="bold" fill="#5347B5">ConfigLoader · 启动加载</text>
+    <text x="75" y="810" fill="#444">ConfigLoader.LoadAll(ctx):</text>
+    <text x="75" y="828" font-family="monospace" font-size="11" fill="#444">  HGETALL gw:model_catalog</text>
+    <text x="75" y="843" font-family="monospace" font-size="11" fill="#444">  HGETALL gw:routes</text>
+    <text x="75" y="858" font-family="monospace" font-size="11" fill="#444">  HGETALL gw:providers</text>
+    <text x="75" y="873" font-family="monospace" font-size="11" fill="#444">  HGETALL gw:keypool_meta</text>
+    <text x="75" y="888" font-family="monospace" font-size="11" fill="#444">  HGETALL gw:keypool:* (每池)</text>
+    <text x="75" y="903" font-family="monospace" font-size="11" fill="#444">  GET gw:platform:config</text>
+    <text x="75" y="918" font-family="monospace" font-size="11" fill="#444">  SMEMBERS gw:revoked_keys</text>
+    <text x="75" y="933" font-family="monospace" font-size="11" fill="#444">  SMEMBERS gw:ip_blocklist</text>
+    <text x="75" y="952" fill="#666" font-size="11" font-style="italic">→ BuildModelCatalog</text>
+    <text x="75" y="969" fill="#666" font-size="11" font-style="italic">→ BuildKeyPool (KMS 解密)</text>
+    <text x="75" y="986" fill="#666" font-size="11" font-style="italic">→ ProviderRegistry · PlatformApplier</text>
+    <text x="75" y="1003" fill="#666" font-size="11" font-style="italic">→ Security applier</text>
+
+    <rect x="360" y="770" width="320" height="240" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="375" y="792" font-weight="bold" fill="#5347B5">ConfigSubscriber · Pub/Sub</text>
+    <text x="375" y="810" fill="#444">订阅 gw:config:update + gw:security:update</text>
+    <text x="375" y="828" fill="#444">+ gw:health:update + cooling 通道</text>
+    <text x="375" y="850" fill="#444">收到消息 → 比 revision 跳过 stale</text>
+    <text x="375" y="867" fill="#444">→ HGet/HGETALL 拉差量</text>
+    <text x="375" y="884" fill="#444">→ cloneGatewayConfig + 域 commit</text>
+    <text x="375" y="906" fill="#444">commit 路径:</text>
+    <text x="375" y="924" font-family="monospace" font-size="11" fill="#666">  commitTopology / commitCredential</text>
+    <text x="375" y="939" font-family="monospace" font-size="11" fill="#666">  commitPlatform / commitSecurity</text>
+    <text x="375" y="954" font-family="monospace" font-size="11" fill="#666">  commitFullSnapshot (周期审计)</text>
+    <text x="375" y="975" fill="#444">兜底:periodicRefresh 每 30s</text>
+    <text x="375" y="992" fill="#666" font-size="11" font-style="italic">防 Pub/Sub 漏消息;按 revision 跳过</text>
+
+    <rect x="690" y="770" width="320" height="240" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="705" y="792" font-weight="bold" fill="#5347B5">进程内热数据</text>
+    <text x="705" y="810" fill="#444">ModelCatalog · ProviderRegistry</text>
+    <text x="705" y="828" fill="#444">KeyPool · PlatformConfig</text>
+    <text x="705" y="845" fill="#444">SecurityPolicy · RoutingOverrideCache</text>
+    <text x="705" y="868" fill="#444">RedisKeyMetaStore (LRU + singleflight)</text>
+    <text x="705" y="885" fill="#444">BalanceGate (LRU + HGet)</text>
+    <text x="705" y="908" fill="#444">运行时健康:</text>
+    <text x="705" y="925" font-family="monospace" font-size="11" fill="#666">  ScopedCB · KeyPoolState</text>
+    <text x="705" y="940" font-family="monospace" font-size="11" fill="#666">  AuthHealth · OverrideCache</text>
+    <text x="705" y="962" fill="#444">热路径只读 + atomic swap on reload</text>
+    <text x="705" y="980" fill="#666" font-size="11" font-style="italic">不直连 PG</text>
+    <text x="705" y="998" fill="#666" font-size="11" font-style="italic">不持有业务真值</text>
+
+    <rect x="1020" y="770" width="430" height="240" rx="6" fill="#FFF" stroke="#7B68EE"/>
+    <text x="1035" y="792" font-weight="bold" fill="#5347B5">网关产出回写 Redis</text>
+    <text x="1035" y="813" fill="#444">网关把观测/状态写回 Redis,但只写"运行时健康"和</text>
+    <text x="1035" y="830" fill="#444">"实时计数",从不动 publisher 写的配置 Key:</text>
+    <text x="1035" y="852" font-family="monospace" font-size="11" fill="#444">  gw:health:state:{scope}:{key} ← ScopedCB</text>
+    <text x="1035" y="867" font-family="monospace" font-size="11" fill="#444">  gw2:key_health:auth_degraded ← AuthHealth</text>
+    <text x="1035" y="882" font-family="monospace" font-size="11" fill="#444">  gw2:cc:{scope}:count + :lease ← 并发租约</text>
+    <text x="1035" y="897" font-family="monospace" font-size="11" fill="#444">  gw2:limit:{key}:{window} ← FixedWindow</text>
+    <text x="1035" y="912" font-family="monospace" font-size="11" fill="#444">  gw:idem:{key} ← idempotency</text>
+    <text x="1035" y="935" fill="#444">网关之间通过 Pub/Sub 同步健康状态:</text>
+    <text x="1035" y="952" font-family="monospace" font-size="11" fill="#444">  PUBLISH gw:health:update scope:key:state</text>
+    <text x="1035" y="967" font-family="monospace" font-size="11" fill="#444">  PUBLISH gw:keypool:cooling keyID:ttlMs</text>
+    <text x="1035" y="988" fill="#666" font-size="11" font-style="italic">这类数据若整库丢:从 0 重建即可,</text>
+    <text x="1035" y="1005" fill="#666" font-size="11" font-style="italic">TTL 自动恢复一致状态(无 single-writer 要求)</text>
+  </g>
+
+  <!-- Bottom: principles -->
+  <rect x="40" y="1045" width="1420" height="140" rx="10" fill="#F5F5F5" stroke="#888"/>
+  <text x="55" y="1068" font-size="16" font-weight="bold" fill="#444">三方协作纪律</text>
+  <text x="55" y="1090" font-size="13" fill="#444">· <tspan font-weight="bold">配置真值</tspan> 在 PG;Redis 是镜像;网关不直连 PG;publisher 是 Redis 配置 Key 的唯一写者</text>
+  <text x="55" y="1110" font-size="13" fill="#444">· <tspan font-weight="bold">健康真值</tspan> 在网关内存;Redis 是跨实例同步介质;publisher 不知道 CB/cooling 状态(也不需要)</text>
+  <text x="55" y="1130" font-size="13" fill="#444">· <tspan font-weight="bold">余额真值</tspan> 在 PG;publisher billing consumer 消费 gateway UsageEvent → 累积 → 触发 SetKeyBalance(0)</text>
+  <text x="55" y="1150" font-size="13" fill="#444">· <tspan font-weight="bold">事件真值</tspan> 出网关后即丢本地引用;Kafka/Outbox 是后续可靠性;LogEmitter 是 v0.1 默认</text>
+  <text x="55" y="1170" font-size="13" fill="#444">· <tspan font-weight="bold">所有 Redis counter 必带 TTL</tspan>;Pub/Sub 漏消息靠 30s periodicRefresh + revision 兜底</text>
+</svg>

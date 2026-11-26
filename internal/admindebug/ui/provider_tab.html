@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>admindebug · Provider Inspector</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 24px; color: #1f2937; background: #f9fafb; }
+  h1 { font-size: 1.4rem; margin: 0 0 8px; }
+  .hint { color: #6b7280; font-size: 0.85rem; margin-bottom: 18px; line-height: 1.5; }
+  .panel { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px 18px; margin-bottom: 14px; }
+  label { display: block; font-size: 0.85rem; color: #374151; margin: 8px 0 4px; font-weight: 600; }
+  input[type=text], input[type=password], textarea, select { width: 100%; box-sizing: border-box; padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 0.9rem; border: 1px solid #d1d5db; border-radius: 4px; }
+  textarea { min-height: 70px; font-family: ui-monospace, monospace; }
+  button { background: #2563eb; color: white; border: 0; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; margin-right: 6px; }
+  button.secondary { background: #6b7280; }
+  button.danger { background: #dc2626; }
+  button:disabled { background: #9ca3af; cursor: not-allowed; }
+  .row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+  .badge { display: inline-block; padding: 2px 6px; border-radius: 3px; background: #e0e7ff; color: #3730a3; font-size: 0.75rem; margin: 1px 2px; }
+  .badge.error { background: #fee2e2; color: #991b1b; }
+  .badge.ok { background: #d1fae5; color: #065f46; }
+  .binding { border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px; margin: 8px 0; background: #f9fafb; }
+  .binding-title { font-weight: 700; margin-bottom: 6px; }
+  .kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 12px; align-items: start; }
+  .kv .k { color: #6b7280; font-family: ui-monospace, monospace; font-size: 0.78rem; }
+  .kv .v { font-size: 0.82rem; overflow-wrap: anywhere; }
+  pre { background: #111827; color: #e5e7eb; padding: 10px; border-radius: 4px; font-size: 0.78rem; overflow: auto; max-height: 240px; }
+  .small { font-size: 0.78rem; color: #6b7280; }
+  .back { display: inline-block; margin-bottom: 12px; color: #2563eb; text-decoration: none; font-size: 0.85rem; }
+  .back:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <a class="back" href="/admindebug/ui">← back to main debug console</a>
+  <h1>Provider Inspector — protocol_bindings</h1>
+  <p class="hint">
+    Inspect a provider's current <code>ProviderInfo</code> from Redis.
+    Gateway main now routes providers through <code>protocol_bindings</code>,
+    <code>default_protocol_binding</code>, <code>key_strategy</code>, and
+    <code>revision</code>; legacy provider hot-edit is retired.
+  </p>
+
+  <div class="panel">
+    <label>Admin token (GATEWAY_ADMIN_SECRET)</label>
+    <input id="token" type="password" placeholder="paste token then Save" />
+    <div style="margin-top:6px">
+      <button class="secondary" onclick="saveToken()">Save</button>
+      <span id="token-status" class="small"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <label>Provider ID</label>
+    <div class="row">
+      <input id="provider-id" type="text" placeholder="e.g. zhipu" />
+      <button onclick="loadProvider()">Load</button>
+      <button class="secondary" onclick="resetForm()">Clear</button>
+    </div>
+    <div id="known" class="small">
+      Source: Redis <code>gw:providers</code> hash. This page renders <code>ProviderInfo.protocol_bindings</code> read-only.
+    </div>
+  </div>
+
+  <div class="panel" id="provider-summary" style="display:none">
+    <label>Provider metadata</label>
+    <div id="provider-fields" class="kv"></div>
+    <label>Protocol bindings</label>
+    <div id="bindings"></div>
+    <div id="result" class="small" style="margin-top:10px"></div>
+  </div>
+
+  <div class="panel" id="raw-panel" style="display:none">
+    <label>Current ProviderInfo (live from Redis)</label>
+    <pre id="raw"></pre>
+  </div>
+
+<script>
+// Token storage must match the main console (index.html) so the token
+// the operator enters there propagates when they open this provider inspector.
+let token = localStorage.getItem("gw_admin_token") || "";
+document.getElementById("token").value = token;
+updateTokenStatus();
+
+// Provider links may pass the provider uuid via ?id=. Auto-load so the
+// operator can inspect the live row without re-typing.
+const urlParams = new URLSearchParams(window.location.search);
+const initialID = urlParams.get("id");
+if (initialID) {
+  document.getElementById("provider-id").value = initialID;
+  setTimeout(loadProvider, 50);
+}
+
+function saveToken() {
+  token = document.getElementById("token").value.trim();
+  // Keep aligned with index.html — see top of file.
+  localStorage.setItem("gw_admin_token", token);
+  updateTokenStatus();
+}
+
+function updateTokenStatus() {
+  document.getElementById("token-status").textContent =
+    token ? "✓ saved (this session)" : "(not set — endpoints will return 401)";
+}
+
+function authHeaders(extra) {
+  const h = { ...(extra || {}) };
+  if (token) h["Authorization"] = "Bearer " + token;
+  return h;
+}
+
+async function loadProvider() {
+  const id = document.getElementById("provider-id").value.trim();
+  if (!id) { alert("provider id required"); return; }
+  const r = await fetch("/admindebug/providers/" + encodeURIComponent(id),
+    { headers: authHeaders() });
+  const body = await r.text();
+  if (!r.ok) {
+    document.getElementById("provider-summary").style.display = "none";
+    document.getElementById("raw-panel").style.display = "none";
+    alert("load failed (" + r.status + "): " + body);
+    return;
+  }
+  const j = JSON.parse(body);
+  const provider = j.provider || {};
+  renderProvider(provider);
+  document.getElementById("raw").textContent = JSON.stringify(provider, null, 2);
+  document.getElementById("provider-summary").style.display = "";
+  document.getElementById("raw-panel").style.display = "";
+}
+
+function renderProvider(provider) {
+  const fields = [
+    ["id", provider.id],
+    ["name", provider.name],
+    ["code", provider.code],
+    ["status", provider.status],
+    ["base_url", provider.base_url],
+    ["key_strategy", provider.key_strategy],
+    ["default_protocol_binding", provider.default_protocol_binding],
+    ["revision", provider.revision],
+    ["schema_version", provider.schema_version],
+  ];
+  document.getElementById("provider-fields").innerHTML = fields
+    .map(([k, v]) => '<div class="k">' + escapeHTML(k) + '</div><div class="v">' + formatValue(v) + '</div>')
+    .join("");
+
+  const bindings = Array.isArray(provider.protocol_bindings) ? provider.protocol_bindings : [];
+  document.getElementById("bindings").innerHTML = bindings.length
+    ? bindings.map(renderBinding).join("")
+    : '<span class="badge error">protocol_bindings empty</span>';
+  document.getElementById("result").innerHTML =
+    'protocol_bindings=<code>' + bindings.length + '</code> · ' +
+    'default=<code>' + escapeHTML(provider.default_protocol_binding || "-") + '</code>';
+}
+
+function renderBinding(binding, idx) {
+  const b = binding || {};
+  const title = b.name || b.outbound_protocol || b.compat_api_type || ("binding#" + (idx + 1));
+  const rows = [
+    ["name", b.name],
+    ["priority", b.priority],
+    ["outbound_protocol", b.outbound_protocol],
+    ["compat_api_type", b.compat_api_type],
+    ["auth_scheme", b.auth_scheme],
+    ["path_prefix", b.path_prefix],
+    ["query_template", b.query_template],
+    ["translator", b.translator],
+    ["capability_profiles", b.capability_profiles],
+    ["supported_features", b.supported_features],
+    ["unsupported_features", b.unsupported_features],
+    ["supported_params", b.supported_params],
+    ["unsupported_params", b.unsupported_params],
+    ["param_constraints", b.param_constraints],
+    ["feature_constraints", b.feature_constraints],
+    ["accepts", {html: renderAccepts(b.accepts)}],
+  ];
+  return '<div class="binding"><div class="binding-title">' +
+    escapeHTML(title) + '</div><div class="kv">' +
+    rows.map(([k, v]) => '<div class="k">' + escapeHTML(k) + '</div><div class="v">' + formatValue(v) + '</div>').join("") +
+    '</div></div>';
+}
+
+function renderAccepts(accepts) {
+  if (!Array.isArray(accepts) || accepts.length === 0) return "";
+  return accepts.map((a, idx) => {
+    a = a || {};
+    const parts = [
+      a.protocol || ("accept#" + (idx + 1)),
+      (a.capabilities || []).join("+"),
+      a.request_contract,
+      (a.models || []).join(","),
+    ].filter(Boolean);
+    return badge(parts.join(" / "));
+  }).join("");
+}
+
+function formatValue(v) {
+  if (v === undefined || v === null || v === "") return "-";
+  if (typeof v === "object" && Object.prototype.hasOwnProperty.call(v, "html")) return v.html || "-";
+  if (Array.isArray(v)) return v.length ? v.map(x => badge(x)).join("") : "-";
+  if (typeof v === "object") return '<code>' + escapeHTML(JSON.stringify(v)) + '</code>';
+  return '<code>' + escapeHTML(v) + '</code>';
+}
+
+function badge(s) {
+  return '<span class="badge">' + escapeHTML(s) + '</span>';
+}
+
+function resetForm() {
+  document.getElementById("provider-summary").style.display = "none";
+  document.getElementById("raw-panel").style.display = "none";
+  document.getElementById("provider-id").value = "";
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+</script>
+</body>
+</html>

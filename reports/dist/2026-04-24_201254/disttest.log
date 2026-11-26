@@ -1,0 +1,2 @@
+[PASS] idempotency_failure_allows_retry_across_instances (880.662345ms)
+[PASS] fallback_model_across_instances (1.960945802s)

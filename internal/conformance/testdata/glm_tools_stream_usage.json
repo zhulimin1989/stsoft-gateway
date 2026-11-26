@@ -1,0 +1,52 @@
+{
+  "provider": "zhipu",
+  "model": "glm-4.5",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "tools_stream_usage",
+  "request": {
+    "client_body": {
+      "model": "glm-4.5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "call the calculator tool"
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "calculate",
+            "description": "Evaluate a simple expression.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "expression": {
+                  "type": "string"
+                }
+              },
+              "required": ["expression"]
+            }
+          }
+        }
+      ],
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "calculate"
+        }
+      }
+    },
+    "expected_present_fields": [
+      "stream",
+      "stream_options",
+      "tools",
+      "tool_choice"
+    ]
+  }
+}

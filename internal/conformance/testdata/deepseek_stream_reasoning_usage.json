@@ -1,0 +1,28 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-reasoner",
+  "outbound_protocol": "openai",
+  "profiles": [
+    "openai.chat_completions.full"
+  ],
+  "scenario": "stream_reasoning_usage",
+  "stream": {
+    "raw_events": [
+      "data: {\"id\":\"chatcmpl-deepseek-stream\",\"object\":\"chat.completion.chunk\",\"model\":\"deepseek-reasoner\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"reasoning_content\":\"think-1\"},\"finish_reason\":\"\"}]}",
+      "data: {\"id\":\"chatcmpl-deepseek-stream\",\"object\":\"chat.completion.chunk\",\"model\":\"deepseek-reasoner\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"answer-1\"},\"finish_reason\":\"stop\"}]}",
+      "data: {\"id\":\"chatcmpl-deepseek-stream\",\"object\":\"chat.completion.chunk\",\"model\":\"deepseek-reasoner\",\"choices\":[],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":20,\"total_tokens\":30,\"completion_tokens_details\":{\"reasoning_tokens\":8}}}",
+      "data: [DONE]"
+    ],
+    "expected_text_deltas": [
+      "answer-1"
+    ],
+    "expected_reasoning_deltas": [
+      "think-1"
+    ],
+    "expected_usage_token_extras": {
+      "reasoning_tokens": 8
+    },
+    "expect_usage_only_event": true,
+    "expect_done": true
+  }
+}

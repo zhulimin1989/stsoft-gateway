@@ -1,0 +1,47 @@
+{
+  "provider": "moonshot",
+  "model": "kimi-k2.6",
+  "outbound_protocol": "openai",
+  "profiles": ["openai.chat_completions.full"],
+  "scenario": "tools_stream_usage",
+  "request": {
+    "client_body": {
+      "model": "kimi-k2.6",
+      "messages": [
+        {
+          "role": "user",
+          "content": "call the weather tool"
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "description": "Get weather by city.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "city": {
+                  "type": "string"
+                }
+              },
+              "required": ["city"]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto"
+    },
+    "expected_present_fields": [
+      "stream",
+      "stream_options",
+      "tools",
+      "tool_choice"
+    ]
+  }
+}

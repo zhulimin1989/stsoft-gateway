@@ -1,0 +1,137 @@
+{
+  "provider": "moonshot",
+  "model": "kimi-k2.6",
+  "outbound_protocol": "openai",
+  "profiles": [
+    "openai.chat_completions.full",
+    "minimax.openai_chat.thinking",
+    "minimax.openai_chat.response_extensions"
+  ],
+  "scenario": "config_policy_merge",
+  "config": {
+    "model_catalog": {
+      "kimi-k2.6": {
+        "model_id": "kimi-k2.6",
+        "display_name": "Kimi K2.6",
+        "capabilities": ["chat", "tools", "reasoning"],
+        "context_window": 128000,
+        "max_output": 8192,
+        "request_param_policy": {
+          "top_p": {
+            "category": "sampling",
+            "upstream_behavior": "fixed",
+            "fixed_value": "0.95",
+            "on_equal": "omit",
+            "on_mismatch": "omit_with_warning"
+          }
+        },
+        "owned_by": "moonshot"
+      }
+    },
+    "routes": {
+      "kimi-k2.6": {
+        "model_id": "kimi-k2.6",
+        "providers": [
+          {
+            "provider_id": "moonshot",
+            "upstream_model": "kimi-k2.6",
+            "priority": 1,
+            "weight": 1,
+            "status": "active",
+            "request_param_policy": {
+              "temperature": {
+                "category": "sampling",
+                "upstream_behavior": "fixed",
+                "fixed_value": "0.8",
+                "on_mismatch": "normalize_with_warning"
+              }
+            }
+          }
+        ],
+        "fallback_model": ""
+      }
+    },
+    "providers": {
+      "moonshot": {
+        "id": "moonshot",
+        "name": "Moonshot",
+        "base_url": "https://api.moonshot.cn",
+        "status": "active",
+        "protocol_bindings": [
+          {
+            "name": "moonshot-openai-chat",
+            "priority": 1,
+            "accepts": [
+              {
+                "protocol": "openai",
+                "capabilities": ["chat"],
+                "request_contract": "chat_completions"
+              }
+            ],
+            "outbound_protocol": "openai",
+            "path_prefix": "/v1",
+            "auth_scheme": "bearer",
+            "translator": "standard_to_openai",
+            "capability_profiles": [
+              "openai.chat_completions.full",
+              "minimax.openai_chat.thinking",
+              "minimax.openai_chat.response_extensions"
+            ],
+            "request_param_policy": {
+              "temperature": {
+                "category": "sampling",
+                "upstream_behavior": "fixed",
+                "fixed_value": "1",
+                "on_equal": "omit",
+                "on_mismatch": "omit_with_warning"
+              },
+              "frequency_penalty": {
+                "category": "sampling",
+                "upstream_behavior": "fixed",
+                "fixed_value": "0",
+                "on_equal": "omit",
+                "on_mismatch": "omit_with_warning"
+              }
+            },
+            "compatibility_mode": {
+              "openai_client_defaults": false
+            }
+          }
+        ]
+      }
+    },
+    "request_context": {
+      "model": "kimi-k2.6",
+      "inbound_protocol": "openai",
+      "capability": "chat",
+      "request_contract": "chat_completions"
+    },
+    "expected_outbound_spec": {
+      "binding_name": "moonshot-openai-chat",
+      "outbound_protocol": "openai",
+      "path_prefix": "/v1",
+      "path_template": "/chat/completions",
+      "auth_scheme": "bearer",
+      "translator_key": "standard_to_openai",
+      "request_fields": {
+        "thinking": "preserve",
+        "reasoning_split": "preserve"
+      },
+      "response_fields": {
+        "reasoning_details": "preserve_vendor_extra",
+        "base_resp": "preserve_vendor_extra"
+      },
+      "request_param_fixed_values": {
+        "temperature": "0.8",
+        "top_p": "0.95",
+        "frequency_penalty": "0"
+      },
+      "request_param_actions": {
+        "temperature": "normalize_with_warning",
+        "top_p": "omit_with_warning",
+        "frequency_penalty": "omit_with_warning"
+      },
+      "openai_client_defaults": false
+    }
+  }
+}

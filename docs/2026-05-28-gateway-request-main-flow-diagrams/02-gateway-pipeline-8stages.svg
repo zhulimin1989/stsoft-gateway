@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1500" font-family="Microsoft YaHei,PingFang SC,Hiragino Sans GB,sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5347B5"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="1500" fill="#FAFAFA"/>
+
+  <text x="640" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">单请求主链路 8 段</text>
+  <text x="640" y="65" text-anchor="middle" font-size="14" fill="#666">HTTP 进 / 客户端响应出 · 每段说明 + 代码包 + 关键操作</text>
+
+  <!-- Stage helper as repeated tile.
+       Layout: each stage = number circle on left, title + code path + key bullets on right.
+       Box height = 140, gap = 30. -->
+
+  <!-- Stage 1: Middleware -->
+  <g>
+    <rect x="60" y="100" width="1160" height="135" rx="10" fill="#FFF" stroke="#7B68EE" stroke-width="1.5"/>
+    <circle cx="110" cy="167" r="32" fill="#7B68EE"/>
+    <text x="110" y="177" text-anchor="middle" font-size="28" font-weight="bold" fill="#FFF">1</text>
+    <text x="170" y="135" font-size="18" font-weight="bold" fill="#5347B5">Middleware · 通用保护与观测</text>
+    <text x="170" y="156" font-size="12" font-family="monospace" fill="#888">internal/ingress/server.go &gt; Server.Handler()</text>
+    <text x="170" y="180" font-size="13" fill="#444">· BodySize / RejectMultipleAuthHeaders / RequestID / TracePropagation</text>
+    <text x="170" y="200" font-size="13" fill="#444">· AccessLog / Recover / MaxConnections</text>
+    <text x="170" y="222" font-size="12" fill="#888" font-style="italic">不做模型/provider 选择,只做边界保护和上下文写入</text>
+  </g>
+  <line x1="640" y1="240" x2="640" y2="265" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 2: Ingress Decoder -->
+  <g>
+    <rect x="60" y="270" width="1160" height="135" rx="10" fill="#FFF" stroke="#7B68EE" stroke-width="1.5"/>
+    <circle cx="110" cy="337" r="32" fill="#7B68EE"/>
+    <text x="110" y="347" text-anchor="middle" font-size="28" font-weight="bold" fill="#FFF">2</text>
+    <text x="170" y="305" font-size="18" font-weight="bold" fill="#5347B5">Ingress Decoder · HTTP path → RequestContext</text>
+    <text x="170" y="326" font-size="12" font-family="monospace" fill="#888">internal/ingress/decoder_registry.go &gt; InboundDecoder</text>
+    <text x="170" y="350" font-size="13" fill="#444">· ServeMux pattern → 对应 decoder → 写 InboundProtocol / EndpointApiType / APIPath</text>
+    <text x="170" y="370" font-size="13" fill="#444">· decoder.Decode() → Std (StandardRequest) / RawBody / EmbeddingBody / RerankRequest / 等</text>
+    <text x="170" y="392" font-size="12" fill="#888" font-style="italic">输出:统一内部请求模型 RequestContext + StandardRequest</text>
+  </g>
+  <line x1="640" y1="410" x2="640" y2="435" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 3: Auth Chain -->
+  <g>
+    <rect x="60" y="440" width="1160" height="135" rx="10" fill="#FFF" stroke="#F4A261" stroke-width="1.5"/>
+    <circle cx="110" cy="507" r="32" fill="#F4A261"/>
+    <text x="110" y="517" text-anchor="middle" font-size="28" font-weight="bold" fill="#FFF">3</text>
+    <text x="170" y="475" font-size="18" font-weight="bold" fill="#C66E1F">Auth Chain · 身份 + 权限 + 配额 + 幂等</text>
+    <text x="170" y="496" font-size="12" font-family="monospace" fill="#888">internal/auth &gt; Chain · 顺序责任链, 任一拒绝即终止</text>
+    <text x="170" y="520" font-size="13" fill="#444">· KeyMeta (LRU + Redis) / Revoked / IPBlocklist / Scope / ModelPermission</text>
+    <text x="170" y="540" font-size="13" fill="#444">· BalanceGate 余额校验 (HGet 1/0, 不算钱) / Idempotency / Concurrency / Platform Limiter</text>
+    <text x="170" y="562" font-size="12" fill="#888" font-style="italic">幂等命中已完成响应 → 直接回写缓存, 不进 planner</text>
+  </g>
+  <line x1="640" y1="580" x2="640" y2="605" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 4: Planner -->
+  <g>
+    <rect x="60" y="610" width="1160" height="155" rx="10" fill="#FFF" stroke="#7B68EE" stroke-width="1.5"/>
+    <circle cx="110" cy="687" r="32" fill="#7B68EE"/>
+    <text x="110" y="697" text-anchor="middle" font-size="28" font-weight="bold" fill="#FFF">4</text>
+    <text x="170" y="645" font-size="18" font-weight="bold" fill="#5347B5">Planner · model → route → key → AttemptPlan[]</text>
+    <text x="170" y="666" font-size="12" font-family="monospace" fill="#888">internal/routing/planner.go &gt; DefaultPlanner.Plan()</text>
+    <text x="170" y="690" font-size="13" fill="#444">· resolveRequestedModel (alias / degrade target)</text>
+    <text x="170" y="710" font-size="13" fill="#444">· catalog.Resolve(logical) → ModelRoute[] → preferred / strategy / TagFilter / ScopedHealthFilter</text>
+    <text x="170" y="730" font-size="13" fill="#444">· keyPool.GetKeysWithStrategy → IsEnabled / whitelist / cooling / CB / auth_degraded</text>
+    <text x="170" y="752" font-size="12" fill="#888" font-style="italic">输出:AttemptPlan[] (provider, key, ResolvedApiType, ResponsesMode, ...)</text>
+  </g>
+  <line x1="640" y1="770" x2="640" y2="795" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 5: Executor -->
+  <g>
+    <rect x="60" y="800" width="1160" height="155" rx="10" fill="#FFF" stroke="#E74C3C" stroke-width="1.5"/>
+    <circle cx="110" cy="877" r="32" fill="#E74C3C"/>
+    <text x="110" y="887" text-anchor="middle" font-size="28" font-weight="bold" fill="#FFF">5</text>
+    <text x="170" y="835" font-size="18" font-weight="bold" fill="#B83626">Executor · 重试 / Fallback / 上游执行</text>
+    <text x="170" y="856" font-size="12" font-family="monospace" fill="#888">internal/dispatch &gt; Executor.TryPlans()</text>
+    <text x="170" y="880" font-size="13" fill="#444">· retry budget / wall timeout / recovery matrix 跨维度切换 / Responses 契约 per-attempt</text>
+    <text x="170" y="900" font-size="13" fill="#444">· GateChain (upstream key RPM/TPM 保护上游, 非计费) → provider/key concurrency → ScopedCB</text>
+    <text x="170" y="920" font-size="13" fill="#444">· transport.Do (非流) 或 transport.Stream (SSE)</text>
+    <text x="170" y="942" font-size="12" fill="#888" font-style="italic">写当前执行上下文到 rc.Executed*</text>
+  </g>
+  <line x1="640" y1="960" x2="640" y2="985" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 6: Adapter -->
+  <g>
+    <rect x="60" y="990" width="1160" height="155" rx="10" fill="#FFF" stroke="#50C878" stroke-width="1.5"/>
+    <circle cx="110" cy="1067" r="32" fill="#50C878"/>
+    <text x="110" y="1077" text-anchor="middle" font-size="28" font-weight="bold" fill="#FFF">6</text>
+    <text x="170" y="1025" font-size="18" font-weight="bold" fill="#2F8F58">Upstream Adapter · StandardRequest → Vendor HTTP</text>
+    <text x="170" y="1046" font-size="12" font-family="monospace" fill="#888">internal/upstream/protocol/chat &gt; OpenAI / Anthropic / Gemini / Zhipu / Azure / Doubao</text>
+    <text x="170" y="1070" font-size="13" fill="#444">· convert.StandardToX 生成厂商 body · 拼 URL path · 写 auth header · 协议固定 header</text>
+    <text x="170" y="1090" font-size="13" fill="#444">· 厂商 body patch (Zhipu reasoning→thinking / Azure max_tokens / Anthropic beta union)</text>
+    <text x="170" y="1110" font-size="13" fill="#444">· Fast-Path:同协议 zero-copy 转发 raw body</text>
+    <text x="170" y="1132" font-size="12" fill="#888" font-style="italic">adapter 选择由 plan.ResolvedApiType + providerprofile.APITypeSpec 决定</text>
+  </g>
+  <line x1="640" y1="1150" x2="640" y2="1175" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 7: Responder -->
+  <g>
+    <rect x="60" y="1180" width="1160" height="155" rx="10" fill="#FFF" stroke="#4A90E2" stroke-width="1.5"/>
+    <circle cx="110" cy="1257" r="32" fill="#4A90E2"/>
+    <text x="110" y="1267" text-anchor="middle" font-size="28" font-weight="bold" fill="#FFF">7</text>
+    <text x="170" y="1215" font-size="18" font-weight="bold" fill="#2B6AA8">Responder · Vendor 响应 → Client 协议</text>
+    <text x="170" y="1236" font-size="12" font-family="monospace" fill="#888">internal/response &gt; Responder.WriteResult() · FormatterRegistry</text>
+    <text x="170" y="1260" font-size="13" fill="#444">· 错误归一: status / type / code / disclosure filter</text>
+    <text x="170" y="1280" font-size="13" fill="#444">· 成功: ResponseAdapter.ParseResponse → StandardResponse → Formatter(ResponseContract)</text>
+    <text x="170" y="1300" font-size="13" fill="#444">· Fast-Path: 同协议直接 raw 转发 + usage extract / model field patch</text>
+    <text x="170" y="1322" font-size="12" fill="#888" font-style="italic">流式: SSE 在 transport 内边读边写, 不回 Responder 做 body 转换</text>
+  </g>
+  <line x1="640" y1="1340" x2="640" y2="1365" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 8: PostProcess -->
+  <g>
+    <rect x="60" y="1370" width="1160" height="115" rx="10" fill="#FFF" stroke="#8B8B8B" stroke-width="1.5"/>
+    <circle cx="110" cy="1427" r="32" fill="#8B8B8B"/>
+    <text x="110" y="1437" text-anchor="middle" font-size="28" font-weight="bold" fill="#FFF">8</text>
+    <text x="170" y="1395" font-size="18" font-weight="bold" fill="#555">PostProcess · 事件发出 / 并发释放 / 幂等缓存 / 会话亲和</text>
+    <text x="170" y="1416" font-size="12" font-family="monospace" fill="#888">internal/dispatch &gt; postProcess() · defer 异步</text>
+    <text x="170" y="1440" font-size="13" fill="#444">· concurrency release · 发出 UsageEvent (含原始 token 事实) / RequestEvent / ErrorEvent</text>
+    <text x="170" y="1460" font-size="13" fill="#444">· idempotency 缓存写回 · Responses session affinity</text>
+    <text x="170" y="1478" font-size="12" fill="#888" font-style="italic">网关只发事实; 余额扣减/累积计费由控制面 billing consumer 异步消费 UsageEvent 做</text>
+  </g>
+</svg>

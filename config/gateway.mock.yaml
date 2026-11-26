@@ -1,0 +1,44 @@
+environment: "dev"
+
+server:
+  port: ${GATEWAY_PORT}
+  read_timeout_ms: 60000
+  write_timeout_ms: 300000
+  idle_timeout_ms: 120000
+  max_header_bytes: 65536
+  admin_port: ${GATEWAY_ADMIN_PORT}
+
+redis:
+  addr: "${REDIS_ADDR}"
+  password: ""
+  db: 0
+  cluster: false
+
+upstream:
+  base_url: "https://api.openai.com"
+  api_key: ""
+  timeout_ms: 60000
+  stream_timeout_ms: 1800000
+  first_token_timeout_ms: 60000
+
+limits:
+  max_body_size: 10485760
+  max_estimate_input_bytes: 65536
+  estimate_chunk_bytes: 4096
+  local_qps: 1000
+
+testing:
+  mock:
+    enabled: true
+    mode: override_base_url
+    forbid_in_prod: true
+    providers:
+      openai:
+        enabled: true
+        base_url: http://127.0.0.1:18080/openai
+      anthropic:
+        enabled: true
+        base_url: http://127.0.0.1:18080/anthropic
+      gemini:
+        enabled: true
+        base_url: http://127.0.0.1:18080/gemini

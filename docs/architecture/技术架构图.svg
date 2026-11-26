@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" font-family="-apple-system,Segoe UI,Helvetica,sans-serif" font-size="13">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5b6f87"/>
+    </marker>
+    <marker id="arrowDashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#a07050"/>
+    </marker>
+    <linearGradient id="bgGw" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8f4fa"/>
+      <stop offset="100%" stop-color="#cfe5f2"/>
+    </linearGradient>
+    <linearGradient id="bgCs" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fdf2e0"/>
+      <stop offset="100%" stop-color="#f5d8aa"/>
+    </linearGradient>
+    <linearGradient id="bgStore" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0f0f0"/>
+      <stop offset="100%" stop-color="#d8d8d8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Title -->
+  <text x="700" y="30" text-anchor="middle" font-size="22" font-weight="600" fill="#1a3a5c">Token 转发平台 — 技术架构图</text>
+  <text x="700" y="50" text-anchor="middle" font-size="11" fill="#6a7b8c">控制面（Control-Server）+ 数据面（Gateway）双面板，基于 Postgres / Redis / Kafka 解耦</text>
+
+  <!-- ===== Client Layer ===== -->
+  <g>
+    <rect x="40" y="80" width="1320" height="80" rx="6" fill="#fafbfc" stroke="#c8d0d8"/>
+    <text x="60" y="100" font-size="11" fill="#6a7b8c">客户端层</text>
+
+    <rect x="180" y="115" width="200" height="35" rx="4" fill="#ffffff" stroke="#5b6f87"/>
+    <text x="280" y="138" text-anchor="middle">OpenAI SDK / curl</text>
+    <text x="280" y="152" text-anchor="middle" font-size="10" fill="#6a7b8c">/v1/chat/completions /v1/embeddings</text>
+
+    <rect x="420" y="115" width="200" height="35" rx="4" fill="#ffffff" stroke="#5b6f87"/>
+    <text x="520" y="138" text-anchor="middle">Anthropic SDK</text>
+    <text x="520" y="152" text-anchor="middle" font-size="10" fill="#6a7b8c">/v1/messages</text>
+
+    <rect x="660" y="115" width="200" height="35" rx="4" fill="#ffffff" stroke="#5b6f87"/>
+    <text x="760" y="138" text-anchor="middle">Google GenAI SDK</text>
+    <text x="760" y="152" text-anchor="middle" font-size="10" fill="#6a7b8c">/v1beta/models/...:generateContent</text>
+
+    <rect x="900" y="115" width="200" height="35" rx="4" fill="#ffffff" stroke="#5b6f87"/>
+    <text x="1000" y="138" text-anchor="middle">/portal Web UI (JWT)</text>
+    <text x="1000" y="152" text-anchor="middle" font-size="10" fill="#6a7b8c">客户控制台</text>
+
+    <rect x="1140" y="115" width="180" height="35" rx="4" fill="#ffffff" stroke="#5b6f87"/>
+    <text x="1230" y="138" text-anchor="middle">/ops Bearer (admin)</text>
+    <text x="1230" y="152" text-anchor="middle" font-size="10" fill="#6a7b8c">运营管理</text>
+  </g>
+
+  <!-- ===== Data Plane ===== -->
+  <g>
+    <rect x="40" y="200" width="700" height="380" rx="8" fill="url(#bgGw)" stroke="#3878a4" stroke-width="2"/>
+    <text x="60" y="225" font-size="14" font-weight="600" fill="#1a3a5c">数据面 GATEWAY :8082</text>
+    <text x="60" y="244" font-size="10" fill="#3a5a7c">无状态 / 水平扩 / 配置只读 Redis / 不直连 PG</text>
+
+    <!-- 8 layers -->
+    <g font-size="11">
+      <rect x="60" y="265" width="120" height="44" rx="3" fill="#ffffff" stroke="#3878a4"/>
+      <text x="120" y="282" text-anchor="middle" font-weight="600">① Ingress</text>
+      <text x="120" y="298" text-anchor="middle" fill="#5a6a7c" font-size="10">协议 decode</text>
+
+      <rect x="190" y="265" width="120" height="44" rx="3" fill="#ffffff" stroke="#3878a4"/>
+      <text x="250" y="282" text-anchor="middle" font-weight="600">② Auth Chain</text>
+      <text x="250" y="298" text-anchor="middle" fill="#5a6a7c" font-size="10">14 checker</text>
+
+      <rect x="320" y="265" width="120" height="44" rx="3" fill="#ffffff" stroke="#3878a4"/>
+      <text x="380" y="282" text-anchor="middle" font-weight="600">③ Routing</text>
+      <text x="380" y="298" text-anchor="middle" fill="#5a6a7c" font-size="10">Plan + CB Filter</text>
+
+      <rect x="450" y="265" width="120" height="44" rx="3" fill="#ffffff" stroke="#3878a4"/>
+      <text x="510" y="282" text-anchor="middle" font-weight="600">④ Provider Gates</text>
+      <text x="510" y="298" text-anchor="middle" fill="#5a6a7c" font-size="10">budget/cc/rpm</text>
+
+      <rect x="580" y="265" width="140" height="44" rx="3" fill="#ffffff" stroke="#3878a4"/>
+      <text x="650" y="282" text-anchor="middle" font-weight="600">⑤ Dispatch Executor</text>
+      <text x="650" y="298" text-anchor="middle" fill="#5a6a7c" font-size="10">HTTP + Probe Lease</text>
+    </g>
+
+    <g font-size="11">
+      <rect x="60" y="320" width="160" height="44" rx="3" fill="#ffffff" stroke="#3878a4"/>
+      <text x="140" y="337" text-anchor="middle" font-weight="600">⑥ Response</text>
+      <text x="140" y="353" text-anchor="middle" fill="#5a6a7c" font-size="10">format + tiktoken</text>
+
+      <rect x="230" y="320" width="160" height="44" rx="3" fill="#ffffff" stroke="#3878a4"/>
+      <text x="310" y="337" text-anchor="middle" font-weight="600">⑦ Finalize</text>
+      <text x="310" y="353" text-anchor="middle" fill="#5a6a7c" font-size="10">quota settle / cb</text>
+
+      <rect x="400" y="320" width="160" height="44" rx="3" fill="#ffffff" stroke="#3878a4"/>
+      <text x="480" y="337" text-anchor="middle" font-weight="600">⑧ Observe</text>
+      <text x="480" y="353" text-anchor="middle" fill="#5a6a7c" font-size="10">BufferedEmitter</text>
+
+      <rect x="570" y="320" width="150" height="44" rx="3" fill="#fffceb" stroke="#a07050"/>
+      <text x="645" y="337" text-anchor="middle" font-weight="600">:8083 admin</text>
+      <text x="645" y="353" text-anchor="middle" fill="#5a6a7c" font-size="10">/metrics /admin/cb/reset</text>
+    </g>
+
+    <!-- 关键模块 -->
+    <text x="60" y="395" font-size="11" font-weight="600" fill="#1a3a5c">关键模块</text>
+    <g font-size="10" fill="#3a5a7c">
+      <rect x="60" y="408" width="320" height="80" rx="3" fill="#fbfdfe" stroke="#9bb5cd"/>
+      <text x="74" y="425" font-weight="600">tokencount (B1+ tiktoken-go)</text>
+      <text x="74" y="442">o200k_base / cl100k_base 离线 BPE 嵌入</text>
+      <text x="74" y="458">5 档 token rate fallback：input / cached_hit /</text>
+      <text x="74" y="473">cached_write / output / reasoning</text>
+
+      <rect x="395" y="408" width="325" height="80" rx="3" fill="#fbfdfe" stroke="#9bb5cd"/>
+      <text x="409" y="425" font-weight="600">runtime.ScopedCB (4 层)</text>
+      <text x="409" y="442">KeyRoute → AccountModel → ProviderModel</text>
+      <text x="409" y="458">→ ProviderEndpoint，逐层晋升 + Probe Lease</text>
+      <text x="409" y="473">本地内存 + Redis 跨实例 PubSub 同步</text>
+    </g>
+
+    <text x="60" y="510" font-size="11" font-weight="600" fill="#1a3a5c">支持的协议入口</text>
+    <text x="60" y="528" font-size="10" fill="#3a5a7c">OpenAI · Anthropic · Gemini · Responses(stateful) · GLM · Embeddings</text>
+    <text x="60" y="546" font-size="11" font-weight="600" fill="#1a3a5c">支持的上游 Provider (10 家)</text>
+    <text x="60" y="564" font-size="10" fill="#3a5a7c">openai/deepseek/kimi/doubao/hunyuan/qwen/azure/zhipu/anthropic/gemini</text>
+  </g>
+
+  <!-- ===== Control Plane ===== -->
+  <g>
+    <rect x="760" y="200" width="600" height="380" rx="8" fill="url(#bgCs)" stroke="#a07050" stroke-width="2"/>
+    <text x="780" y="225" font-size="14" font-weight="600" fill="#5a3818">控制面 CONTROL-SERVER :8081</text>
+    <text x="780" y="244" font-size="10" fill="#7a4d2a">单进程内含：HTTP API + Compilation Worker (协程) + Event Consumer (协程)</text>
+
+    <!-- 3 API 入口 -->
+    <rect x="780" y="265" width="170" height="44" rx="3" fill="#ffffff" stroke="#a07050"/>
+    <text x="865" y="282" text-anchor="middle" font-weight="600" font-size="11">/portal/api/v1/*</text>
+    <text x="865" y="298" text-anchor="middle" font-size="10" fill="#7a4d2a">客户控制台 (JWT)</text>
+
+    <rect x="960" y="265" width="170" height="44" rx="3" fill="#ffffff" stroke="#a07050"/>
+    <text x="1045" y="282" text-anchor="middle" font-weight="600" font-size="11">/ops/api/v1/*</text>
+    <text x="1045" y="298" text-anchor="middle" font-size="10" fill="#7a4d2a">运营 (ADMIN_SECRET)</text>
+
+    <rect x="1140" y="265" width="170" height="44" rx="3" fill="#ffffff" stroke="#a07050"/>
+    <text x="1225" y="282" text-anchor="middle" font-weight="600" font-size="11">/open/api/v1/*</text>
+    <text x="1225" y="298" text-anchor="middle" font-size="10" fill="#7a4d2a">开放平台 (ISV)</text>
+
+    <!-- 服务层 -->
+    <text x="780" y="335" font-size="11" font-weight="600" fill="#5a3818">Service 层（DDD bounded context）</text>
+    <g font-size="10">
+      <rect x="780" y="345" width="80" height="30" rx="3" fill="#ffffff" stroke="#a07050"/>
+      <text x="820" y="364" text-anchor="middle">sales</text>
+      <rect x="868" y="345" width="80" height="30" rx="3" fill="#ffffff" stroke="#a07050"/>
+      <text x="908" y="364" text-anchor="middle">supply</text>
+      <rect x="956" y="345" width="80" height="30" rx="3" fill="#ffffff" stroke="#a07050"/>
+      <text x="996" y="364" text-anchor="middle">product</text>
+      <rect x="1044" y="345" width="80" height="30" rx="3" fill="#ffffff" stroke="#a07050"/>
+      <text x="1084" y="364" text-anchor="middle">billing</text>
+      <rect x="1132" y="345" width="80" height="30" rx="3" fill="#ffffff" stroke="#a07050"/>
+      <text x="1172" y="364" text-anchor="middle">quota</text>
+      <rect x="1220" y="345" width="90" height="30" rx="3" fill="#ffffff" stroke="#a07050"/>
+      <text x="1265" y="364" text-anchor="middle">security</text>
+    </g>
+
+    <!-- Worker -->
+    <rect x="780" y="395" width="270" height="80" rx="4" fill="#fff8e8" stroke="#a07050"/>
+    <text x="915" y="415" text-anchor="middle" font-weight="600" font-size="12">Compilation Worker (协程)</text>
+    <text x="915" y="432" text-anchor="middle" font-size="10" fill="#7a4d2a">PG compilation_jobs 队列</text>
+    <text x="915" y="448" text-anchor="middle" font-size="10" fill="#7a4d2a">SELECT FOR UPDATE SKIP LOCKED</text>
+    <text x="915" y="464" text-anchor="middle" font-size="10" fill="#7a4d2a">9 类 compiler → HSET + PUBLISH</text>
+
+    <!-- Consumer -->
+    <rect x="1060" y="395" width="270" height="80" rx="4" fill="#fff8e8" stroke="#a07050"/>
+    <text x="1195" y="415" text-anchor="middle" font-weight="600" font-size="12">Event Consumer (协程)</text>
+    <text x="1195" y="432" text-anchor="middle" font-size="10" fill="#7a4d2a">Kafka 或 Redis Streams 双后端</text>
+    <text x="1195" y="448" text-anchor="middle" font-size="10" fill="#7a4d2a">5 种 event 入 facts 表</text>
+    <text x="1195" y="464" text-anchor="middle" font-size="10" fill="#7a4d2a">SCD2 tariff snapshot + 扣 balance</text>
+
+    <text x="780" y="500" font-size="11" font-weight="600" fill="#5a3818">关键设计</text>
+    <text x="780" y="518" font-size="10" fill="#7a4d2a">• model_tariffs / supplier_costs SCD Type 2，append-only，永不覆盖</text>
+    <text x="780" y="535" font-size="10" fill="#7a4d2a">• 金额全栈 int64：余额 micro_usd / 单价 nano_usd per token</text>
+    <text x="780" y="552" font-size="10" fill="#7a4d2a">• InMemoryBus + context.WithoutCancel —— HTTP ctx 不杀异步 fanout</text>
+    <text x="780" y="569" font-size="10" fill="#7a4d2a">• Goose 27 张迁移自动跑 / KMS 加密 Provider Credential</text>
+  </g>
+
+  <!-- ===== Storage Layer ===== -->
+  <g>
+    <rect x="40" y="610" width="1320" height="180" rx="6" fill="url(#bgStore)" stroke="#888888" stroke-width="2"/>
+    <text x="60" y="635" font-size="14" font-weight="600" fill="#444444">共享存储层</text>
+
+    <!-- Redis -->
+    <ellipse cx="200" cy="660" rx="120" ry="14" fill="#dc3545" opacity="0.85" stroke="#a02030"/>
+    <rect x="80" y="660" width="240" height="100" fill="#dc3545" opacity="0.85" stroke="none"/>
+    <ellipse cx="200" cy="760" rx="120" ry="14" fill="#dc3545" opacity="0.85" stroke="#a02030"/>
+    <text x="200" y="700" text-anchor="middle" font-weight="600" fill="#ffffff" font-size="13">Redis 7+ / Memurai 8.2</text>
+    <text x="200" y="718" text-anchor="middle" fill="#ffffff" font-size="10">gw:keymeta / gw:keypool / gw:routes</text>
+    <text x="200" y="734" text-anchor="middle" fill="#ffffff" font-size="10">gw:providers / gw:platform:config</text>
+    <text x="200" y="750" text-anchor="middle" fill="#ffffff" font-size="10">gw:config:update (PubSub)</text>
+
+    <!-- Postgres -->
+    <ellipse cx="500" cy="660" rx="120" ry="14" fill="#336791" opacity="0.9" stroke="#1f4f78"/>
+    <rect x="380" y="660" width="240" height="100" fill="#336791" opacity="0.9" stroke="none"/>
+    <ellipse cx="500" cy="760" rx="120" ry="14" fill="#336791" opacity="0.9" stroke="#1f4f78"/>
+    <text x="500" y="700" text-anchor="middle" font-weight="600" fill="#ffffff" font-size="13">PostgreSQL 16</text>
+    <text x="500" y="718" text-anchor="middle" fill="#ffffff" font-size="10">27 张 goose 迁移</text>
+    <text x="500" y="734" text-anchor="middle" fill="#ffffff" font-size="10">真值 + 事实 + 账本</text>
+    <text x="500" y="750" text-anchor="middle" fill="#ffffff" font-size="10">model_tariffs / supplier_costs (SCD2)</text>
+
+    <!-- Stream -->
+    <rect x="680" y="650" width="240" height="120" rx="6" fill="#231f20" opacity="0.9" stroke="#000000"/>
+    <text x="800" y="678" text-anchor="middle" font-weight="600" fill="#ffffff" font-size="13">Kafka or Redis Streams</text>
+    <text x="800" y="700" text-anchor="middle" fill="#bbb" font-size="10">5 个 topic / stream key:</text>
+    <text x="800" y="716" text-anchor="middle" fill="#ffffff" font-size="10">gateway.usage_events</text>
+    <text x="800" y="732" text-anchor="middle" fill="#ffffff" font-size="10">gateway.request_events ★ 计费</text>
+    <text x="800" y="748" text-anchor="middle" fill="#ffffff" font-size="10">.error_events / .process_events / .ops_events</text>
+
+    <!-- Upstream Providers -->
+    <rect x="980" y="650" width="350" height="120" rx="6" fill="#ffffff" stroke="#888"/>
+    <text x="1155" y="678" text-anchor="middle" font-weight="600" font-size="13">上游 Provider (10 家)</text>
+    <text x="1000" y="700" font-size="11">OpenAI 兼容协议：</text>
+    <text x="1000" y="716" font-size="10" fill="#5a6a7c">openai · deepseek · kimi · 豆包 · 混元 · 通义千问 · azure</text>
+    <text x="1000" y="734" font-size="11">原生协议：</text>
+    <text x="1000" y="750" font-size="10" fill="#5a6a7c">anthropic · gemini · zhipu (GLM)</text>
+  </g>
+
+  <!-- ===== Arrows: Client → DataPlane / ControlPlane ===== -->
+  <line x1="380" y1="150" x2="380" y2="200" stroke="#5b6f87" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="520" y1="150" x2="500" y2="200" stroke="#5b6f87" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="760" y1="150" x2="620" y2="200" stroke="#5b6f87" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="450" y="195" font-size="10" fill="#5b6f87">HTTPS</text>
+
+  <line x1="1000" y1="150" x2="1000" y2="200" stroke="#5b6f87" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1230" y1="150" x2="1230" y2="200" stroke="#5b6f87" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- DataPlane → Redis -->
+  <line x1="200" y1="580" x2="200" y2="650" stroke="#5b6f87" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4,2"/>
+  <text x="80" y="615" font-size="10" fill="#5b6f87">HGET / SUBSCRIBE</text>
+
+  <!-- DataPlane → Stream -->
+  <line x1="500" y1="580" x2="780" y2="650" stroke="#a07050" stroke-width="2" marker-end="url(#arrowDashed)"/>
+  <text x="570" y="618" font-size="10" fill="#a07050">async emit 事件</text>
+
+  <!-- DataPlane → Upstream -->
+  <line x1="720" y1="380" x2="980" y2="700" stroke="#5b6f87" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="780" y="500" font-size="10" fill="#5b6f87" transform="rotate(45 780 500)">HTTPS 转发</text>
+
+  <!-- ControlPlane → Postgres -->
+  <line x1="1060" y1="580" x2="500" y2="650" stroke="#a07050" stroke-width="2" marker-end="url(#arrowDashed)"/>
+  <text x="700" y="618" font-size="10" fill="#a07050">读写真值</text>
+
+  <!-- ControlPlane → Redis -->
+  <line x1="800" y1="580" x2="320" y2="650" stroke="#a07050" stroke-width="2" marker-end="url(#arrowDashed)"/>
+  <text x="430" y="630" font-size="10" fill="#a07050">编译产物 HSET + PUBLISH</text>
+
+  <!-- Stream → ControlPlane -->
+  <line x1="800" y1="650" x2="1195" y2="475" stroke="#a07050" stroke-width="2" marker-end="url(#arrowDashed)"/>
+  <text x="1000" y="555" font-size="10" fill="#a07050">consumer 拉取</text>
+
+  <!-- Footer -->
+  <text x="700" y="970" text-anchor="middle" font-size="11" fill="#6a7b8c">实线箭头：同步 RPC / HTTP — 虚线箭头：异步 / 订阅 / 事件流</text>
+  <text x="700" y="988" text-anchor="middle" font-size="10" fill="#9ba8b8">v0.1 · 2026-05-09</text>
+</svg>

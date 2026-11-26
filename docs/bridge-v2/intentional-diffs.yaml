@@ -1,0 +1,16 @@
+# bridge-v2 shadow-compare 故意差异登记表
+#
+# 规则：新 bridge 与旧 (raw->StandardRequest->converter) 路径做 canonical JSON diff。
+# 等价处自动保证；新 bridge 故意偏离旧行为（通常是修旧 bug）的地方必须在此登记，
+# 否则 shadow-compare 视为回归并 fail。首版原则是「冻结旧行为」，所以这里应尽量空。
+#
+# 字段：case / bridge / path / old_behavior / new_behavior / reason
+
+diffs: []
+# 示例（首版不启用，留作格式参考）：
+# - case: anthropic_user_tool_result_interleaved
+#   bridge: anthropic_to_chat
+#   path: /messages
+#   old_behavior: reject —— tool_result 必须是 user content 前缀
+#   new_behavior: 保持 reject（首版不改）
+#   reason: 本次目标是删 StandardRequest，不改 Anthropic tool loop 语义

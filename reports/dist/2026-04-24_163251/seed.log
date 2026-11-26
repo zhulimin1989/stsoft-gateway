@@ -1,0 +1,15 @@
+
+=== Seeding Redis at 127.0.0.1:6379 ===
+[OK]   Platform config
+[OK]   Security policy
+[OK]   Gateway test key (integration-test-key -> tk-test-001)
+[SKIP] Provider openai (OPENAI_API_KEY not set)
+[SKIP] Provider deepseek (DEEPSEEK_API_KEY not set)
+[SKIP] Provider anthropic (ANTHROPIC_API_KEY not set)
+[SKIP] Provider gemini (GEMINI_API_KEY not set)
+[SKIP] Provider kimi (KIMI_API_KEY not set)
+[SKIP] Provider qwen (QWEN_API_KEY not set)
+[INFO] No provider API keys set — seeded platform config and test key only
+
+=== Summary: 3 passed, 0 failed ===
+

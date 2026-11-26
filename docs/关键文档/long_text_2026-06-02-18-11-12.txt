@@ -1,0 +1,145 @@
+Error name: AI_APICallError
+Error Message: Service temporarily unavailable
+Stack Trace: AI_APICallError: Service temporarily unavailable
+    at file:///Applications/Cherry%20Studio.app/Contents/Resources/app.asar/out/renderer/assets/store-Bs-WWtk5.js:52106:11
+    at async postToApi$2 (file:///Applications/Cherry%20Studio.app/Contents/Resources/app.asar/out/renderer/assets/store-Bs-WWtk5.js:52001:24)
+    at async OpenAICompatibleChatLanguageModel.doStream (file:///Applications/Cherry%20Studio.app/Contents/Resources/app.asar/out/renderer/assets/store-Bs-WWtk5.js:70001:48)
+    at async wrapStream (file:///Applications/Cherry%20Studio.app/Contents/Resources/app.asar/out/renderer/assets/store-Bs-WWtk5.js:105810:32)
+    at async fn (file:///Applications/Cherry%20Studio.app/Contents/Resources/app.asar/out/renderer/assets/store-Bs-WWtk5.js:104460:17)
+    at async file:///Applications/Cherry%20Studio.app/Contents/Resources/app.asar/out/renderer/assets/store-Bs-WWtk5.js:100731:19
+    at async _retryWithExponentialBackoff (file:///Applications/Cherry%20Studio.app/Contents/Resources/app.asar/out/renderer/assets/store-Bs-WWtk5.js:100921:10)
+    at async streamStep (file:///Applications/Cherry%20Studio.app/Contents/Resources/app.asar/out/renderer/assets/store-Bs-WWtk5.js:104429:109)
+    at async Object.flush (file:///Applications/Cherry%20Studio.app/Contents/Resources/app.asar/out/renderer/assets/store-Bs-WWtk5.js:104718:11)
+Error cause: "[undefined]"
+Status Code: 503
+Request URL: https://api.raytone.ai/v1/chat/completions
+Request Body Values: {
+  "model": "glm-5",
+  "user": "[undefined]",
+  "max_tokens": "[undefined]",
+  "temperature": "[undefined]",
+  "top_p": "[undefined]",
+  "frequency_penalty": "[undefined]",
+  "presence_penalty": "[undefined]",
+  "response_format": "[undefined]",
+  "stop": "[undefined]",
+  "seed": "[undefined]",
+  "serviceTier": "[undefined]",
+  "reasoning_effort": "[undefined]",
+  "verbosity": "[undefined]",
+  "messages": [
+    {
+      "role": "user",
+      "content": "调用一下openrouter 是谁？ 介绍一下吧 "
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "\n用户让我搜索\"openrouter 是谁？ 介绍一下吧\"。工具已经准备好了这个搜索查询，我应该直接调用它。",
+      "tool_calls": "[undefined]"
+    },
+    {
+      "role": "user",
+      "content": "调用一下openrouter 是谁？ 介绍一下吧 "
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "\n我可以为您搜索OpenRouter的相关信息。",
+      "tool_calls": "[undefined]"
+    },
+    {
+      "role": "user",
+      "content": "调用一下openrouter 是谁？ 介绍一下吧 "
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "用户想让我搜索一下 OpenRouter 是什么，需要我调用网络搜索工具来获取相关信息。我应该使用 builtin_web_search 工具来查找 OpenRouter 的信息。\n\n根据系统提示，搜索工具已经被配置了预定义的查询参数，包含了用户的问题。我可以直接使用这个工具。",
+      "tool_calls": "[undefined]"
+    },
+    {
+      "role": "user",
+      "content": "调用一下openrouter 是谁？ 介绍一下吧 "
+    },
+    {
+      "role": "assistant",
+      "content": "我来帮您搜索一下 OpenRouter 的相关信息。",
+      "reasoning_content": "用户问的是\"OpenRouter 是谁？介绍一下吧\"，这是一个关于OpenRouter的查询请求。我需要搜索相关信息来回答用户的问题。\n\n我应该使用builtin_web_search工具来搜索OpenRouter的相关信息。系统已经预配置了查询词，但用户的问题更清晰，我可以直接使用这些预配置的查询词进行搜索。",
+      "tool_calls": [
+        {
+          "id": "call_55a0bc129bb04a86bc7b9159",
+          "type": "function",
+          "function": {
+            "name": "builtin_web_search",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_55a0bc129bb04a86bc7b9159",
+      "content": "[{\"type\":\"text\",\"text\":\"This tool searches for relevant information and formats results for easy citation. The returned sources should be cited using [1], [2], etc. format in your response.\"},{\"type\":\"text\",\"text\":\"Found 3 relevant sources. Use [number] format to cite specific information.\"},{\"type\":\"text\",\"text\":\"Please answer the question based on the reference materials\\n\\n## Citation Rules:\\n- Please cite the context at the end of sentences when appropriate.\\n- Please use the format of citation number [number] to reference the context in corresponding parts of your answer.\\n- If a sentence comes from multiple contexts, please list all relevant citation numbers, e.g., [1][2]. Remember not to group citations at the end but list them in the corresponding parts of your answer.\\n- If all reference content is not relevant to the user's question, please answer based on your knowledge.\\n\\n## My question is:\\n\\nBased on the search results, please answer the user's question with proper citations.\\n\\n## Reference Materials:\\n\\n```json\\n[\\n  {\\n    \\\"number\\\": 1,\\n    \\\"title\\\": \\\"OpenRouter：AI 模型的超级连接器，手把手教你如何使用！\\\",\\n    \\\"content\\\": \\\"在当今快速迭代发展的 AI 时代，各种强大的 AI 模型如雨后春笋般涌现，但如何高效地接入和使用这些模型，成为了开发者和用户面临的一大挑战。OpenRouter 的出现，就像一座桥梁，将不同的 AI 模型连接起来，为人们提供了一个便捷、高效的解决方案。\\\\n\\\\n**本文目录**\\\\n\\\\n[一、OpenRouter 是什么](#ld8so)\\\\n\\\\n[二、OpenRouter 的主要功能](#rd9fa)\\\\n\\\\n[（一）统一 API 访问](#gazmM)\\\\n\\\\n[（二）模型多样性](#zITPL)\\\\n\\\\n[（三）灵活定价](#AzAZw)\\\\n\\\\n[（四）交互式游乐场](#QHJDH)\\\\n\\\\n[（五）开发者友好的集成](#ZWVoK)\\\\n\\\\n[三、OpenRouter 的使用方法](#yF5PS)\\\\n\\\\n[（一）注册账户](#S6bSj)\\\\n\\\\n[（二）获取 API 密钥](#vFLnU)\\\\n\\\\n[（三）选择模型](#Uhffm)\\\\n\\\\n[​编辑](#%E2%80%8B%E7%BC%96%E8%BE%91)\\\\n\\\\n[（四）构建代码](#FLVeC)\\\\n\\\\n[（五）监控使用情况](#jFIk3)\\\\n\\\\n[四、OpenRouter 的应用场景](#l7OeH)\\\\n\\\\n[（一）AI 驱动的写作助手](#ksYHD)\\\\n\\\\n[（二）多模型聊天机器人](#a31L0)\\\\n\\\\n[（三）AI 模型比较工具](#kqy44)\\\\n\\\\n[（四）定制化 AI 应用程序](#xkMtP)\\\\n\\\\n[五、总结](#Wxe5t)\\\\n\\\\n* * *\\\\n\\\\n一、OpenRouter 是什么\\\\n----------------\\\\n\\\\nOpenRouter 是一个 AI 模型的聚合平台，它将来自不同提供商的各种 AI 模型集成到一个统一的接口中。无论是热门的 GPT-4、Claude、Gemini，还是开源的 LLaMA、Mistral 等，都可以通过 OpenRouter 轻松访问。这就好比你有一个万能遥控器，可以控制各种不同品牌的电器，极大地简化了操作流程。\\\\n\\\\n二、OpenRouter 的主要功能\\\\n------------------\\\\n\\\\n### （一）统一 API 访问\\\\n\\\\nOpenRouter 提供了一个标准化的 API，允许用户通过单一接口与多个 AI 模型进行交互。这意味着开发者无需为每个模型单独编写复杂的代码，只需更换 API 密钥和基础 URL，就能轻松切换模型。这种高度的兼容性，让开发过程变得更加高效和便捷。\\\\n\\\\n### （二）模型多样性\\\\n\\\\nOpenRouter 拥有丰富的模型库，涵盖了从大型商业模型到开源模型的各种选择。用户可以根据自己的需求和预算，灵活选择最适合的模型。无论是需要高性能的商业模型，还是希望节省成本的开源选项，OpenRouter 都能满足。\\\\n\\\\n### （三）灵活定价\\\\n\\\\nOpenRouter 采用基于上游提供商费率的定价机制，提供有竞争力的即用即付和订阅定价选项。用户可以根据自己的使用情况，选择最合适的付费方式。此外，平台还提供了一些免费模型，供用户进行初步的测试和开发。\\\\n\\\\n### （四）交互式游乐场\\\\n\\\\n为了帮助用户更好地了解和使用不同的 AI 模型，OpenRouter 提供了一个交互式游乐场。在这里，用户可以自由地试验不同的模型和提示，观察它们的输出和性能。这不仅有助于用户找到最适合自己的模型，还能激发更多的创意和灵感。\\\\n\\\\n### （五）开发者友好的集成\\\\n\\\\nOpenRouter 支持与各种应用程序和框架的集成。无论是 Python、Java 还是 JavaScript，开发者都可以轻松地将 OpenRouter 集成到自己的项目中。此外，平台还提供了详细的文档和示例代码，帮助开发者快速上手。\\\\n\\\\n三、OpenRouter 的使用方法\\\\n------------------\\\\n\\\\n### （一）注册账户\\\\n\\\\n首先，访问 OpenRouter 官网（[OpenRouter](https://openrouter.ai/%EF%BC%89%EF%BC%8C%E7%82%B9%E5%87%BB%E5%8F%B3%E4%B8%8A%E8%A7%92%E7%9A%84 \\\\\\\"OpenRouter\\\\\\\") “Sign In” 按钮，使用 Google/GitHub 账号或个人邮箱注册。\\\\n\\\\n![](https://i-blog.csdnimg.cn/direct/b5e7a730c70c4b2d842b3f680094dbeb.png)\\\\n\\\\n### （二）获取 API 密钥\\\\n\\\\n注册完成后，点击右上角的头像，选择 “Keys”，然后点击 “Create Key”，创建一个新的 API 密钥。这个密钥将用于后续的 API 调用，因此请妥善保存。\\\\n\\\\n![](https://i-blog.csdnimg.cn/direct/5df31d772407467ab31a6cd789d7097d.png)\\\\n\\\\n![](https://i-blog.csdnimg.cn/direct/267fa4fdc8a2458cacb2b254f4aee852.png)\\\\n\\\\n### （三）选择模型\\\\n\\\\n在 OpenRouter 的 “Models” 页面，你可以浏览所有可用的模型，并选择你想要使用的模型。每个模型都有详细的介绍和参数设置，帮助你更好地了解其功能和性能。\\\\n\\\\n![](https://i-blog.csdnimg.cn/direct/0d0bc0d7573248a69b7d39bc28b01db6.png)\\\\n\\\\n带有free标识的为免费模型 \\\\n\\\\n![](https://i-blog.csdnimg.cn/direct/0b528e7bcb3e41e38d5d6a54da487e50.png)\\\\n\\\\n点进去后，此处为调用模型的名称 \\\\n\\\\n### ![](https://i-blog.csdnimg.cn/direct/63213251c6da4644a54285547213fc10.png)\\\\n\\\\n### （四）构建代码\\\\n\\\\n以 Python 为例，以下是一个简单的代码示例，展示如何使用 OpenRouter 调用 AI 模型：\\\\n\\\\n    import requests\\\\n    import json\\\\n    \\\\n    url = \\\\\\\"https://openrouter.ai/api/v1/chat/completions\\\\\\\"\\\\n    model = \\\\\\\"deepseek/deepseek-r1-distill-llama-70b:free\\\\\\\"  # 选择的模型\\\\n    request_headers = {\\\\n        \\\\\\\"Authorization\\\\\\\": \\\\\\\"Bearer 你的API-key\\\\\\\",  # 替换为你的 API 密钥\\\\n        \\\\\\\"HTTP-Referer\\\\\\\": \\\\\\\"http://localhost:8088\\\\\\\",\\\\n        \\\\\\\"X-Title\\\\\\\": \\\\\\\"test\\\\\\\"\\\\n    }\\\\n    default_prompt = \\\\\\\"You are an AI assistant that helps people find information.\\\\\\\"\\\\n    \\\\n    def llm(user_prompt, system_prompt=default_prompt):\\\\n        messages = [\\\\n            {\\\\\\\"role\\\\\\\": \\\\\\\"system\\\\\\\", \\\\\\\"content\\\\\\\": system_prompt},\\\\n            {\\\\\\\"role\\\\\\\": \\\\\\\"user\\\\\\\", \\\\\\\"content\\\\\\\": user_prompt},\\\\n        ]\\\\n        request_json = {\\\\n            \\\\\\\"model\\\\\\\": model,\\\\n            \\\\\\\"messages\\\\\\\": messages,\\\\n            \\\\\\\"max_tokens\\\\\\\": 2048\\\\n        }\\\\n        response = requests.request(\\\\n            url=url,\\\\n            method=\\\\\\\"POST\\\\\\\",\\\\n            json=request_json,\\\\n            headers=request_headers\\\\n        )\\\\n        return json.loads(response.content.decode('utf-8'))['choices'][0]['message']['content']\\\\n    \\\\n    if __name__ == '__main__':\\\\n        print(llm(\\\\\\\"你好，介绍一下你自己\\\\\\\"))\\\\n\\\\n### （五）监控使用情况\\\\n\\\\n在 OpenRouter 的仪表板上，你可以实时跟踪你的使用情况和信用额度。这有助于你合理规划和控制成本，避免不必要的费用支出。\\\\n\\\\n![](https://i-blog.csdnimg.cn/direct/4c218a232eda4ffda248205e67808525.png)\\\\n\\\\n四、OpenRouter 的应用场景\\\\n------------------\\\\n\\\\n### （一）AI 驱动的写作助手\\\\n\\\\n开发者可以利用 OpenRouter 创建写作工具，利用多个 AI 模型进行内容生成、编辑和风格适配等任务。例如，一个写作助手可以根据用户的输入， 自动生成文章、故事、邮件等文本内容，并根据用户的偏好调整写作风格。\\\\n\\\\n### （二）多模型聊天机器人\\\\n\\\\n通过 OpenRouter，可以构建高级聊天机器人，根据对话上下文或用户偏好在不同 AI 模型之间切换。这种聊天机器人能够更好地理解用户的意图，提供更准确、更个性化的回答。\\\\n\\\\n### （三）AI 模型比较工具\\\\n\\\\n研究人员和开发人员可以使用 OpenRouter 轻松比较不同 AI 模型在特定任务或提示下的性能和输出。这有助于他们选择最适合的模型，优化项目的性能和成本。\\\\n\\\\n### （四）定制化 AI 应用程序\\\\n\\\\nOpenRouter 还可以用于创建结合多个模型优势的专用 AI 应用程序，如法律分析、医学研究、金融预测等。这些应用程序可以根据特定领域的特点和需求，选择最合适的模型组合，提供更专业的解决方案。\\\\n\\\\n### 五、总结\\\\n\\\\nOpenRouter 作为一个强大的 AI 模型聚合平台，为开发者和用户提供了便捷、高效的解决方案。它不仅简化了 AI 模型的接入和使用过程，还提供了丰富的模型选择和灵活的定价机制。\\\",\\n    \\\"url\\\": \\\"https://blog.csdn.net\\\"\\n  },\\n  {\\n    \\\"number\\\": 2,\\n    \\\"title\\\": \\\"OpenRouter: 統一的 LLM API 服務平台 — 免費API使用教學\\\",\\n    \\\"content\\\": \\\"[\\\\n\\\\n![CWChang](https://miro.medium.com/v2/resize:fill:64:64/1*uEGtb6yKVrMDevWVslAlfw.jpeg)\\\\n\\\\n\\\\n\\\\n](file:///@pang2258?source=post_page---byline--7f7af1e70b16---------------------------------------)\\\\n\\\\nNov 22, 2024\\\\n\\\\n\\\\\\\\--\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\nOpenRouter 是什麼呢？\\\\n----------------\\\\n\\\\nOpenRouter 是一個統一的 API 服務平台，讓使用者透過單一介面訪問多種大型語言模型（LLM）。OpenRouter 最讓人印象深刻的是其推出的「同時聊」服務，該服務整合了多種大型語言模型，如 OpenAI 的 ChatGPT、Anthropic 的 Claude、Google 的 Gemini、xAI的Grok 等，讓使用者能同時與多個 AI 聊天機器人互動\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n一個問題，同時讓一堆LLM幫你回答\\\\n\\\\n雖然此功能是會花錢的，但是就跟網站內所寫的一樣 _Find the_ [_best models & prices_](https://openrouter.ai/models) _for your prompts_ ，可以順便看到各種不同模型間，對問題的回答結果的好壞、整體的花費以及token數量的差異\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\no1-preview目前是最貴的，token消耗量也是最多\\\\n\\\\nOpenRouter 免費使用教學\\\\n-----------------\\\\n\\\\n今天的重點其實還是在如何免費使用語言模型，常常在開發的測試階段，不想要額外付出太多額外金錢，也沒有足夠的硬體資源來架設地端語言模型，\\\\n\\\\n這樣的話請參照下列流程，來使用多種免費模型吧\\\\n\\\\n1\\\\\\\\. 點擊頭像下方的 Keys 來設定創建 API Key\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n2\\\\\\\\. 可以設定API Key的名稱以及使用量上限\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n3\\\\\\\\. 會得到一組金鑰，記得要複製並保存好\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n4\\\\\\\\. 完成後可以看到類似下方的介面即可\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n搜尋免費模型及使用範例\\\\n-----------\\\\n\\\\n點擊 Models\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n搜尋有 free 標籤的模型\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n這裡我採用 meta-llama/llama-3.1–70b-instruct:free 的模型\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n實際跑起來如下\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n透過 OpenAI 的套件可以就可以跑囉(程式碼可自行複製，記得修改API\\\\\\\\_KEY，也可以修改成其他免費模型喔)\\\\n\\\\nfrom openai import OpenAI  \\\\nclient = OpenAI(api\\\\\\\\_key=\\\\\\\"你的API\\\\\\\\_KEY\\\\\\\",base\\\\\\\\_url=\\\\\\\"https://openrouter.ai/api/v1\\\\\\\")\\\\n\\\\nresponse = client.chat.completions.create(  \\\\n  model=\\\\\\\"meta-llama/llama-3.1-70b-instruct:free\\\\\\\",  \\\\n  messages=\\\\\\\\[  \\\\n    {\\\\\\\"role\\\\\\\": \\\\\\\"system\\\\\\\", \\\\\\\"content\\\\\\\": \\\\\\\"You are a helpful assistant.\\\\\\\"},  \\\\n    {\\\\\\\"role\\\\\\\": \\\\\\\"user\\\\\\\", \\\\\\\"content\\\\\\\": \\\\\\\"Who won the world series in 2020?\\\\\\\"},  \\\\n    {\\\\\\\"role\\\\\\\": \\\\\\\"assistant\\\\\\\", \\\\\\\"content\\\\\\\": \\\\\\\"The Los Angeles Dodgers won the World Series in 2020.\\\\\\\"},  \\\\n    {\\\\\\\"role\\\\\\\": \\\\\\\"user\\\\\\\", \\\\\\\"content\\\\\\\": \\\\\\\"Where was it played?\\\\\\\"}  \\\\n  \\\\\\\\],  \\\\n  stream=False  \\\\n)  \\\\nresponse.choices\\\\\\\\[0\\\\\\\\].message.content\\\\n\\\\n可以點擊頭像下方的Activity看到你目前用的Cost都是0喔\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n結論\\\\n--\\\\n\\\\nOpenRouter 有許多優點\\\\n\\\\n1.  支援多種熱門的 AI 模型，使用者可以根據需求選擇最適合的模型。\\\\n2.  由於透過單一的 API，使用者可以與多個模型交談，無需為不同模型設計不同的介面。\\\\n3.  提供不少免費的大語言模型，節省經費也能達到測試開發目的。\\\\n\\\\n本篇分享結束，希望大家透過語言模型開發順利，有機會再多分享開發工具。\\\\n\\\\n### 額外提供付費版步驟\\\\n\\\\n1.  進入OpenRouter首頁並且登入後，點選頭像下方的Credits\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n2\\\\\\\\. 進入後點選 Add Credits （填帳單資訊，用信用卡付款，可以只買5美元的量），回到頁面會看到 Credits（通常會有額外費用，所以5點的費用會稍微大於5美元）\\\\n\\\\nPress enter or click to view image in full size\\\\n\\\\n這樣就有Credits可以使用其他付費模型囉\\\",\\n    \\\"url\\\": \\\"https://medium.com\\\"\\n  },\\n  {\\n    \\\"number\\\": 3,\\n    \\\"title\\\": \\\"OpenRouter：轻松集成多家AI大模型的统一接口平台指南 - 腾讯云开发者社区-腾讯云\\\",\\n    \\\"content\\\": \\\"文章来源：企鹅号 - 真智AI\\\\n\\\\n想象一下，你已经在系统中集成了 OpenAI API，但现在你希望通过 Google Gemini 和 Anthropic API 扩展能力。你会为每个服务商单独创建和管理账户，使用不同的 SDK，让代码变得更加复杂吗？还是更倾向于只用一行代码就能访问任意厂商的大语言模型（LLM）的统一解决方案？\\\\n\\\\n本教程将带你了解 OpenRouter——一个旨在简化开发者工作流程的平台，它为多家 AI 模型提供统一接口。你将学会如何设置 OpenRouter，如何通过 Python 的 requests 库及 OpenAI 客户端访问模型，并发现 OpenRouter 如何提升你的开发效率。\\\\n\\\\nOpenRouter 简介\\\\n\\\\nOpenRouter 是一个统一的 API 平台，开发者可以通过它访问 OpenAI、Anthropic、Google、Meta、Mistral 等领先 AI 提供商的多款大语言模型（LLM）。它为这些模型提供了标准化的接口，极大简化了多服务商集成的流程。OpenRouter 会自动管理容错，确保高可用性，并选择最具性价比的方案，节省时间和资源。只需几行代码，开发者即可通过自己喜欢的 SDK 或框架快速接入，操作简便、易于实现。\\\\n\\\\nOpenRouter：LLM 的统一接口\\\\n\\\\nOpenRouter 的设置\\\\n\\\\n访问 OpenRouter 官网并注册账户。\\\\n\\\\n注册完成后，进入 API 区域生成你的 API Key。\\\\n\\\\n出于安全与便捷考虑，建议将 API Key 保存为系统环境变量，这样便可在脚本中安全调用，无需将敏感信息硬编码进代码。\\\\n\\\\nOpenRouter：LLM 的统一接口\\\\n\\\\nOpenRouter 像一个 AI 模型的集市，你可以在这里浏览、选择各类模型，查找需要的模型，复制 API 调用代码，并直接在终端或应用中测试。\\\\n\\\\nOpenRouter：LLM 的统一接口\\\\n\\\\n使用 OpenRouter\\\\n\\\\n你可以通过 Python、OpenAI 客户端、TypeScript，甚至 cURL 命令与 OpenRouter 交互。本节将重点介绍如何使用 Python requests 库与 OpenAI 客户端接入 OpenRouter API，并演示其如何简化集成流程。\\\\n\\\\n使用 requests 库访问 OpenRouter\\\\n\\\\nPython requests 库是与 OpenRouter API 交互的简单有效方式。以下示例展示了如何向 OpenRouter 服务器发送请求，为 qwen2.5-vl-72b-instruct 模型同时提供文本和图片输入：\\\\n\\\\nfrom IPython.display import display, Markdown\\\\n\\\\nimport requests\\\\n\\\\nimport json\\\\n\\\\nimport os\\\\n\\\\nAPI\\\\\\\\_KEY = os.environ\\\\\\\\[\\\\\\\"OPENROUTER\\\\\\\"\\\\\\\\]\\\\n\\\\nresponse = requests.post(\\\\n\\\\nurl=\\\\\\\"https://openrouter.ai/api/v1/chat/completions\\\\\\\",\\\\n\\\\nheaders={\\\\n\\\\n  \\\\\\\"Authorization\\\\\\\": f\\\\\\\"Bearer {API\\\\\\\\_KEY}\\\\\\\",\\\\n\\\\n  \\\\\\\"Content-Type\\\\\\\": \\\\\\\"application/json\\\\\\\",\\\\n\\\\n},\\\\n\\\\ndata=json.dumps({\\\\n\\\\n  \\\\\\\"model\\\\\\\": \\\\\\\"qwen/qwen2.5-vl-72b-instruct:free\\\\\\\",\\\\n\\\\n  \\\\\\\"messages\\\\\\\": \\\\\\\\[\\\\n\\\\n    {\\\\n\\\\n      \\\\\\\"role\\\\\\\": \\\\\\\"user\\\\\\\",\\\\n\\\\n      \\\\\\\"content\\\\\\\": \\\\\\\\[\\\\n\\\\n        {\\\\n\\\\n          \\\\\\\"type\\\\\\\": \\\\\\\"text\\\\\\\",\\\\n\\\\n          \\\\\\\"text\\\\\\\": \\\\\\\"Explain the image.\\\\\\\"\\\\n\\\\n        },\\\\n\\\\n        {\\\\n\\\\n          \\\\\\\"type\\\\\\\": \\\\\\\"image\\\\\\\\_url\\\\\\\",\\\\n\\\\n          \\\\\\\"image\\\\\\\\_url\\\\\\\": {\\\\n\\\\n            \\\\\\\"url\\\\\\\": \\\\\\\"https://www.familyhandyman.com/wp-content/uploads/2018/02/handcrafted-log-home.jpg\\\\\\\"\\\\n\\\\n          }\\\\n\\\\n        }\\\\n\\\\n      \\\\\\\\]\\\\n\\\\n    }\\\\n\\\\n  \\\\\\\\],\\\\n\\\\n})\\\\n\\\\n)\\\\n\\\\n\\\\\\\\# 解析 JSON 响应\\\\n\\\\nresult = response.json()\\\\n\\\\n\\\\\\\\# 提取并展示模型回复内容\\\\n\\\\noutput = result\\\\\\\\[\\\\\\\"choices\\\\\\\"\\\\\\\\]\\\\\\\\[0\\\\\\\\]\\\\\\\\[\\\\\\\"message\\\\\\\"\\\\\\\\]\\\\\\\\[\\\\\\\"content\\\\\\\"\\\\\\\\]\\\\n\\\\ndisplay(Markdown(output))\\\\n\\\\n你会得到快速且准确的响应。\\\\n\\\\nOpenRouter：LLM 的统一接口\\\\n\\\\n使用 OpenAI 客户端访问 OpenRouter\\\\n\\\\n如果你已经熟悉 OpenAI 客户端，也可以用它访问 OpenRouter API。首先，确保已安装 openai 客户端：\\\\n\\\\npip install openai\\\\n\\\\n然后，使用以下代码向 OpenRouter 服务器发送请求——此处我们调用的是 deepseek-chat-v3-0324 模型：\\\\n\\\\nfrom openai import OpenAI\\\\n\\\\nclient = OpenAI(\\\\n\\\\n  base\\\\\\\\_url=\\\\\\\"https://openrouter.ai/api/v1\\\\\\\",\\\\n\\\\n  api\\\\\\\\_key=os.environ\\\\\\\\[\\\\\\\"OPENROUTER\\\\\\\"\\\\\\\\],\\\\n\\\\n)\\\\n\\\\ncompletion = client.chat.completions.create(\\\\n\\\\n  model=\\\\\\\"deepseek/deepseek-chat-v3-0324:free\\\\\\\",\\\\n\\\\n  messages=\\\\\\\\[\\\\n\\\\n      {\\\\n\\\\n          \\\\\\\"role\\\\\\\": \\\\\\\"user\\\\\\\",\\\\n\\\\n          \\\\\\\"content\\\\\\\": \\\\\\\"Create beautiful ASCII art.\\\\\\\"\\\\n\\\\n      }\\\\n\\\\n  \\\\\\\\]\\\\n\\\\n)\\\\n\\\\noutput = completion.choices\\\\\\\\[0\\\\\\\\].message.content\\\\n\\\\ndisplay(Markdown(output))\\\\n\\\\n通过相同的 URL 和 API Key 成功访问了模型——只需更改模型名即可切换任意模型。\\\\n\\\\nOpenRouter：LLM 的统一接口\\\\n\\\\nOpenRouter 主要特性\\\\n\\\\n**1\\\\\\\\. 多模型统一API**\\\\n\\\\n通过单一 API endpoint 访问 OpenAI、Anthropic、Mistral、Meta、Google 等多家模型\\\\n\\\\n无需管理多套密钥或适配不同 SDK\\\\n\\\\n**2\\\\\\\\. 模型路由与容错**\\\\n\\\\n自动将请求路由至可用模型\\\\n\\\\n支持多服务商间的容错和负载均衡\\\\n\\\\n适用于高可用要求场景\\\\n\\\\n**3\\\\\\\\. 兼容 OpenAI SDK**\\\\n\\\\n可作为 OpenAI SDK 的无缝替换\\\\n\\\\n只需少量改动即可将原有代码迁移至 OpenRouter\\\\n\\\\n支持如 openai 等主流 Python 客户端\\\\n\\\\n**4\\\\\\\\. 透明、按量计费**\\\\n\\\\n推理费用无加价，直接采用模型提供商定价\\\\n\\\\n可在一个界面查看与对比各模型 token 价格\\\\n\\\\n**5\\\\\\\\. 安全的 API Key 与流控**\\\\n\\\\n支持带权限、用量限制或有效期的 API Key\\\\n\\\\n可通过仪表盘监控使用情况\\\\n\\\\n**6\\\\\\\\. 分析与监控**\\\\n\\\\n仪表盘可查看用量、延迟和模型表现\\\\n\\\\n便于调优与排查\\\\n\\\\n**7\\\\\\\\. 模型自定义**\\\\n\\\\n可按模型 ID 路由流量或设置默认模型\\\\n\\\\n支持自定义 prompt、模板和 headers\\\\n\\\\n总结\\\\n\\\\nOpenRouter 的设置流程、支付及界面都非常简单，却具备强大的功能。它作为 AI 生态中至关重要的统一平台，让开发者无需切换 API 或重写代码即可访问顶级大模型。只需做少量调整，你就能高效接入多样化的 LLM，优化成本和性能，让 AI 集成扩展更加高效便捷。\\\\n\\\\n*   发表于: 2025-05-032025-05-03 12:01:03\\\\n*   原文链接：https://page.om.qq.com/page/OHQFohGKssL3ZiHg7eN4FIXA0\\\\n*   腾讯「腾讯云开发者社区」是腾讯内容开放平台帐号（企鹅号）传播渠道之一，根据[《腾讯内容开放平台服务协议》](https://om.qq.com/notice/a/20160429/047194.htm)转载发布内容。\\\\n*   如有侵权，请联系 cloudcommunity@tencent.com 删除。\\\\n\\\\n相关快讯\\\\n----\\\\n\\\\n*   ### [“免费体验Gemini 2.5 Pro：三大API平台深度解析与实用代码示例”](https://cloud.tencent.com/developer/news/2432190)\\\\n    \\\\n    2025-04-16\\\\n*   ### [OpenAI Responses API｜加速集成与响应优化的深度指南](https://cloud.tencent.com/developer/news/2495882)\\\\n    \\\\n    2025-04-29\\\\n*   ### [利用 OpenAI 揭秘视觉：图像识别的 Python 代码解读](https://cloud.tencent.com/developer/news/1341584)\\\\n    \\\\n    2024-04-01\\\\n*   ### [加速 DeepSeek 模型推理：在 2025 年通过 OpenAI SDK 简化部署](https://cloud.tencent.com/developer/news/2464858)\\\\n    \\\\n    2025-04-23\\\\n*   ### [QwQ-32B开源！欲与DeepSeek-R1-671B试比高](https://cloud.tencent.com/developer/news/2273191)\\\\n    \\\\n    2025-03-06\\\\n*   ### [号称“最快”的大模型Groq：使用 Groq 探索 AI 驱动的文本生成](https://cloud.tencent.com/developer/news/1337731)\\\\n    \\\\n    2024-03-26\\\\n*   ### [上百种GPT任意切换，国内套壳GPT首选，OpenRouter](https://cloud.tencent.com/developer/news/1337733)\\\\n    \\\\n    2024-03-26\\\\n*   ### [AI 新手村：Embedding](https://cloud.tencent.com/developer/news/2434341)\\\\n    \\\\n    2025-04-16\\\\n*   ### [如何利用 API 接口深度挖掘车辆信息宝藏](https://cloud.tencent.com/developer/news/1982553)\\\\n    \\\\n    2024-12-01\\\\n*   ### [基于 Requests 与 Ollama 的本地大模型交互全栈实践指南](https://cloud.tencent.com/developer/news/2483468)\\\\n    \\\\n    2025-04-26\\\\n*   ### [揭秘 Kimi：基于API的文件理解和响应生成](https://cloud.tencent.com/developer/news/1341586)\\\\n    \\\\n    2024-04-01\\\\n*   ### [AutoGen完整教程和加载本地LLM示例](https://cloud.tencent.com/developer/news/1230464)\\\\n    \\\\n    2023-11-01\\\\n*   ### [怎么发电子邮件？aoksendAPI接口发信方法](https://cloud.tencent.com/developer/news/1331249)\\\\n    \\\\n    2024-03-18\\\\n*   ### [智谱开放平台，上线首款免费多模态视觉模型GLM-4V-Flash，不限量使用！](https://cloud.tencent.com/developer/news/2017439)\\\\n    \\\\n    2024-12-10\\\\n*   ### [有手就行，教你从0到1快速手搓搭建个GUI Agent](https://cloud.tencent.com/developer/news/3489786)\\\\n    \\\\n    2026-01-19\\\\n*   ### [学习教程：如何在java项目里介入Deepseek](https://cloud.tencent.com/developer/news/2197313)\\\\n    \\\\n    2025-02-19\\\\n*   ### [OpenAI函数调用实例](https://cloud.tencent.com/developer/news/1108423)\\\\n    \\\\n    2023-06-17\\\\n*   ### [RAKsmart企业服务器上部署DeepSeek编写运行代码](https://cloud.tencent.com/developer/news/2355982)\\\\n    \\\\n    2025-03-25\\\\n*   ### [基于LlamaIndex实现CodeAct Agent：代码执行工作流的技术架构与原理](https://cloud.tencent.com/developer/news/2395289)\\\\n    \\\\n    2025-04-08\\\\n*   ### [《AI打工摸鱼笔记》Streamlit + AnythingLLM](https://cloud.tencent.com/developer/news/1665873)\\\\n    \\\\n    2024-07-31\\\",\\n    \\\"url\\\": \\\"https://cloud.tencent.com\\\"\\n  }\\n]\\n```\\n\\nPlease respond in the same language as the user's question.\\n\"}]"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "builtin_web_search",
+        "description": "Web search tool for finding current information, news, and real-time data from the internet.\n\nThis tool has been configured with search parameters based on the conversation context:\n- Prepared queries: \"调用一下openrouter 是谁？ 介绍一下吧 \n\"\n\nYou can use this tool as-is to search with the prepared queries, or provide additionalContext to refine or replace the search terms.",
+        "parameters": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "additionalContext": {
+              "description": "Optional additional context, keywords, or specific focus to enhance the search",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "tool_choice": "auto",
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  }
+}
+Response Header: {
+  "cf-cache-status": "DYNAMIC",
+  "cf-ray": "a055abcb1ba7edf6-LHR",
+  "content-length": "154",
+  "content-type": "application/json",
+  "date": "Tue, 02 Jun 2026 10:10:56 GMT",
+  "document-policy": "include-js-call-stacks-in-crash-reports",
+  "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+  "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=2ER3iRN%2BjL2wQr0S6AFnfTQwIOniwd67hJJGlJYp2kIeQ0IhRkffHn12ZtSxPiYQDADMdmahzsWnWkqorSxvFXXfQrHh6vOklYj9vXwH0djI%2F1P8jl6kdktiwuozhWV4kDaKdfesIrhmCclF\"}]}",
+  "server": "cloudflare",
+  "x-client-request-id": "3850f3371bcc995e4b37bda1fde9f51e",
+  "x-model-id": "glm-5",
+  "x-ratelimit-limit-rpm": "60",
+  "x-ratelimit-remaining-rpm": "0",
+  "x-request-id": "b9b4ba5e-2767-4622-874f-d5aeab548a86",
+  "x-routing-reason": "model_default",
+  "x-routing-strategy": "weight",
+  "x-served-cluster": "use1"
+}
+Response Body: {
+  "error": {
+    "message": "Service temporarily unavailable",
+    "type": "server_error",
+    "code": "upstream_error",
+    "request_id": "b9b4ba5e-2767-4622-874f-d5aeab548a86"
+  }
+}
+Data: {
+  "error": {
+    "message": "Service temporarily unavailable",
+    "type": "server_error",
+    "code": "upstream_error"
+  }
+}

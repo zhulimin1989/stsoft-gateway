@@ -1,0 +1,13 @@
+# Schema contract files are byte-compared by schema_contract_test.
+# Force LF regardless of platform autocrlf settings so the test passes
+# on fresh Windows checkouts.
+*.schema.json text eol=lf
+
+# Go source / docs should stay LF for cross-platform consistency
+*.go text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.proto text eol=lf
+*.sql text eol=lf

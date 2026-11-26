@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1240" font-family="Microsoft YaHei,PingFang SC,Hiragino Sans GB,sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5347B5"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2F8F58"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="1240" fill="#FAFAFA"/>
+
+  <text x="700" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">问题 4 · 选完 api_type 后怎么适配协议</text>
+  <text x="700" y="65" text-anchor="middle" font-size="14" fill="#666">plan.ResolvedApiType → APITypeSpec → AdapterRegistry → adapter.BuildRequest → 上游 HTTP</text>
+
+  <!-- Input -->
+  <rect x="380" y="90" width="640" height="55" rx="8" fill="#E8F8EE" stroke="#50C878" stroke-width="1.5"/>
+  <text x="700" y="115" text-anchor="middle" font-size="14" font-weight="bold" fill="#2F8F58">输入 · 问题 2+3 的输出</text>
+  <text x="700" y="135" text-anchor="middle" font-size="12" font-family="monospace" fill="#444">AttemptPlan { ResolvedApiType: "openai" | "anthropic" | "gemini" | "glm" | "azure" | ... }</text>
+
+  <line x1="700" y1="148" x2="700" y2="175" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 1: ResolveAPITypeSpec -->
+  <rect x="100" y="185" width="1200" height="160" rx="10" fill="#F3F0FB" stroke="#7B68EE" stroke-width="1.5"/>
+  <text x="120" y="210" font-size="16" font-weight="bold" fill="#5347B5">① providerprofile.ResolveAPITypeSpec(plan.ResolvedApiType)</text>
+  <text x="120" y="231" font-size="11" font-family="monospace" fill="#888">internal/providerprofile/builders.go</text>
+
+  <text x="120" y="258" font-size="13" fill="#444">把一个 api_type 字符串展开成完整的 spec(transport / responder / validator 共用,避免漂移):</text>
+
+  <rect x="120" y="270" width="1160" height="65" rx="6" fill="#FFF" stroke="#7B68EE"/>
+  <g font-size="12" font-family="monospace">
+    <text x="135" y="290" fill="#444">APITypeSpec {</text>
+    <text x="155" y="307" fill="#444">APIType: "glm"          // 入参(小写/trim 后)</text>
+    <text x="535" y="307" fill="#444">UpstreamProtocol: "glm"     // wire protocol family</text>
+    <text x="155" y="324" fill="#444">BundleKey: "glm"        // adapter bundle 选择 key</text>
+    <text x="535" y="324" fill="#444">DefaultAuthType: "bearer"</text>
+    <text x="855" y="324" fill="#444">OutboundPathPrefix: "/api/paas/v4"</text>
+  </g>
+
+  <line x1="700" y1="355" x2="700" y2="380" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 2: AdapterRegistry -->
+  <rect x="100" y="390" width="1200" height="155" rx="10" fill="#F3F0FB" stroke="#7B68EE" stroke-width="1.5"/>
+  <text x="120" y="415" font-size="16" font-weight="bold" fill="#5347B5">② AdapterRegistry · 选 RequestAdapter / ResponseAdapter</text>
+  <text x="120" y="436" font-size="11" font-family="monospace" fill="#888">internal/upstream &gt; ResolveRequestAdapterForPlan(plan) / ResolveResponseAdapterForPlan(plan)</text>
+
+  <rect x="120" y="450" width="370" height="80" rx="6" fill="#FFF" stroke="#7B68EE"/>
+  <text x="135" y="471" font-size="13" font-weight="bold" fill="#5347B5">查找顺序</text>
+  <text x="135" y="489" font-size="11" font-family="monospace" fill="#444">1. plan.ResolvedApiType → spec.BundleKey</text>
+  <text x="135" y="506" font-size="11" font-family="monospace" fill="#444">2. registry.lookup(bundleKey)</text>
+  <text x="135" y="523" font-size="11" font-family="monospace" fill="#444">3. fallback providerID-based(legacy)</text>
+
+  <rect x="510" y="450" width="370" height="80" rx="6" fill="#FFF" stroke="#7B68EE"/>
+  <text x="525" y="471" font-size="13" font-weight="bold" fill="#5347B5">为什么不直接按 ProviderID</text>
+  <text x="525" y="491" font-size="12" fill="#444">一个 provider 多 api_type (Zhipu glm/</text>
+  <text x="525" y="508" font-size="12" fill="#444">glm_coding/anthropic) 共用 ProviderID</text>
+  <text x="525" y="525" font-size="12" fill="#444">→ 同 ID 按 endpoint 选不同 adapter</text>
+
+  <rect x="900" y="450" width="380" height="80" rx="6" fill="#FFF" stroke="#7B68EE"/>
+  <text x="915" y="471" font-size="13" font-weight="bold" fill="#5347B5">特殊路径</text>
+  <text x="915" y="489" font-size="11" fill="#444">· CountTokensBody → anthropic count_tokens raw</text>
+  <text x="915" y="506" font-size="11" fill="#444">· EmbeddingBody → embed.NewOpenAI/Gemini/...</text>
+  <text x="915" y="523" font-size="11" fill="#444">· Responses native → raw zero-copy + patch model</text>
+
+  <line x1="700" y1="555" x2="700" y2="580" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 3: adapter.BuildRequest -->
+  <rect x="100" y="590" width="1200" height="280" rx="10" fill="#E8F8EE" stroke="#50C878" stroke-width="1.5"/>
+  <text x="120" y="615" font-size="16" font-weight="bold" fill="#2F8F58">③ adapter.BuildRequest(plan, rc.Std) · 5 件事</text>
+  <text x="120" y="636" font-size="11" font-family="monospace" fill="#888">internal/upstream/protocol/chat/{openai,anthropic,gemini,zhipu,azure,doubao}.go</text>
+
+  <g font-size="13">
+    <rect x="120" y="650" width="230" height="200" rx="6" fill="#FFF" stroke="#50C878"/>
+    <text x="135" y="672" font-weight="bold" fill="#2F8F58">3a. body 转换</text>
+    <text x="135" y="691" fill="#444">convert.StandardToOpenAI</text>
+    <text x="135" y="708" fill="#444">convert.StandardToAnthropic</text>
+    <text x="135" y="725" fill="#444">convert.StandardToGemini</text>
+    <text x="135" y="744" fill="#666" font-size="11" font-style="italic">纯函数; 参数 rename;</text>
+    <text x="135" y="760" fill="#666" font-size="11" font-style="italic">字段策略 enforce</text>
+    <text x="135" y="785" font-weight="bold" fill="#E74C3C" font-size="12">+ vendor body patch</text>
+    <text x="135" y="803" font-size="11" fill="#666">Zhipu reasoning→thinking</text>
+    <text x="135" y="820" font-size="11" fill="#666">Azure max_tokens 改名</text>
+    <text x="135" y="837" font-size="11" fill="#666">Anthropic beta union</text>
+
+    <rect x="360" y="650" width="230" height="200" rx="6" fill="#FFF" stroke="#50C878"/>
+    <text x="375" y="672" font-weight="bold" fill="#2F8F58">3b. URL 拼装</text>
+    <text x="375" y="691" fill="#444">BaseURL + path:</text>
+    <text x="375" y="713" font-size="11" font-family="monospace" fill="#444">openai → /v1/chat/completions</text>
+    <text x="375" y="730" font-size="11" font-family="monospace" fill="#444">anthropic → /v1/messages</text>
+    <text x="375" y="747" font-size="11" font-family="monospace" fill="#444">gemini → /v1beta/models/</text>
+    <text x="385" y="764" font-size="11" font-family="monospace" fill="#444">{model}:generate{stream}Content</text>
+    <text x="375" y="785" font-size="11" font-family="monospace" fill="#444">glm → /api/paas/v4/...</text>
+    <text x="375" y="802" font-size="11" font-family="monospace" fill="#444">glm_coding → /api/coding/...</text>
+    <text x="375" y="819" font-size="11" font-family="monospace" fill="#444">azure → /openai/deployments/</text>
+    <text x="385" y="836" font-size="11" font-family="monospace" fill="#444">{model}/chat/completions</text>
+
+    <rect x="600" y="650" width="230" height="200" rx="6" fill="#FFF" stroke="#50C878"/>
+    <text x="615" y="672" font-weight="bold" fill="#2F8F58">3c. auth header</text>
+    <text x="615" y="691" fill="#444">由 plan.AuthType 决定:</text>
+    <text x="615" y="713" font-size="11" font-family="monospace" fill="#444">bearer  → Authorization:</text>
+    <text x="625" y="730" font-size="11" font-family="monospace" fill="#444">  Bearer &lt;plaintext&gt;</text>
+    <text x="615" y="751" font-size="11" font-family="monospace" fill="#444">x-api-key → X-API-Key</text>
+    <text x="615" y="772" font-size="11" font-family="monospace" fill="#444">azure   → api-key: ...</text>
+    <text x="615" y="793" font-size="11" font-family="monospace" fill="#444">google  → x-goog-api-key</text>
+    <text x="615" y="814" font-size="11" font-family="monospace" fill="#444">glm: 1 个 "." → JWT</text>
+    <text x="625" y="831" font-size="11" font-family="monospace" fill="#444">否则 Bearer 透传</text>
+
+    <rect x="840" y="650" width="220" height="200" rx="6" fill="#FFF" stroke="#50C878"/>
+    <text x="855" y="672" font-weight="bold" fill="#2F8F58">3d. 协议固定 header / query</text>
+    <text x="855" y="691" fill="#444">Anthropic:</text>
+    <text x="855" y="710" font-size="11" font-family="monospace" fill="#444">anthropic-version: 2023-06-01</text>
+    <text x="855" y="727" font-size="11" font-family="monospace" fill="#444">anthropic-beta: &lt;union&gt;</text>
+    <text x="855" y="751" fill="#444">Azure:</text>
+    <text x="855" y="770" font-size="11" font-family="monospace" fill="#444">?api-version=2024-02-01</text>
+    <text x="855" y="794" fill="#444">Gemini:</text>
+    <text x="855" y="813" font-size="11" font-family="monospace" fill="#444">path 内 apiVersion</text>
+    <text x="855" y="830" font-size="11" font-family="monospace" fill="#444">/{v1beta|v1}/models/...</text>
+
+    <rect x="1070" y="650" width="210" height="200" rx="6" fill="#FFF" stroke="#50C878"/>
+    <text x="1085" y="672" font-weight="bold" fill="#2F8F58">3e. Fast-Path 透传</text>
+    <text x="1085" y="691" fill="#444">同协议 + 字段策略不改 +</text>
+    <text x="1085" y="708" fill="#444">model 不改写 →</text>
+    <text x="1085" y="730" font-size="11" font-family="monospace" fill="#444">BuildRequestRaw(plan,</text>
+    <text x="1095" y="747" font-size="11" font-family="monospace" fill="#444">rc.RawBody)</text>
+    <text x="1085" y="770" fill="#666" font-size="11" font-style="italic">绕过 convert.StandardToX</text>
+    <text x="1085" y="787" fill="#666" font-size="11" font-style="italic">绕过 JSON 重序列化</text>
+    <text x="1085" y="813" fill="#444">GATEWAY_DISPATCH_FAST_PATH</text>
+    <text x="1085" y="830" fill="#666" font-size="11">默认 on (v0.2+)</text>
+  </g>
+
+  <line x1="700" y1="880" x2="700" y2="905" stroke="#5347B5" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Concrete examples -->
+  <text x="40" y="935" font-size="18" font-weight="bold" fill="#5347B5">具体例子 · 同一个 StandardRequest 出不同 api_type 时长什么样</text>
+  <line x1="40" y1="945" x2="1360" y2="945" stroke="#7B68EE" stroke-dasharray="6,3"/>
+
+  <g font-size="11" font-family="monospace">
+    <rect x="40" y="960" width="430" height="135" rx="8" fill="#FFF" stroke="#50C878"/>
+    <text x="55" y="980" font-size="13" font-weight="bold" font-family="sans-serif" fill="#2F8F58">api_type = openai (OpenAI 原厂)</text>
+    <text x="55" y="1000" fill="#444">POST https://api.openai.com/v1/chat/completions</text>
+    <text x="55" y="1017" fill="#444">Authorization: Bearer sk-...</text>
+    <text x="55" y="1034" fill="#444">Content-Type: application/json</text>
+    <text x="55" y="1051" fill="#444">&#123;"model":"gpt-4o","messages":[...]&#125;</text>
+    <text x="55" y="1080" font-size="10" font-style="italic" fill="#888">直接 OpenAI 协议; convert.StandardToOpenAI</text>
+
+    <rect x="485" y="960" width="430" height="135" rx="8" fill="#FFF" stroke="#50C878"/>
+    <text x="500" y="980" font-size="13" font-weight="bold" font-family="sans-serif" fill="#2F8F58">api_type = glm (Zhipu GLM)</text>
+    <text x="500" y="1000" fill="#444">POST https://open.bigmodel.cn/api/paas/v4/chat/completions</text>
+    <text x="500" y="1017" fill="#444">Authorization: Bearer &lt;JWT|plain&gt;</text>
+    <text x="500" y="1034" fill="#444">Content-Type: application/json</text>
+    <text x="500" y="1051" fill="#444">&#123;"model":"glm-4.7", ..., "thinking":&#123;"type":"enabled"&#125;&#125;</text>
+    <text x="500" y="1080" font-size="10" font-style="italic" fill="#888">OpenAI-family body + reasoning→thinking 厂商 patch</text>
+
+    <rect x="930" y="960" width="430" height="135" rx="8" fill="#FFF" stroke="#50C878"/>
+    <text x="945" y="980" font-size="13" font-weight="bold" font-family="sans-serif" fill="#2F8F58">api_type = anthropic (Anthropic)</text>
+    <text x="945" y="1000" fill="#444">POST https://api.anthropic.com/v1/messages</text>
+    <text x="945" y="1017" fill="#444">x-api-key: sk-ant-...</text>
+    <text x="945" y="1034" fill="#444">anthropic-version: 2023-06-01</text>
+    <text x="945" y="1051" fill="#444">&#123;"model":"claude-...", "messages":[...], "max_tokens":...&#125;</text>
+    <text x="945" y="1080" font-size="10" font-style="italic" fill="#888">不同 body shape (StandardToAnthropic); x-api-key</text>
+
+    <rect x="40" y="1105" width="430" height="135" rx="8" fill="#FFF" stroke="#50C878"/>
+    <text x="55" y="1125" font-size="13" font-weight="bold" font-family="sans-serif" fill="#2F8F58">api_type = gemini (Google Gemini)</text>
+    <text x="55" y="1145" fill="#444">POST https://generativelanguage.googleapis.com/</text>
+    <text x="65" y="1162" fill="#444">v1beta/models/gemini-2.0-flash:generateContent</text>
+    <text x="55" y="1180" fill="#444">x-goog-api-key: ...</text>
+    <text x="55" y="1196" fill="#444">&#123;"contents":[...], "generationConfig":&#123;...&#125;&#125;</text>
+    <text x="55" y="1226" font-size="10" font-style="italic" fill="#888">完全不同 body; stream vs non-stream 切 URL action</text>
+
+    <rect x="485" y="1105" width="430" height="135" rx="8" fill="#FFF" stroke="#50C878"/>
+    <text x="500" y="1125" font-size="13" font-weight="bold" font-family="sans-serif" fill="#2F8F58">api_type = azure (Azure OpenAI)</text>
+    <text x="500" y="1145" fill="#444">POST &lt;base&gt;/openai/deployments/&lt;deploy&gt;/</text>
+    <text x="510" y="1162" fill="#444">chat/completions?api-version=2024-02-01</text>
+    <text x="500" y="1180" fill="#444">api-key: ...</text>
+    <text x="500" y="1196" fill="#444">&#123;..., "max_tokens": 100&#125;  (改名自 max_completion_tokens)</text>
+    <text x="500" y="1226" font-size="10" font-style="italic" fill="#888">deployment 在路径; api-version 在 query; api-key 头</text>
+
+    <rect x="930" y="1105" width="430" height="135" rx="8" fill="#FFF" stroke="#50C878"/>
+    <text x="945" y="1125" font-size="13" font-weight="bold" font-family="sans-serif" fill="#2F8F58">api_type = glm_coding (Zhipu Coding)</text>
+    <text x="945" y="1145" fill="#444">POST https://open.bigmodel.cn/</text>
+    <text x="955" y="1162" fill="#444">api/coding/paas/v4/chat/completions</text>
+    <text x="945" y="1180" fill="#444">Authorization: Bearer ...</text>
+    <text x="945" y="1196" fill="#444">同 body shape, 不同 path prefix</text>
+    <text x="945" y="1226" font-size="10" font-style="italic" fill="#888">OutboundPathPrefix 让一个 provider 多 binding</text>
+  </g>
+</svg>

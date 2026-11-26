@@ -1,0 +1,88 @@
+{
+  "name": "v1_two_scopes_two_pods",
+  "bounds_version": 1,
+  "overflow_upper_ms": 60000,
+  "supported_bounds_versions": [1],
+  "_doc": "Cross-repo fixture for buildClusterShadow / mergeSummaries. control-server must compute identical p50/p95/ttfb/mean/failure_rate from the same summaries. Numbers are hand-traced through the quantile pseudocode in design doc §6.3.4.",
+  "summaries": [
+    {
+      "version": 1,
+      "bounds_version": 1,
+      "region": "cn-hz-a",
+      "provider_id": "openai",
+      "base_url": "https://api.openai.com",
+      "upstream_model": "gpt-4o",
+      "window_size": 0,
+      "bucket_bounds_ms": [50, 100, 200, 400, 800, 1500, 3000, 5000, 10000, 30000],
+      "total_bucket_counts": [0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0],
+      "ttfb_bucket_counts": [0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "ok_count": 10,
+      "timeout_count": 0,
+      "provider_fail_count": 0,
+      "client_fail_count": 0,
+      "stream_mid_disconnect_count": 0,
+      "ok_latency_sum_us": 1500000,
+      "last_seen_unix_ms": 1000
+    },
+    {
+      "version": 1,
+      "bounds_version": 1,
+      "region": "cn-hz-a",
+      "provider_id": "openai",
+      "base_url": "https://api.openai.com",
+      "upstream_model": "gpt-4o",
+      "window_size": 0,
+      "bucket_bounds_ms": [50, 100, 200, 400, 800, 1500, 3000, 5000, 10000, 30000],
+      "total_bucket_counts": [0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0],
+      "ttfb_bucket_counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "ok_count": 5,
+      "timeout_count": 0,
+      "provider_fail_count": 0,
+      "client_fail_count": 0,
+      "stream_mid_disconnect_count": 0,
+      "ok_latency_sum_us": 2500000,
+      "last_seen_unix_ms": 2000
+    },
+    {
+      "version": 1,
+      "bounds_version": 1,
+      "region": "cn-hz-a",
+      "provider_id": "anthropic",
+      "base_url": "https://api.anthropic.com",
+      "upstream_model": "claude-3",
+      "window_size": 0,
+      "bucket_bounds_ms": [50, 100, 200, 400, 800, 1500, 3000, 5000, 10000, 30000],
+      "total_bucket_counts": [0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "ttfb_bucket_counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "ok_count": 4,
+      "timeout_count": 1,
+      "provider_fail_count": 1,
+      "client_fail_count": 0,
+      "stream_mid_disconnect_count": 0,
+      "ok_latency_sum_us": 200000,
+      "last_seen_unix_ms": 1100
+    }
+  ],
+  "expected": {
+    "openai|https://api.openai.com|gpt-4o": {
+      "P50Ms": 180,
+      "P95Ms": 800,
+      "TTFBP50Ms": 75,
+      "MeanMs": 266,
+      "FailureRate": 0.0,
+      "LastSeenUnixMs": 2000,
+      "BoundsVersion": 1,
+      "Fresh": false
+    },
+    "anthropic|https://api.anthropic.com|claude-3": {
+      "P50Ms": 75,
+      "P95Ms": 100,
+      "TTFBP50Ms": 0,
+      "MeanMs": 50,
+      "FailureRate": 0.3333333333333333,
+      "LastSeenUnixMs": 1100,
+      "BoundsVersion": 1,
+      "Fresh": false
+    }
+  }
+}

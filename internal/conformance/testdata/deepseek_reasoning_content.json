@@ -1,0 +1,39 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-reasoner",
+  "outbound_protocol": "openai",
+  "profiles": [
+    "openai.chat_completions.full"
+  ],
+  "scenario": "reasoning",
+  "response": {
+    "raw_body": {
+      "id": "chatcmpl-deepseek",
+      "object": "chat.completion",
+      "model": "deepseek-reasoner",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "final answer",
+            "reasoning_content": "chain summary"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 10,
+        "completion_tokens": 20,
+        "total_tokens": 30,
+        "completion_tokens_details": {
+          "reasoning_tokens": 7
+        }
+      }
+    },
+    "expected_reasoning_content": "chain summary",
+    "expected_token_extras": {
+      "reasoning_tokens": 7
+    }
+  }
+}
